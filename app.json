@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "EcoValyze",
+    "slug": "ecovalyze",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ecovalyze.consumer"
+    },
+    "android": {
+      "package": "com.ecovalyze.consumer",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow EcoValyze to select device photos for your submission.",
+          "cameraPermission": "Allow EcoValyze to photograph your device.",
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}
