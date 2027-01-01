@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live auction, confirm price</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#17191C;text-decoration:none}a:hover{color:#17191C}
+button,input,select{font-family:inherit}
+input::placeholder{color:#5C6269;opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #17191C;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;table-layout:fixed;font-size:15px;line-height:20px;font-variant-numeric:tabular-nums}
+.t th{height:40px;padding:0 16px 0 0;border-bottom:1px solid #E3E5E8;font-size:13px;font-weight:400;color:#5C6269;text-align:left}
+.t td{height:52px;box-sizing:border-box;padding:0 16px 0 0;border-bottom:1px solid #E3E5E8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t th:last-child,.t td:last-child{padding-right:0}
+.t .r{text-align:right}
+.rows>*+*{border-top:1px solid #E3E5E8 !important}
+</style>
+</helmet>
+<div style="position: relative; height: 100vh; min-width: 1200px; box-sizing: border-box; background: #FFFFFF; color: #17191C; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 24px; display: flex; overflow: hidden">
+<nav aria-label="Main" style="box-sizing: border-box; flex: 0 0 240px; height: 100%; overflow-y: auto; border-right: 1px solid #E3E5E8; padding: 24px 12px 12px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 12px 10px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 96 96" style="flex: none; margin-left: -4px"><path d="M74.5 57V20A11.5 11.5 0 0 0 63 8.5H33A11.5 11.5 0 0 0 21.5 20V76A11.5 11.5 0 0 0 33 87.5H44" fill="none" stroke="#17191C" stroke-width="9" stroke-linejoin="round"></path><path d="M54 64H76A3 3 0 0 1 79 67V76A16 16 0 0 1 63 92H54A3 3 0 0 1 51 89V67A3 3 0 0 1 54 64Z" fill="#9A4F24"></path></svg><span style="font-size: 17px; font-weight: 600">EcoValyze</span></div>
+<div style="display: flex; flex-direction: column">
+<a href="Auctions.dc.html" aria-current="page" style="box-sizing: border-box; width: 100%; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: none; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15px; font-weight: 600; color: #9A4F24; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 6h5v5h5v5h6"></path><path d="m17 13 3 3-3 3"></path></svg><span>Auctions</span></a>
+<a href="Purchases.dc.html" style="box-sizing: border-box; width: 100%; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: none; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15px; font-weight: 400; color: #17191C; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 3.500h12v17l-3-2-3 2-3-2-3 2z"></path><path d="M9 8.500h6M9 12.500h6"></path></svg><span>Purchases</span></a>
+<a href="Company.dc.html" style="box-sizing: border-box; width: 100%; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: none; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15px; font-weight: 400; color: #17191C; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 20.500V5l8-1.500v17M13 9l6 1.500v10M3.500 20.500h17M8 8.500h2M8 12h2M8 15.500h2"></path></svg><span>Company profile</span></a>
+</div>
+<button type="button" style="margin-top: auto; box-sizing: border-box; width: 100%; padding: 12px 12px 4px; border: 0; border-top: 1px solid #E3E5E8; background: none; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15px; color: #17191C; cursor: pointer"><span aria-hidden="true" style="flex: none; width: 36px; height: 36px; border-radius: 10px; background: #F4F5F6; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">KS</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="line-height: 20px; font-weight: 500">Kamran Sheikh</span><span style="font-size: 13px; line-height: 18px; color: #5C6269">Chenab Metal Recovery</span></span></button>
+</nav>
+<div onPointerMove="{{ start }}" style="flex: 1; min-width: 0; height: 100%; display: flex"><main style="flex: 1; min-width: 0; box-sizing: border-box; height: 100%; overflow-y: auto; padding: 32px; display: flex; flex-direction: column; gap: 28px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px"><div style="display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">LOT-0012</h1><span style="color: #5C6269; font-variant-numeric: tabular-nums">50 smartphones, 9.2 kg</span></div><span style="padding-top: 6px; font-weight: 500; font-variant-numeric: tabular-nums">{{ closing }}</span></header>
+<div style="display: grid; grid-template-columns: 336px minmax(0, 1fr); gap: 64px; padding-bottom: 28px; border-bottom: 1px solid #E3E5E8">
+<div><sc-if value="{{ live }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column"><span style="color: #5C6269">Current price</span><span aria-live="polite" style="font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">PKR {{ price }}</span><span style="color: #5C6269; font-variant-numeric: tabular-nums">PKR {{ each }} a device, PKR {{ kg }} a kg</span></div>
+<div style="display: flex; flex-direction: column; font-variant-numeric: tabular-nums"><span>Next price PKR {{ next }} in <span style="font-weight: 600">{{ countdown }}</span></span><span style="color: #5C6269">Started at PKR 100,000</span></div>
+<button type="button" onClick="{{ ask }}" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 0; background: #17191C; color: #FFFFFF; width: 100%; font-variant-numeric: tabular-nums"><span>Accept PKR {{ price }}</span></button></div></sc-if>
+<sc-if value="{{ won }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 6px; font-weight: 500; color: #2F6B4F"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m5.5 12.5 4.25 4.25L18.5 8"></path></svg>Accepted at 11:33 am</span><h2 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600">You won this lot</h2></div>
+<div style="display: flex; flex-direction: column"><span style="color: #5C6269">Your price</span><span style="font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">PKR {{ price }}</span></div>
+<span>We release the lot for collection once your transfer is verified.</span></div></sc-if>
+<sc-if value="{{ lost }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 6px; font-weight: 500; color: #5C6269"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 8v4.5M12 16h.01"></path></svg>Auction ended</span><h2 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600">Another company accepted first</h2></div>
+<span style="font-variant-numeric: tabular-nums">LOT-0012 was accepted at PKR {{ price }} at 11:33 am. You have not been charged and nothing is owed.</span>
+<a href="Auctions.dc.html" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 0; background: #17191C; color: #FFFFFF; width: 100%">See other auctions</a></div></sc-if></div>
+<sc-if value="{{ chart }}" hint-placeholder-val="{{ true }}"><section style="min-width: 0; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">Price drops so far</h2>
+<div role="img" aria-label="Step line: the price started at PKR 100,000 at 11:00 am and has dropped by PKR 2,000 every 5 minutes to PKR {{ price }}" style="position: relative; height: 200px; font-variant-numeric: tabular-nums">
+<svg aria-hidden="true" width="100%" height="168" viewBox="0 0 100 168" preserveAspectRatio="none" style="position: absolute; left: 0; top: 0"><path d="M0 167.500H100" stroke="#E3E5E8" stroke-width="1" vector-effect="non-scaling-stroke"></path><path d="{{ ahead }}" fill="none" stroke="#5C6269" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></path><path d="{{ past }}" fill="none" stroke="#17191C" stroke-width="2" vector-effect="non-scaling-stroke"></path><path d="{{ current }}" fill="none" stroke="#9A4F24" stroke-width="3" vector-effect="non-scaling-stroke"></path></svg>
+<sc-for list="{{ steps }}" as="p" hint-placeholder-count="8"><span style="position: absolute; left: {{ p.left }}; top: {{ p.top }}; padding-left: 6px; font-size: 13px; line-height: 20px; font-weight: {{ p.weight }}; color: {{ p.color }}">{{ p.price }}</span><span style="position: absolute; left: {{ p.left }}; top: 174px; padding-left: 6px; font-size: 13px; line-height: 20px; color: #5C6269">{{ p.time }}</span></sc-for>
+</div></section></sc-if>
+<sc-if value="{{ won }}" hint-placeholder-val="{{ false }}"><section style="min-width: 0; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">Pay by bank transfer</h2>
+<div class="rows" style="display: flex; flex-direction: column; border-top: 1px solid #E3E5E8; border-bottom: 1px solid #E3E5E8"><div style="display: flex; justify-content: space-between; gap: 24px; padding: 5px 0; font-variant-numeric: tabular-nums"><span style="color: #5C6269">Amount</span><span style="font-weight: 600; text-align: right">PKR {{ price }}</span></div><div style="display: flex; justify-content: space-between; gap: 24px; padding: 5px 0; font-variant-numeric: tabular-nums"><span style="color: #5C6269">Pay to</span><span style="font-weight: 400; text-align: right">EcoValyze, Meezan Bank</span></div><div style="display: flex; justify-content: space-between; gap: 24px; padding: 5px 0; font-variant-numeric: tabular-nums"><span style="color: #5C6269">IBAN</span><span style="font-weight: 400; text-align: right">PK93 MEZN 0000 0012 3456 7890</span></div><div style="display: flex; justify-content: space-between; gap: 24px; padding: 5px 0; font-variant-numeric: tabular-nums"><span style="color: #5C6269">Payment reference</span><span style="font-weight: 600; text-align: right">LOT-0012</span></div><div style="display: flex; justify-content: space-between; gap: 24px; padding: 5px 0; font-variant-numeric: tabular-nums"><span style="color: #5C6269">Pay by</span><span style="font-weight: 400; text-align: right">Mon 4 Jan, 5 pm</span></div></div>
+<div style="display: flex; gap: 12px"><a href="InvoiceBank.dc.html" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 0; background: #17191C; color: #FFFFFF">Upload transfer receipt</a><a href="Invoice.dc.html" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 1px solid #E3E5E8; background: #FFFFFF; color: #17191C">Pay by card instead</a></div></section></sc-if>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px">
+<section style="min-width: 0; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">What is in this lot</h2>
+<table class="t"><thead><tr><th scope="col" style="width: 34%">Model</th><th scope="col" class="r" style="width: 18%">Powers on, no damage</th><th scope="col" class="r" style="width: 18%">Powers on, damaged</th><th scope="col" class="r" style="width: 18%">Does not power on</th><th scope="col" class="r" style="width: 12%">Total</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="height: 52px; font-size: 15px; color: #17191C">Samsung Galaxy A12</th><td class="r">3</td><td class="r">6</td><td class="r">5</td><td class="r">14</td></tr>
+<tr><th scope="row" style="height: 52px; font-size: 15px; color: #17191C">Infinix Hot 10</th><td class="r">2</td><td class="r">5</td><td class="r">4</td><td class="r">11</td></tr>
+<tr><th scope="row" style="height: 52px; font-size: 15px; color: #17191C">Oppo A54</th><td class="r">2</td><td class="r">4</td><td class="r">3</td><td class="r">9</td></tr>
+<tr><th scope="row" style="height: 52px; font-size: 15px; color: #17191C">Vivo Y20</th><td class="r">1</td><td class="r">4</td><td class="r">3</td><td class="r">8</td></tr>
+<tr><th scope="row" style="height: 52px; font-size: 15px; color: #17191C">Other models</th><td class="r">1</td><td class="r">3</td><td class="r">4</td><td class="r">8</td></tr>
+</tbody>
+<tfoot><tr><td style="font-weight: 600; border-bottom: 0">All devices</td><td class="r" style="font-weight: 600; border-bottom: 0">9</td><td class="r" style="font-weight: 600; border-bottom: 0">22</td><td class="r" style="font-weight: 600; border-bottom: 0">19</td><td class="r" style="font-weight: 600; border-bottom: 0">50</td></tr></tfoot></table>
+</section>
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<section style="display: flex; flex-direction: column; gap: 12px"><div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">Sample photos</h2><span style="color: #5C6269">Taken at sealing, 31 Dec</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><img src="./assets/0a7b48370dd0fbca849a2c94a89cc82e.jpg" alt="Twenty-one phones from the lot laid out in rows" style="display: block; width: 100%; height: 88px; object-fit: cover; border-radius: 14px"><img src="./assets/1023053622959f92ef130849a609360d.jpg" alt="Rows of phones, some with cracked screens" style="display: block; width: 100%; height: 88px; object-fit: cover; border-radius: 14px"><img src="./assets/5566e8cd69dbca5e69d6c019e2bbacfb.jpg" alt="Close view of two damaged phones" style="display: block; width: 100%; height: 88px; object-fit: cover; border-radius: 14px"><img src="./assets/79bc23cd5b4c3a9423eb4024a7e0a989.jpg" alt="Sealed carton with a label" style="display: block; width: 100%; height: 88px; object-fit: cover; border-radius: 14px"></div></section>
+<section style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">Custody records</h2><button type="button" style="color: #9A4F24; font-weight: 500; padding: 0; border: 0; background: none; font-size: 15px; cursor: pointer">View all 50 devices</button></div>
+<table class="t"><thead><tr><th scope="col" style="width: 50%">Step</th><th scope="col" class="r" style="width: 20%">Checked</th><th scope="col" class="r" style="width: 30%">Date</th></tr></thead><tbody>
+<tr><td>Collected and checked by agents</td><td class="r">50 of 50</td><td class="r">14 to 30 Dec</td></tr>
+<tr><td>Received at Lahore warehouse</td><td class="r">50 of 50</td><td class="r">30 Dec, 6:20 pm</td></tr>
+<tr><td>Weighed and sealed, seal S-0412</td><td class="r">9.2 kg</td><td class="r">31 Dec, 4:10 pm</td></tr>
+</tbody></table></section>
+</div></div>
+</main></div>
+<sc-if value="{{ confirming }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(23, 25, 28, 0.48); display: flex; align-items: center; justify-content: center; padding: 24px">
+<section role="dialog" aria-modal="true" aria-label="Accept this price?" style="box-sizing: border-box; width: 100%; max-width: 440px; background: #FFFFFF; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">Accept this price?</h2><p style="margin: 0; color: #5C6269">The auction ends and the lot is yours. You cannot undo this.</p></div>
+<div class="rows" style="display: flex; flex-direction: column; border-top: 1px solid #E3E5E8; border-bottom: 1px solid #E3E5E8">
+<div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0"><span style="color: #5C6269">Amount</span><span style="font-weight: 600; text-align: right; font-variant-numeric: tabular-nums">PKR {{ price }}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0"><span style="color: #5C6269">Recipient</span><span style="font-weight: 400; text-align: right; font-variant-numeric: tabular-nums">EcoValyze</span></div>
+<div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0"><span style="color: #5C6269">Reference</span><span style="font-weight: 400; text-align: right; font-variant-numeric: tabular-nums">LOT-0012</span></div>
+<div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0"><span style="color: #5C6269">Buyer</span><span style="font-weight: 400; text-align: right; font-variant-numeric: tabular-nums">Chenab Metal Recovery</span></div>
+<div style="display: flex; justify-content: space-between; gap: 24px; padding: 10px 0"><span style="color: #5C6269">Lot</span><span style="font-weight: 400; text-align: right; font-variant-numeric: tabular-nums">50 smartphones, 9.2 kg</span></div>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 12px"><button type="button" onClick="{{ back }}" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 1px solid #E3E5E8; background: #FFFFFF; color: #17191C">Go back</button><button type="button" onClick="{{ accept }}" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 0; background: #17191C; color: #FFFFFF; font-variant-numeric: tabular-nums"><span>Accept PKR {{ price }}</span></button></div>
+</section></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+state = { view: 'live', drops: 6, left: 134, confirming: true };
+componentWillUnmount() { clearInterval(this.timer); }
+start() {
+if (this.timer || this.state.view !== 'live') return;
+this.timer = setInterval(() => {
+const s = this.state;
+if (s.view !== 'live') { clearInterval(this.timer); this.timer = null; return; }
+this.setState(s.left > 1 ? { left: s.left - 1 } : { drops: s.drops + 1, left: 300 });
+}, 1000);
+}
+renderVals() {
+const s = this.state, k = (n) => n.toLocaleString('en-US'), at = (i) => 100000 - 2000 * i;
+const live = s.view === 'live', n = s.drops + 2, x = (i) => (i / n) * 100, y = (i) => 36 + (i / (s.drops + 1)) * 116;
+const now = s.drops + (300 - s.left) / 300;
+let past = 'M0 ' + y(0);
+for (let i = 1; i <= s.drops; i++) past += ' H' + x(i) + ' V' + y(i);
+const clock = (i) => { const m = 5 * i; return (11 + Math.floor(m / 60)) + ':' + String(m % 60).padStart(2, '0'); };
+const mins = Math.floor(90 - 5 * s.drops - (300 - s.left) / 60);
+const steps = [];
+for (let i = 0; i <= s.drops + (live ? 1 : 0); i++) { const cur = i === s.drops, next = i > s.drops;
+steps.push({ price: k(at(i)), time: clock(i), left: x(i) + '%', top: (y(i) - 26) + 'px', color: next ? '#5C6269' : '#17191C', weight: cur ? 600 : 400 }); }
+return { live, won: s.view === 'won', lost: s.view === 'lost', chart: s.view !== 'won', price: k(at(s.drops)), next: k(at(s.drops + 1)), each: k(at(s.drops) / 50), kg: k(Math.round(at(s.drops) / 9.2)),
+countdown: Math.floor(s.left / 60) + ':' + String(s.left % 60).padStart(2, '0'), closing: live ? 'Closes 12:30 pm, in ' + mins + ' min' : 'Ended 11:33 am',
+past, current: 'M' + x(s.drops) + ' ' + y(s.drops) + ' H' + x(now), ahead: live ? 'M' + x(now) + ' ' + y(s.drops) + ' H' + x(s.drops + 1) + ' V' + y(s.drops + 1) + ' H100' : 'M0 0', steps,
+start: () => this.start(), confirming: s.confirming && live, ask: () => { this.start(); this.setState({ confirming: true }); }, back: () => this.setState({ confirming: false }), accept: () => this.setState({ view: 'won', confirming: false }) };
+}
+}
+</script>
+</body>
+</html>

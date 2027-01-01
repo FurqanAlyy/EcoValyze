@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Register, documents</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#17191C;text-decoration:none}a:hover{color:#17191C}
+button,input,select{font-family:inherit}
+input::placeholder{color:#5C6269;opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #17191C;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;table-layout:fixed;font-size:15px;line-height:20px;font-variant-numeric:tabular-nums}
+.t th{height:40px;padding:0 16px 0 0;border-bottom:1px solid #E3E5E8;font-size:13px;font-weight:400;color:#5C6269;text-align:left}
+.t td{height:52px;box-sizing:border-box;padding:0 16px 0 0;border-bottom:1px solid #E3E5E8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t th:last-child,.t td:last-child{padding-right:0}
+.t .r{text-align:right}
+.file:focus-within{outline:2px solid #17191C;outline-offset:2px}
+.rows>*+*{border-top:1px solid #E3E5E8 !important}
+</style>
+</helmet>
+<div style="position: relative; height: 100vh; min-width: 1200px; box-sizing: border-box; background: #FFFFFF; color: #17191C; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 24px; display: flex; overflow: hidden">
+<nav aria-label="Registration steps" style="box-sizing: border-box; flex: 0 0 240px; height: 100%; border-right: 1px solid #E3E5E8; padding: 24px 12px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 0 12px 10px"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 96 96" style="flex: none; margin-left: -4px"><path d="M74.5 57V20A11.5 11.5 0 0 0 63 8.5H33A11.5 11.5 0 0 0 21.5 20V76A11.5 11.5 0 0 0 33 87.5H44" fill="none" stroke="#17191C" stroke-width="9" stroke-linejoin="round"></path><path d="M54 64H76A3 3 0 0 1 79 67V76A16 16 0 0 1 63 92H54A3 3 0 0 1 51 89V67A3 3 0 0 1 54 64Z" fill="#9A4F24"></path></svg><span style="font-size: 17px; font-weight: 600">EcoValyze</span></div>
+<div style="display: flex; flex-direction: column; gap: 0px"><span style="font-size: 13px; line-height: 20px; color: #5C6269; padding: 0 12px 2px">Register your company</span><ol style="margin: 0; padding: 0; list-style: none">
+<li><a href="Register.dc.html" aria-label="Company details, done" style="box-sizing: border-box; height: 36px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 12px; font-weight: 400; color: #17191C"><span aria-hidden="true" style="flex: none; width: 20px; display: flex; font-variant-numeric: tabular-nums"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m5.5 12.5 4.25 4.25L18.5 8"></path></svg></span><span>Company details</span></a></li>
+<li><a href="RegisterContact.dc.html" aria-label="Contact person, done" style="box-sizing: border-box; height: 36px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 12px; font-weight: 400; color: #17191C"><span aria-hidden="true" style="flex: none; width: 20px; display: flex; font-variant-numeric: tabular-nums"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m5.5 12.5 4.25 4.25L18.5 8"></path></svg></span><span>Contact person</span></a></li>
+<li><div aria-current="step" style="box-sizing: border-box; height: 36px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 12px; font-weight: 600; color: #9A4F24"><span aria-hidden="true" style="flex: none; width: 20px; display: flex; font-variant-numeric: tabular-nums"><span style="width: 20px; text-align: center">3</span></span><span>Documents</span></div></li>
+</ol></div>
+<div style="margin-top: auto; border-top: 1px solid #E3E5E8; padding: 16px 12px 0; display: flex; flex-direction: column; gap: 0px"><span style="color: #5C6269">Already registered?</span><a href="Main.dc.html" style="color: #9A4F24; font-weight: 500; align-self: flex-start">Log in</a></div>
+</nav>
+<main style="flex: 1; min-width: 0; box-sizing: border-box; height: 100%; overflow-y: auto; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px"><div style="display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Documents</h1><span style="color: #5C6269; font-variant-numeric: tabular-nums">Step 3 of 3. PDF, JPG or PNG, up to 10 MB each.</span></div></header>
+<div style="display: grid; grid-template-columns: 640px minmax(0, 320px); gap: 64px">
+<div style="display: flex; flex-direction: column; gap: 28px">
+<div role="img" aria-label="Step 3 of 3" style="height: 4px; background: #E3E5E8"><div style="width: 100.00%; height: 4px; background: #9A4F24"></div></div>
+<div class="rows" onPointerMove="{{ start }}" style="display: flex; flex-direction: column; gap: 0px"><sc-for list="{{ docs }}" as="d" hint-placeholder-count="3"><section style="padding: 20px 0; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 24px"><div style="min-width: 0; display: flex; flex-direction: column; gap: 0px"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">{{ d.title }}</h2><span style="color: #5C6269; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums">{{ d.file }}</span></div>
+<sc-if value="{{ d.up }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ d.cancel }}" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 1px solid #E3E5E8; background: #FFFFFF; color: #17191C">Cancel upload</button></sc-if><sc-if value="{{ d.idle }}" hint-placeholder-val="{{ true }}"><label class="file" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 1px solid #E3E5E8; background: #FFFFFF; color: #17191C; position: relative">{{ d.action }}<input type="file" onChange="{{ d.pick }}" aria-label="{{ d.action }}, {{ d.title }}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0"></label></sc-if></div>
+<sc-if value="{{ d.up }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><div role="progressbar" aria-label="Uploading {{ d.title }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ d.pct }}" style="height: 4px; background: #E3E5E8"><div style="width: {{ d.width }}; height: 4px; background: #9A4F24"></div></div><span style="font-variant-numeric: tabular-nums">Uploading, {{ d.width }}</span></div></sc-if>
+<sc-if value="{{ d.done }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: #2F6B4F"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m5.5 12.5 4.25 4.25L18.5 8"></path></svg>Uploaded</span></sc-if>
+<sc-if value="{{ d.bad }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display: flex; gap: 8px; color: #A8322A"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 8v4.5M12 16h.01"></path></svg><span style="margin-top: -2px"><span style="font-weight: 600">Not uploaded.</span> {{ d.why }}</span></div></sc-if>
+</section></sc-for></div>
+<div style="border-top: 1px solid #E3E5E8; padding-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><a href="RegisterContact.dc.html" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 1px solid #E3E5E8; background: #FFFFFF; color: #17191C">Back</a><div style="display: flex; align-items: center; gap: 16px"><span style="color: #5C6269; font-variant-numeric: tabular-nums">{{ ctx }}</span><sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}"><a href="VerifyPending.dc.html" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 0; background: #17191C; color: #FFFFFF">Submit for review</a></sc-if><sc-if value="{{ missing }}" hint-placeholder-val="{{ true }}"><button type="button" disabled="{{ true }}" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 0; background: #F4F5F6; color: #5C6269; cursor: default">Submit for review</button></sc-if></div></div>
+</div>
+<aside style="display: flex; flex-direction: column; gap: 8px; padding-top: 24px"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">What we check</h2><div class="rows" style="display: flex; flex-direction: column; gap: 0px"><div style="padding: 12px 0; display: flex; flex-direction: column; gap: 0px"><span style="font-weight: 500">Names match</span><span style="color: #5C6269">All three documents show your company name</span></div><div style="padding: 12px 0; display: flex; flex-direction: column; gap: 0px"><span style="font-weight: 500">Dates are valid</span><span style="color: #5C6269">The environmental approval has not expired</span></div><div style="padding: 12px 0; display: flex; flex-direction: column; gap: 0px"><span style="font-weight: 500">Pages are readable</span><span style="color: #5C6269">Upload every page, with nothing cut off</span></div></div></aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+state = { docs: { reg: { s: 'done', name: 'company-registration.pdf', size: '1.2 MB', pct: 100 }, ntn: { s: 'up', name: 'ntn-certificate.pdf', size: '3.4 MB', pct: 62 }, env: { s: 'bad', name: 'environmental-approval.docx', size: '840 KB', pct: 0, why: '.docx files are not accepted. Choose a PDF, JPG or PNG.' } } };
+check(e) { const f = e.target.files && e.target.files[0]; if (!f) return null; e.target.value = '';
+const size = f.size > 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB';
+const ok = /[.](pdf|jpe?g|png)$/i.test(f.name), dot = f.name.lastIndexOf('.');
+return { name: f.name, size, why: !ok ? (dot > 0 ? f.name.slice(dot).toLowerCase() + ' files are not accepted.' : 'This file type is not accepted.') + ' Choose a PDF, JPG or PNG.' : f.size > 10485760 ? 'This file is over 10 MB. Choose a smaller one.' : '' }; }
+componentWillUnmount() { clearInterval(this.timer); }
+put(k, v) { this.setState({ docs: { ...this.state.docs, [k]: { ...this.state.docs[k], ...v } } }); }
+start() {
+if (this.timer || !Object.values(this.state.docs).some((d) => d.s === 'up')) return;
+this.timer = setInterval(() => {
+const docs = {}; let busy = false;
+for (const [k, d] of Object.entries(this.state.docs)) { const pct = Math.min(100, d.pct + 2); docs[k] = d.s === 'up' ? { ...d, pct, s: pct === 100 ? 'done' : 'up' } : d; busy = busy || docs[k].s === 'up'; }
+if (!busy) { clearInterval(this.timer); this.timer = null; }
+this.setState({ docs });
+}, 160);
+}
+renderVals() {
+const s = this.state.docs, n = Object.values(s).filter((d) => d.s === 'done').length;
+return { start: () => this.start(), ready: n === 3, missing: n < 3, ctx: n + ' of 3 uploaded',
+docs: [['reg', 'Company registration'], ['ntn', 'NTN certificate'], ['env', 'Environmental approval']].map(([k, title]) => { const d = s[k];
+return { title, file: d.name ? d.name + ', ' + d.size : 'No file chosen', up: d.s === 'up', idle: d.s !== 'up', done: d.s === 'done', bad: d.s === 'bad', why: d.why || '', pct: d.pct, width: d.pct + '%', action: d.s === 'done' ? 'Replace file' : d.s === 'bad' ? 'Choose another file' : 'Choose file',
+cancel: () => this.put(k, { s: 'none', name: '', pct: 0 }), pick: (e) => { const f = this.check(e); if (!f) return; this.put(k, { s: f.why ? 'bad' : 'up', name: f.name, size: f.size, why: f.why, pct: 0 }); this.start(); } }; }) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#17191C;text-decoration:none}a:hover{color:#17191C}
+button,input{font-family:inherit}
+input::placeholder{color:#5C6269;opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #17191C;outline-offset:2px}
+.rows>*+*{border-top:1px solid #E3E5E8 !important}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #17191C; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 24px; display: flex; flex-direction: column; overflow: hidden">
+<main class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 56px 20px 16px; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Profile</h1>
+<section style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 32px"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">Personal details</h2><button type="button" style="color: #17191C; font-weight: 500; text-decoration: underline; text-decoration-color: #5C6269; text-underline-offset: 4px; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer" aria-label="Edit personal details">Edit</button></div>
+<div class="rows" style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 8px 0"><span style="color: #5C6269">Name</span><span style="font-variant-numeric: tabular-nums">Ayesha Khan</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 8px 0"><span style="color: #5C6269">Email</span><span style="font-variant-numeric: tabular-nums">ayesha.khan@example.com</span></div>
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 8px 0"><span style="color: #5C6269">Phone</span><span style="font-variant-numeric: tabular-nums">0300 0000000</span></div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 32px"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">Saved addresses</h2><button type="button" style="color: #17191C; font-weight: 500; text-decoration: underline; text-decoration-color: #5C6269; text-underline-offset: 4px; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer" aria-label="Add saved addresses">Add</button></div>
+<div class="rows" style="display: flex; flex-direction: column">
+<button type="button" style="box-sizing: border-box; width: 100%; min-height: 60px; padding: 8px 0; display: flex; align-items: center; gap: 12px; text-align: left; color: #17191C; font-size: 16px; line-height: 24px; background: none; border: 0; cursor: pointer"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span>Home</span><span style="font-size: 13px; line-height: 20px; color: #5C6269; font-variant-numeric: tabular-nums">House 42, Block G, Johar Town</span></span><span style="display: flex; color: #5C6269"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m9.5 6 6 6-6 6"></path></svg></span></button>
+<button type="button" style="box-sizing: border-box; width: 100%; min-height: 60px; padding: 8px 0; display: flex; align-items: center; gap: 12px; text-align: left; color: #17191C; font-size: 16px; line-height: 24px; background: none; border: 0; cursor: pointer"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span>Office</span><span style="font-size: 13px; line-height: 20px; color: #5C6269; font-variant-numeric: tabular-nums">18-C, Main Boulevard, Gulberg III</span></span><span style="display: flex; color: #5C6269"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m9.5 6 6 6-6 6"></path></svg></span></button>
+</div>
+</section>
+<section class="rows" style="display: flex; flex-direction: column; border-top: 1px solid #E3E5E8; border-bottom: 1px solid #E3E5E8">
+<a href="Payout.dc.html" style="box-sizing: border-box; width: 100%; min-height: 60px; padding: 8px 0; display: flex; align-items: center; gap: 12px; text-align: left; color: #17191C; font-size: 16px; line-height: 24px; background: none"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span>Payout details</span><span style="font-size: 13px; line-height: 20px; color: #5C6269; font-variant-numeric: tabular-nums">Meezan Bank, account ending 3316</span></span><span style="display: flex; color: #5C6269"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m9.5 6 6 6-6 6"></path></svg></span></a>
+<button type="button" style="box-sizing: border-box; width: 100%; min-height: 60px; padding: 8px 0; display: flex; align-items: center; gap: 12px; text-align: left; color: #17191C; font-size: 16px; line-height: 24px; background: none; border: 0; cursor: pointer"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span>Notification settings</span><span style="font-size: 13px; line-height: 20px; color: #5C6269; font-variant-numeric: tabular-nums">Offers, pickups and payments</span></span><span style="display: flex; color: #5C6269"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m9.5 6 6 6-6 6"></path></svg></span></button>
+<a href="Assistant.dc.html" style="box-sizing: border-box; width: 100%; min-height: 60px; padding: 8px 0; display: flex; align-items: center; gap: 12px; text-align: left; color: #17191C; font-size: 16px; line-height: 24px; background: none"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span>Help</span><span style="font-size: 13px; line-height: 20px; color: #5C6269; font-variant-numeric: tabular-nums">Ask the assistant or call support</span></span><span style="display: flex; color: #5C6269"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m9.5 6 6 6-6 6"></path></svg></span></a>
+</section>
+<a href="OnboardingDark.dc.html" style="align-self: flex-start; height: 44px; margin-top: -8px; display: flex; align-items: center; font-weight: 500">Log out</a>
+</main>
+<nav aria-label="Main" style="flex: none; height: 76px; box-sizing: border-box; padding: 0 8px 20px; border-top: 1px solid #E3E5E8; display: flex">
+<a href="Main.dc.html" style="flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; line-height: 16px; font-weight: 400; color: #5C6269"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"></path></svg><span>Home</span></a>
+<a href="Submissions.dc.html" style="flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; line-height: 16px; font-weight: 400; color: #5C6269"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path></svg><span>Submissions</span></a>
+<a href="Impact.dc.html" style="flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; line-height: 16px; font-weight: 400; color: #5C6269"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 20v-7M12 20V5M19 20v-10"></path></svg><span>Impact</span></a>
+<a href="Profile.dc.html" aria-current="page" style="flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; line-height: 16px; font-weight: 600; color: #9A4F24"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="8.5" r="3.75"></circle><path d="M4.75 20c.7-3.7 3.6-5.5 7.25-5.5s6.55 1.8 7.25 5.5"></path></svg><span>Profile</span></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

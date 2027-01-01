@@ -1,0 +1,797 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1 Log in",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminOverview.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "2 Admin overview",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminSubmissions.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3 Admin submissions",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminReview.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3b Manual review",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminReviewConfirm.dc.html",
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3c Confirm offer",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Auction.dc.html",
+      "x": 0,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "4 Recycler live auction",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AuctionConfirm.dc.html",
+      "x": 1520,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "4b Confirm price",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AuctionWon.dc.html",
+      "x": 3040,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "4c You won this lot",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AuctionLost.dc.html",
+      "x": 4560,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "4d Another company accepted first",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ResetRequest.dc.html",
+      "x": 0,
+      "y": 2040,
+      "w": 1440,
+      "h": 900,
+      "title": "5 Reset password",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ResetSent.dc.html",
+      "x": 1520,
+      "y": 2040,
+      "w": 1440,
+      "h": 900,
+      "title": "5b Link sent",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ResetNew.dc.html",
+      "x": 3040,
+      "y": 2040,
+      "w": 1440,
+      "h": 900,
+      "title": "5c Set new password",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Register.dc.html",
+      "x": 0,
+      "y": 3060,
+      "w": 1440,
+      "h": 900,
+      "title": "6 Register, company details",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RegisterContact.dc.html",
+      "x": 1520,
+      "y": 3060,
+      "w": 1440,
+      "h": 900,
+      "title": "6b Register, contact person",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RegisterDocuments.dc.html",
+      "x": 3040,
+      "y": 3060,
+      "w": 1440,
+      "h": 900,
+      "title": "6c Register, documents",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "VerifyPending.dc.html",
+      "x": 0,
+      "y": 4080,
+      "w": 1440,
+      "h": 900,
+      "title": "7 Verification pending",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "VerifyApproved.dc.html",
+      "x": 1520,
+      "y": 4080,
+      "w": 1440,
+      "h": 900,
+      "title": "7b Verification approved",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "VerifyRejected.dc.html",
+      "x": 3040,
+      "y": 4080,
+      "w": 1440,
+      "h": 900,
+      "title": "7c Verification rejected",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AuctionsPending.dc.html",
+      "x": 4560,
+      "y": 4080,
+      "w": 1440,
+      "h": 900,
+      "title": "7d Browse while pending",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AuctionPending.dc.html",
+      "x": 6080,
+      "y": 4080,
+      "w": 1440,
+      "h": 900,
+      "title": "7e Lot while pending",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Auctions.dc.html",
+      "x": 0,
+      "y": 5100,
+      "w": 1440,
+      "h": 900,
+      "title": "8 Auctions, live",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AuctionsUpcoming.dc.html",
+      "x": 1520,
+      "y": 5100,
+      "w": 1440,
+      "h": 900,
+      "title": "8b Auctions, upcoming",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AuctionsClosed.dc.html",
+      "x": 3040,
+      "y": 5100,
+      "w": 1440,
+      "h": 900,
+      "title": "8c Auctions, closed",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AuctionsEmpty.dc.html",
+      "x": 4560,
+      "y": 5100,
+      "w": 1440,
+      "h": 900,
+      "title": "8d Auctions, empty",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Invoice.dc.html",
+      "x": 0,
+      "y": 6120,
+      "w": 1440,
+      "h": 900,
+      "title": "9 Invoice, choose how to pay",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "InvoiceCardConfirm.dc.html",
+      "x": 1520,
+      "y": 6120,
+      "w": 1440,
+      "h": 900,
+      "title": "9b Confirm card payment",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "InvoiceBank.dc.html",
+      "x": 3040,
+      "y": 6120,
+      "w": 1440,
+      "h": 900,
+      "title": "9c Bank transfer",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "InvoiceBankConfirm.dc.html",
+      "x": 4560,
+      "y": 6120,
+      "w": 1440,
+      "h": 900,
+      "title": "9d Confirm bank transfer",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "InvoiceAwaiting.dc.html",
+      "x": 0,
+      "y": 7140,
+      "w": 1440,
+      "h": 900,
+      "title": "9e Awaiting verification",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "InvoicePaid.dc.html",
+      "x": 1520,
+      "y": 7140,
+      "w": 1440,
+      "h": 900,
+      "title": "9f Paid",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "InvoiceFailed.dc.html",
+      "x": 3040,
+      "y": 7140,
+      "w": 1440,
+      "h": 900,
+      "title": "9g Failed",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Purchases.dc.html",
+      "x": 0,
+      "y": 8160,
+      "w": 1440,
+      "h": 900,
+      "title": "10 Purchases",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PurchaseRecord.dc.html",
+      "x": 1520,
+      "y": 8160,
+      "w": 1440,
+      "h": 900,
+      "title": "10b Purchase record",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Company.dc.html",
+      "x": 0,
+      "y": 9180,
+      "w": 1440,
+      "h": 900,
+      "title": "11 Company profile",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Pickups.dc.html",
+      "x": 0,
+      "y": 10200,
+      "w": 1440,
+      "h": 900,
+      "title": "12 Pickups",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PickupsRoute.dc.html",
+      "x": 1520,
+      "y": 10200,
+      "w": 1440,
+      "h": 900,
+      "title": "12b Agent route",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PickupsMissing.dc.html",
+      "x": 3040,
+      "y": 10200,
+      "w": 1440,
+      "h": 900,
+      "title": "12c Missing location",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PickupsAssign.dc.html",
+      "x": 4560,
+      "y": 10200,
+      "w": 1440,
+      "h": 900,
+      "title": "12d Agent assigned",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Payouts.dc.html",
+      "x": 0,
+      "y": 11220,
+      "w": 1440,
+      "h": 900,
+      "title": "13 Payouts",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PayoutRecord.dc.html",
+      "x": 1520,
+      "y": 11220,
+      "w": 1440,
+      "h": 900,
+      "title": "13b Payout record",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PayoutUsed.dc.html",
+      "x": 3040,
+      "y": 11220,
+      "w": 1440,
+      "h": 900,
+      "title": "13c Reference already used",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PayoutConfirm.dc.html",
+      "x": 4560,
+      "y": 11220,
+      "w": 1440,
+      "h": 900,
+      "title": "13d Confirm payment",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Inventory.dc.html",
+      "x": 0,
+      "y": 12240,
+      "w": 1440,
+      "h": 900,
+      "title": "14 Inventory",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "InventoryHistory.dc.html",
+      "x": 1520,
+      "y": 12240,
+      "w": 1440,
+      "h": 900,
+      "title": "14b Custody history",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "InventoryReceive.dc.html",
+      "x": 3040,
+      "y": 12240,
+      "w": 1440,
+      "h": 900,
+      "title": "14c Receive device",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "InventoryReceiveUsed.dc.html",
+      "x": 4560,
+      "y": 12240,
+      "w": 1440,
+      "h": 900,
+      "title": "14d Already received",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "InventoryReceiveConfirm.dc.html",
+      "x": 6080,
+      "y": 12240,
+      "w": 1440,
+      "h": 900,
+      "title": "14e Confirm receipt",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Lots.dc.html",
+      "x": 0,
+      "y": 13260,
+      "w": 1440,
+      "h": 900,
+      "title": "15 Bulk lots",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "LotReady.dc.html",
+      "x": 1520,
+      "y": 13260,
+      "w": 1440,
+      "h": 900,
+      "title": "15b Lot ready for auction",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "LotOpen.dc.html",
+      "x": 3040,
+      "y": 13260,
+      "w": 1440,
+      "h": 900,
+      "title": "15c Lot still open",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminAuctions.dc.html",
+      "x": 0,
+      "y": 14280,
+      "w": 1440,
+      "h": 900,
+      "title": "16 Auctions",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AuctionCreate.dc.html",
+      "x": 1520,
+      "y": 14280,
+      "w": 1440,
+      "h": 900,
+      "title": "16b Create auction",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AuctionCreateWarn.dc.html",
+      "x": 3040,
+      "y": 14280,
+      "w": 1440,
+      "h": 900,
+      "title": "16c Minimum below cost",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AuctionCreateConfirm.dc.html",
+      "x": 4560,
+      "y": 14280,
+      "w": 1440,
+      "h": 900,
+      "title": "16d Confirm auction",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RecyclerPayments.dc.html",
+      "x": 0,
+      "y": 15300,
+      "w": 1440,
+      "h": 900,
+      "title": "17 Recycler payments",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PaymentMatch.dc.html",
+      "x": 1520,
+      "y": 15300,
+      "w": 1440,
+      "h": 900,
+      "title": "17b Transfer matches",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PaymentMismatch.dc.html",
+      "x": 3040,
+      "y": 15300,
+      "w": 1440,
+      "h": 900,
+      "title": "17c Transfer does not match",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PaymentVerify.dc.html",
+      "x": 4560,
+      "y": 15300,
+      "w": 1440,
+      "h": 900,
+      "title": "17d Confirm payment",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "LotLocked.dc.html",
+      "x": 0,
+      "y": 16320,
+      "w": 1440,
+      "h": 900,
+      "title": "17e Unpaid lot is locked",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "LotRelease.dc.html",
+      "x": 1520,
+      "y": 16320,
+      "w": 1440,
+      "h": 900,
+      "title": "17f Release lot",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "LotReleaseConfirm.dc.html",
+      "x": 3040,
+      "y": 16320,
+      "w": 1440,
+      "h": 900,
+      "title": "17g Confirm release",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Users.dc.html",
+      "x": 0,
+      "y": 17340,
+      "w": 1440,
+      "h": 900,
+      "title": "18 Customers",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "UsersAgents.dc.html",
+      "x": 1520,
+      "y": 17340,
+      "w": 1440,
+      "h": 900,
+      "title": "18b Agents",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "UsersAdmins.dc.html",
+      "x": 3040,
+      "y": 17340,
+      "w": 1440,
+      "h": 900,
+      "title": "18c Admins",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AgentAdd.dc.html",
+      "x": 4560,
+      "y": 17340,
+      "w": 1440,
+      "h": 900,
+      "title": "18d Add agent",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "UserSuspend.dc.html",
+      "x": 6080,
+      "y": 17340,
+      "w": 1440,
+      "h": 900,
+      "title": "18e Suspend needs a reason",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "UserSuspendConfirm.dc.html",
+      "x": 7600,
+      "y": 17340,
+      "w": 1440,
+      "h": 900,
+      "title": "18f Confirm suspension",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Recyclers.dc.html",
+      "x": 0,
+      "y": 18360,
+      "w": 1440,
+      "h": 900,
+      "title": "19 Recyclers",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RecyclerReview.dc.html",
+      "x": 1520,
+      "y": 18360,
+      "w": 1440,
+      "h": 900,
+      "title": "19b Review documents",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RecyclerReject.dc.html",
+      "x": 3040,
+      "y": 18360,
+      "w": 1440,
+      "h": 900,
+      "title": "19c Reject with reason",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RecyclerRejectConfirm.dc.html",
+      "x": 4560,
+      "y": 18360,
+      "w": 1440,
+      "h": 900,
+      "title": "19d Confirm rejection",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RecyclerApprove.dc.html",
+      "x": 6080,
+      "y": 18360,
+      "w": 1440,
+      "h": 900,
+      "title": "19e Ready to approve",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RecyclerApproveConfirm.dc.html",
+      "x": 7600,
+      "y": 18360,
+      "w": 1440,
+      "h": 900,
+      "title": "19f Confirm approval",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Heatmap.dc.html",
+      "x": 0,
+      "y": 19380,
+      "w": 1440,
+      "h": 900,
+      "title": "20 Heatmap",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "HeatmapLaptops.dc.html",
+      "x": 1520,
+      "y": 19380,
+      "w": 1440,
+      "h": 900,
+      "title": "20b Heatmap, laptops",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Rates.dc.html",
+      "x": 0,
+      "y": 20400,
+      "w": 1440,
+      "h": 900,
+      "title": "21 Rates",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RatesEdit.dc.html",
+      "x": 1520,
+      "y": 20400,
+      "w": 1440,
+      "h": 900,
+      "title": "21b Edit and preview",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RatesPublish.dc.html",
+      "x": 3040,
+      "y": 20400,
+      "w": 1440,
+      "h": 900,
+      "title": "21c Confirm publish",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RatesHistory.dc.html",
+      "x": 4560,
+      "y": 20400,
+      "w": 1440,
+      "h": 900,
+      "title": "21d Change history",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

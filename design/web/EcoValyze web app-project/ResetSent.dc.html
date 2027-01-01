@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reset password, link sent</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#17191C;text-decoration:none}a:hover{color:#17191C}
+button,input,select{font-family:inherit}
+input::placeholder{color:#5C6269;opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #17191C;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;table-layout:fixed;font-size:15px;line-height:20px;font-variant-numeric:tabular-nums}
+.t th{height:40px;padding:0 16px 0 0;border-bottom:1px solid #E3E5E8;font-size:13px;font-weight:400;color:#5C6269;text-align:left}
+.t td{height:52px;box-sizing:border-box;padding:0 16px 0 0;border-bottom:1px solid #E3E5E8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t th:last-child,.t td:last-child{padding-right:0}
+.t .r{text-align:right}
+.file:focus-within{outline:2px solid #17191C;outline-offset:2px}
+.rows>*+*{border-top:1px solid #E3E5E8 !important}
+</style>
+</helmet>
+<div style="position: relative; height: 100vh; min-width: 1200px; box-sizing: border-box; background: #FFFFFF; color: #17191C; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 24px; display: flex; overflow: hidden">
+
+<div style="flex: 1; height: 100%; overflow-y: auto; display: flex; padding: 48px 24px; box-sizing: border-box"><main style="width: 100%; max-width: 360px; margin: auto; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; align-items: center; gap: 10px"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 96 96" style="flex: none; margin-left: -5px"><path d="M74.5 57V20A11.5 11.5 0 0 0 63 8.5H33A11.5 11.5 0 0 0 21.5 20V76A11.5 11.5 0 0 0 33 87.5H44" fill="none" stroke="#17191C" stroke-width="9" stroke-linejoin="round"></path><path d="M54 64H76A3 3 0 0 1 79 67V76A16 16 0 0 1 63 92H54A3 3 0 0 1 51 89V67A3 3 0 0 1 54 64Z" fill="#9A4F24"></path></svg><span style="font-size: 17px; font-weight: 600">EcoValyze</span></div>
+<sc-if value="{{ asking }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Reset password</h1><span style="color: #5C6269">Enter your email. We will send you a link to set a new password.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><label for="email" style="font-size: 13px; line-height: 20px; color: #5C6269">Email</label><input id="email" type="email" autocomplete="email" value="{{ email }}" onChange="{{ setEmail }}" placeholder="" style="box-sizing: border-box; width: 100%; height: 44px; border: 1px solid #E3E5E8; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 15px; color: #17191C; border-color: {{ line }}"></div><sc-if value="{{ bad }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; line-height: 20px; color: #A8322A">Enter an email like name@example.com.</span></sc-if></div>
+<button type="button" onClick="{{ send }}" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 0; background: #17191C; color: #FFFFFF">Send reset link</button>
+<a href="Main.dc.html" style="color: #9A4F24; font-weight: 500; align-self: flex-start">Back to log in</a></sc-if>
+<sc-if value="{{ sent }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Check your email</h1><p style="margin: 0; color: #5C6269">If <span style="color: #17191C; font-weight: 500">{{ email }}</span> has an account, a reset link is on its way. It works for 30 minutes.</p></div>
+<a href="Main.dc.html" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 0; background: #17191C; color: #FFFFFF">Back to log in</a>
+<div style="border-top: 1px solid #E3E5E8; padding-top: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start"><span style="color: #5C6269">No email? Check your spam folder.</span><sc-if value="{{ waiting }}" hint-placeholder-val="{{ true }}"><span style="font-variant-numeric: tabular-nums">Send again in {{ clock }}</span></sc-if><sc-if value="{{ canResend }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ resend }}" style="padding: 0; border: 0; background: none; font-size: 15px; line-height: 24px; cursor: pointer; color: #17191C; font-weight: 500; text-decoration: underline; text-decoration-color: #5C6269; text-underline-offset: 4px">Send again</button></sc-if></div>
+<button type="button" onClick="{{ again }}" style="padding: 0; border: 0; background: none; font-size: 15px; line-height: 24px; cursor: pointer; color: #9A4F24; font-weight: 500; align-self: flex-start">Use a different email</button></div></sc-if>
+</main></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+state = { email: 'kamran.sheikh@chenabmetal.example', sent: true, tried: false, left: 42 };
+componentWillUnmount() { clearInterval(this.timer); }
+start() { if (this.timer) return; this.timer = setInterval(() => { if (this.state.left <= 1) { clearInterval(this.timer); this.timer = null; } this.setState({ left: Math.max(0, this.state.left - 1) }); }, 1000); }
+renderVals() {
+const s = this.state, ok = /^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(s.email), bad = s.tried && !ok;
+return { email: s.email, setEmail: (e) => this.setState({ email: e.target.value }), asking: !s.sent, sent: s.sent, bad, line: bad ? '#A8322A' : '#E3E5E8',
+send: () => { this.setState({ tried: true, sent: ok, left: 42 }); if (ok) this.start(); }, again: () => this.setState({ sent: false, tried: false }),
+waiting: s.left > 0, canResend: s.left === 0, clock: '0:' + String(s.left).padStart(2, '0'), resend: () => { this.setState({ left: 59 }); this.start(); } };
+}
+}
+</script>
+</body>
+</html>

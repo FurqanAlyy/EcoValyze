@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log in</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#17191C;text-decoration:none}a:hover{color:#17191C}
+button,input{font-family:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #17191C;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: #FFFFFF; color: #17191C; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 24px; display: flex; align-items: center; justify-content: center; padding: 48px 24px">
+<main style="width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 96 96" style="flex: none; margin-left: -5px"><path d="M74.5 57V20A11.5 11.5 0 0 0 63 8.5H33A11.5 11.5 0 0 0 21.5 20V76A11.5 11.5 0 0 0 33 87.5H44" fill="none" stroke="#17191C" stroke-width="9" stroke-linejoin="round"></path><path d="M54 64H76A3 3 0 0 1 79 67V76A16 16 0 0 1 63 92H54A3 3 0 0 1 51 89V67A3 3 0 0 1 54 64Z" fill="#9A4F24"></path></svg>
+<span style="font-size: 17px; font-weight: 600">EcoValyze</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Log in</h1>
+<span style="color: #5C6269">Admins and recyclers use the same login.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="email" style="font-size: 13px; line-height: 20px; color: #5C6269">Email</label>
+<input id="email" type="email" autocomplete="email" value="{{ email }}" onChange="{{ setEmail }}" style="box-sizing: border-box; width: 100%; height: 44px; border: 1px solid #E3E5E8; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 15px; color: #17191C"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="password" style="font-size: 13px; line-height: 20px; color: #5C6269">Password</label>
+<div style="position: relative"><input id="password" type="{{ pwType }}" autocomplete="current-password" value="{{ password }}" onChange="{{ setPassword }}" style="box-sizing: border-box; width: 100%; height: 44px; border: 1px solid #E3E5E8; border-radius: 10px; background: #FFFFFF; padding: 0 72px 0 14px; font-size: 15px; color: #17191C"><button type="button" onClick="{{ toggle }}" aria-label="{{ pwAction }} password" style="position: absolute; right: 2px; top: 2px; height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font-size: 15px; font-weight: 500; color: #17191C; cursor: pointer">{{ pwAction }}</button></div></div>
+<a href="ResetRequest.dc.html" style="align-self: flex-start; color: #9A4F24; font-weight: 500">Forgot password?</a>
+</div>
+<sc-if value="{{ admin }}" hint-placeholder-val="{{ true }}"><a href="AdminOverview.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 15px; font-weight: 600">Log in</a></sc-if>
+<sc-if value="{{ recycler }}" hint-placeholder-val="{{ false }}"><a href="Auctions.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 15px; font-weight: 600">Log in</a></sc-if>
+<div style="border-top: 1px solid #E3E5E8; padding-top: 24px; display: flex; justify-content: space-between; gap: 12px"><span style="color: #5C6269">Buying lots as a recycler?</span><a href="Register.dc.html" style="color: #17191C; font-weight: 500; text-decoration: underline; text-decoration-color: #5C6269; text-underline-offset: 4px">Register your company</a></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+state = { email: 'hina.tariq@ecovalyze.example', password: 'Lahore2026', show: false };
+renderVals() {
+const s = this.state;
+const recycler = !s.email.toLowerCase().includes('ecovalyze');
+return { email: s.email, password: s.password, recycler, admin: !recycler,
+setEmail: (e) => this.setState({ email: e.target.value }), setPassword: (e) => this.setState({ password: e.target.value }),
+pwType: s.show ? 'text' : 'password', pwAction: s.show ? 'Hide' : 'Show', toggle: () => this.setState({ show: !s.show }) };
+}
+}
+</script>
+</body>
+</html>

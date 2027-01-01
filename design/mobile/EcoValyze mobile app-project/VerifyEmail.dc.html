@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verify email</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#17191C;text-decoration:none}a:hover{color:#17191C}
+button,input{font-family:inherit}
+input::placeholder{color:#5C6269;opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #17191C;outline-offset:2px}
+.rows>*+*{border-top:1px solid #E3E5E8 !important}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #17191C; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 24px; display: flex; flex-direction: column; overflow: hidden">
+<header style="flex: none; padding: 44px 20px 0; display: flex; align-items: center; justify-content: space-between">
+<a href="Register.dc.html" aria-label="Back" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a>
+<span style="font-size: 13px; line-height: 20px; color: #5C6269; font-variant-numeric: tabular-nums">Step 2 of 2</span>
+</header>
+<div aria-hidden="true" style="flex: none; display: flex; gap: 4px; padding: 0 20px"><div style="flex: 1; height: 3px; background: #9A4F24"></div><div style="flex: 1; height: 3px; background: #9A4F24"></div></div>
+<main class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 20px">
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Verify your email</h1>
+<p style="margin: 0; color: #5C6269">Enter the 6-digit code we sent to<br><span style="color: #17191C">{{ email }}</span></p>
+<sc-if value="{{ viewing }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ edit }}" style="color: #9A4F24; font-weight: 500; align-self: flex-start; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer">Change email</button></sc-if>
+</section>
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px"><label for="draft" style="font-size: 13px; line-height: 20px; color: #5C6269">New email</label>
+<input id="draft" type="email" value="{{ draft }}" onChange="{{ set_draft }}" placeholder="" style="box-sizing: border-box; width: 100%; height: 48px; border: 1px solid {{ draftLine }}; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 16px; color: #17191C">
+<sc-if value="{{ draftBad }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display: flex; gap: 6px; font-size: 13px; line-height: 20px; color: #A8322A"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 8v4.5M12 16h.01"></path></svg><span>{{ draftError }}</span></span></sc-if></div></sc-if>
+<sc-if value="{{ viewing }}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 4px">
+<label for="code" style="font-size: 13px; line-height: 20px; color: #5C6269">Code</label>
+<div style="position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ cells }}" as="c" hint-placeholder-count="6"><div aria-hidden="true" style="height: 56px; box-sizing: border-box; border: 1px solid {{ c.line }}; box-shadow: inset 0 0 0 {{ c.ring }} #17191C; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums">{{ c.d }}</div></sc-for>
+<input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{ code }}" onChange="{{ setCode }}" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; font-size: 16px; cursor: text">
+</div>
+<sc-if value="{{ missing }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display: flex; gap: 6px; font-size: 13px; line-height: 20px; color: #A8322A"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 8v4.5M12 16h.01"></path></svg><span>Enter all 6 digits.</span></span></sc-if>
+</section>
+<div style="display: flex; flex-direction: column">
+<sc-if value="{{ waiting }}" hint-placeholder-val="{{ true }}"><span style="color: #5C6269; height: 44px; display: flex; align-items: center; font-variant-numeric: tabular-nums"><span>Resend code in {{ clock }}</span></span></sc-if>
+<sc-if value="{{ canResend }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ resend }}" style="color: #17191C; font-weight: 500; text-decoration: underline; text-decoration-color: #5C6269; text-underline-offset: 4px; align-self: flex-start; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer">Resend code</button></sc-if>
+<span style="font-size: 13px; line-height: 20px; color: #5C6269">No email? Check your spam folder.</span>
+</div>
+</sc-if>
+</main>
+<div style="flex: none; padding: 8px 20px 12px; display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ saveEmail }}" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Send new code</button>
+<button type="button" onClick="{{ cancel }}" style="display: flex; align-items: center; justify-content: center; height: 44px; border: 0; background: none; padding: 0; color: #17191C; font-size: 16px; font-weight: 500; cursor: pointer">Cancel</button></sc-if>
+<sc-if value="{{ complete }}" hint-placeholder-val="{{ false }}"><a href="Main.dc.html" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Verify email</a></sc-if>
+<sc-if value="{{ incomplete }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ check }}" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Verify email</button></sc-if>
+</div>
+<div style="flex: none; height: 20px"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { email: 'ayesha.khan@example.com', draft: '', draftTried: false, editing: false, code: '482', left: 42, tried: false };
+componentWillUnmount() { clearInterval(this.timer); }
+start() {
+if (this.timer) return;
+this.timer = setInterval(() => {
+if (this.state.left <= 1) { clearInterval(this.timer); this.timer = null; }
+this.setState({ left: Math.max(0, this.state.left - 1) });
+}, 1000);
+}
+renderVals() {
+const s = this.state;
+const full = s.code.length === 6;
+const draftOk = /^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(s.draft);
+const draftBad = s.draftTried && !draftOk;
+return {
+email: s.email, code: s.code, draft: s.draft, set_draft: (e) => this.setState({ draft: e.target.value }),
+draftBad, draftError: 'Enter an email like name@example.com.', draftLine: draftBad ? '#A8322A' : '#E3E5E8',
+editing: s.editing, viewing: !s.editing, complete: !s.editing && full, incomplete: !s.editing && !full,
+cells: [0, 1, 2, 3, 4, 5].map((i) => { const on = i === s.code.length; return { d: s.code[i] || '', line: on ? '#17191C' : '#E3E5E8', ring: on ? '1px' : '0px' }; }),
+setCode: (e) => { this.start(); this.setState({ code: e.target.value.replace(/[^0-9]/g, '').slice(0, 6), tried: false }); },
+missing: s.tried && !full, check: () => { this.start(); this.setState({ tried: true }); },
+waiting: s.left > 0, canResend: s.left === 0, clock: '0:' + String(s.left).padStart(2, '0'),
+resend: () => { this.setState({ left: 59, code: '', tried: false }); this.start(); },
+edit: () => this.setState({ editing: true, draft: s.email, draftTried: false }), cancel: () => this.setState({ editing: false }),
+saveEmail: () => { if (!draftOk) return this.setState({ draftTried: true }); this.setState({ email: s.draft, editing: false, code: '', left: 59, tried: false }); this.start(); }
+};
+}
+}
+</script>
+</body>
+</html>

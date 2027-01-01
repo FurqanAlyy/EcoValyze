@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Model not identified</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#17191C;text-decoration:none}a:hover{color:#17191C}
+button,input{font-family:inherit}
+input::placeholder{color:#5C6269;opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #17191C;outline-offset:2px}
+.rows>*+*{border-top:1px solid #E3E5E8 !important}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #17191C; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 24px; display: flex; flex-direction: column; overflow: hidden">
+<header style="flex: none; padding: 44px 20px 0; display: flex; align-items: center; justify-content: space-between">
+<a href="Photos.dc.html" aria-label="Back" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a>
+<div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 13px; line-height: 20px; color: #5C6269; font-variant-numeric: tabular-nums">Step 3 of 5</span><button type="button" onClick="{{ askLeave }}" aria-label="Close" style="width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer; color: #17191C; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"></path></svg></button></div>
+</header>
+<div aria-hidden="true" style="flex: none; display: flex; gap: 4px; padding: 0 20px"><div style="flex: 1; height: 3px; background: #9A4F24"></div><div style="flex: 1; height: 3px; background: #9A4F24"></div><div style="flex: 1; height: 3px; background: #9A4F24"></div><div style="flex: 1; height: 3px; background: #E3E5E8"></div><div style="flex: 1; height: 3px; background: #E3E5E8"></div></div>
+<main class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 16px">
+<img src="./assets/22b33f64290d5fee5bf29dc0e9010ad6.jpg" alt="Samsung Galaxy A12, front, with cracks spreading from the lower left corner" style="display: block; object-fit: cover; width: 100%; height: 200px; border-radius: 14px; flex: none; object-position: 50% 55%">
+<sc-if value="{{ known }}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">{{ model }}</h1>
+<span style="color: #5C6269; font-variant-numeric: tabular-nums">{{ confidence }}</span>
+<button type="button" onClick="{{ openList }}" style="color: #17191C; font-weight: 500; text-decoration: underline; text-decoration-color: #5C6269; text-underline-offset: 4px; align-self: flex-start; display: flex; align-items: center; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer">Not correct? Change model</button>
+</section>
+<section style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">Visible damage</h2>
+<ul class="rows" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+<li style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0"><span>Cracked screen</span><span style="color: #5C6269; text-align: right">Lower left corner</span></li>
+<li style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0"><span>Light scratches</span><span style="color: #5C6269; text-align: right">Frame, right side</span></li>
+<li style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0"><span>Back cover</span><span style="color: #5C6269; text-align: right">No damage seen</span></li>
+</ul>
+</section>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #5C6269">Photos cannot show internal faults. The agent checks the battery, charging port and speakers at pickup.</p>
+</sc-if>
+<sc-if value="{{ unknown }}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">We could not identify this model</h1>
+<p style="margin: 0; color: #5C6269">Your photos are kept. Choose the model yourself, or try one of these.</p>
+</section>
+<div class="rows" style="display: flex; flex-direction: column; border-top: 1px solid #E3E5E8; border-bottom: 1px solid #E3E5E8">
+<a href="Photos.dc.html" style="box-sizing: border-box; width: 100%; min-height: 64px; padding: 8px 0; border: 0; background: none; display: flex; align-items: center; gap: 12px; text-align: left; color: #17191C; font-size: 16px; line-height: 24px; cursor: pointer"><span style="flex: 1; display: flex; flex-direction: column"><span>Retake photos</span><span style="font-size: 13px; line-height: 20px; color: #5C6269">Include the back and any model label</span></span><span style="display: flex; color: #5C6269"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m9.5 6 6 6-6 6"></path></svg></span></a>
+<a href="ReviewSent.dc.html" style="box-sizing: border-box; width: 100%; min-height: 64px; padding: 8px 0; border: 0; background: none; display: flex; align-items: center; gap: 12px; text-align: left; color: #17191C; font-size: 16px; line-height: 24px; cursor: pointer"><span style="flex: 1; display: flex; flex-direction: column"><span>Send for manual review</span><span style="font-size: 13px; line-height: 20px; color: #5C6269">A person checks your photos</span></span><span style="display: flex; color: #5C6269"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m9.5 6 6 6-6 6"></path></svg></span></a>
+</div></sc-if>
+</main>
+<div style="flex: none; padding: 8px 20px 12px; display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{ known }}" hint-placeholder-val="{{ true }}"><a href="Offer.dc.html" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">See offer</a></sc-if>
+<sc-if value="{{ unknown }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ openList }}" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Choose from model list</button></sc-if>
+</div>
+<div style="flex: none; height: 20px"></div>
+<sc-if value="{{ listing }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(23, 25, 28, 0.48); display: flex; align-items: flex-end">
+<section role="dialog" aria-label="Choose a model" style="height: 660px; box-sizing: border-box; width: 100%; background: #FFFFFF; border-radius: 14px 14px 0 0; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Choose a model</h2><button type="button" onClick="{{ closeList }}" aria-label="Close model list" style="width: 44px; height: 44px; margin: -6px -10px -6px 0; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer; color: #17191C; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"></path></svg></button></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="mq" style="font-size: 13px; line-height: 20px; color: #5C6269">Search models</label><div style="position: relative"><span style="position: absolute; left: 12px; top: 12px; color: #5C6269; display: flex"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="11" cy="11" r="6"></circle><path d="m15.500 15.500 4.500 4.500"></path></svg></span><input id="mq" type="text" value="{{ mq }}" onChange="{{ setMq }}" placeholder="Brand or model" style="box-sizing: border-box; width: 100%; height: 48px; border: 1px solid #E3E5E8; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 16px; color: #17191C; padding-left: 44px"></div></div>
+<div class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column">
+<sc-for list="{{ models }}" as="m" hint-placeholder-count="7"><button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="flex: none; min-height: 52px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer; border-bottom: 1px solid #E3E5E8; color: #17191C; display: flex; align-items: center; justify-content: space-between; text-align: left; font-weight: {{ m.weight }}">{{ m.name }}<sc-if value="{{ m.on }}" hint-placeholder-val="{{ false }}"><span style="display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m5.5 12.5 4.25 4.25L18.5 8"></path></svg></span></sc-if></button></sc-for>
+<sc-if value="{{ noModels }}" hint-placeholder-val="{{ false }}"><p style="margin: 16px 0; color: #5C6269">No models match. Check the spelling or send it for manual review.</p></sc-if>
+</div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 13px; line-height: 20px; color: #5C6269; text-align: center">Your 4 photos are kept.</span><a href="ReviewSent.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; border: 0; background: none; padding: 0; color: #17191C; font-size: 16px; font-weight: 500; cursor: pointer">Send for manual review</a></div>
+</section></div></sc-if>
+<sc-if value="{{ leaving }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(23, 25, 28, 0.48); display: flex; align-items: flex-end">
+<section role="dialog" aria-label="Leave this step" style="box-sizing: border-box; width: 100%; background: #FFFFFF; border-radius: 14px 14px 0 0; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Leave without finishing?</h2>
+<p style="margin: 0; color: #5C6269">Your photos and details for this device will not be saved.</p>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px"><button type="button" onClick="{{ stay }}" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Keep going</button>
+<a href="Main.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; border: 0; background: none; padding: 0; color: #17191C; font-size: 16px; font-weight: 500; cursor: pointer">Leave</a></div>
+</section></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { model: '', chosen: false, listing: false, mq: '' };
+found() {
+const q = (this.state.mq || '').trim().toLowerCase();
+return ['Samsung Galaxy A12', 'Samsung Galaxy A13', 'Samsung Galaxy A03s', 'Samsung Galaxy A32', 'Samsung Galaxy M12', 'Infinix Hot 10', 'Infinix Note 8', 'Oppo A54', 'Vivo Y20', 'Xiaomi Redmi 9C', 'Tecno Spark 7'].filter((n) => n.toLowerCase().includes(q));
+}
+renderVals() {
+const s = this.state || {};
+return { ...this.screenVals(),
+leaving: !!s.leaving, askLeave: () => this.setState({ leaving: true }), stay: () => this.setState({ leaving: false }),
+known: !!s.model, unknown: !s.model, model: s.model,
+confidence: s.chosen ? 'Model chosen by you, 4 photos kept' : '91% confidence, from your 4 photos',
+listing: !!s.listing, openList: () => this.setState({ listing: true, mq: '' }), closeList: () => this.setState({ listing: false }),
+mq: s.mq, setMq: (e) => this.setState({ mq: e.target.value }), noModels: this.found().length === 0,
+models: this.found().map((name) => ({ name, on: name === s.model, weight: name === s.model ? 600 : 400,
+pick: () => this.setState({ model: name, chosen: s.chosen || name !== 'Samsung Galaxy A12' || !s.model, listing: false }) }))
+};
+}
+screenVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1 Home",
+      "is_interactive": true
+    },
+    {
+      "file": "DeviceDetails.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 Device details",
+      "is_interactive": true
+    },
+    {
+      "file": "Photos.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3 Photos",
+      "is_interactive": true
+    },
+    {
+      "file": "Assessment.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4 Assessment result",
+      "is_interactive": true
+    },
+    {
+      "file": "Offer.dc.html",
+      "x": 0,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "5 Offer",
+      "is_interactive": true
+    },
+    {
+      "file": "SchedulePickup.dc.html",
+      "x": 470,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "6 Schedule pickup",
+      "is_interactive": true
+    },
+    {
+      "file": "SubmissionDetails.dc.html",
+      "x": 940,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "7 Submission details",
+      "is_interactive": true
+    },
+    {
+      "file": "RevisedOffer.dc.html",
+      "x": 1410,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "7b Revised offer",
+      "is_interactive": true
+    },
+    {
+      "file": "OnboardingDark.dc.html",
+      "x": 0,
+      "y": 1928,
+      "w": 390,
+      "h": 844,
+      "title": "8 Onboarding",
+      "is_interactive": true
+    },
+    {
+      "file": "Login.dc.html",
+      "x": 470,
+      "y": 1928,
+      "w": 390,
+      "h": 844,
+      "title": "9 Log in",
+      "is_interactive": true
+    },
+    {
+      "file": "Register.dc.html",
+      "x": 940,
+      "y": 1928,
+      "w": 390,
+      "h": 844,
+      "title": "10 Register",
+      "is_interactive": true
+    },
+    {
+      "file": "VerifyEmail.dc.html",
+      "x": 1410,
+      "y": 1928,
+      "w": 390,
+      "h": 844,
+      "title": "11 Verify email",
+      "is_interactive": true
+    },
+    {
+      "file": "ResetRequest.dc.html",
+      "x": 0,
+      "y": 2892,
+      "w": 390,
+      "h": 844,
+      "title": "12a Reset, request link",
+      "is_interactive": true
+    },
+    {
+      "file": "NewPassword.dc.html",
+      "x": 470,
+      "y": 2892,
+      "w": 390,
+      "h": 844,
+      "title": "12b Reset, new password",
+      "is_interactive": true
+    },
+    {
+      "file": "Submissions.dc.html",
+      "x": 0,
+      "y": 3856,
+      "w": 390,
+      "h": 844,
+      "title": "13 My submissions",
+      "is_interactive": true
+    },
+    {
+      "file": "SubmissionsEmpty.dc.html",
+      "x": 470,
+      "y": 3856,
+      "w": 390,
+      "h": 844,
+      "title": "13b My submissions, empty",
+      "is_interactive": true
+    },
+    {
+      "file": "Impact.dc.html",
+      "x": 940,
+      "y": 3856,
+      "w": 390,
+      "h": 844,
+      "title": "14 Impact",
+      "is_interactive": true
+    },
+    {
+      "file": "Assistant.dc.html",
+      "x": 1410,
+      "y": 3856,
+      "w": 390,
+      "h": 844,
+      "title": "15 Assistant",
+      "is_interactive": true
+    },
+    {
+      "file": "Notifications.dc.html",
+      "x": 0,
+      "y": 4820,
+      "w": 390,
+      "h": 844,
+      "title": "16 Notifications",
+      "is_interactive": true
+    },
+    {
+      "file": "Profile.dc.html",
+      "x": 470,
+      "y": 4820,
+      "w": 390,
+      "h": 844,
+      "title": "17 Profile",
+      "is_interactive": true
+    },
+    {
+      "file": "Payout.dc.html",
+      "x": 940,
+      "y": 4820,
+      "w": 390,
+      "h": 844,
+      "title": "18 Payout details",
+      "is_interactive": true
+    },
+    {
+      "file": "AgentPickups.dc.html",
+      "x": 0,
+      "y": 5784,
+      "w": 390,
+      "h": 844,
+      "title": "Agent 1 Today’s pickups",
+      "is_interactive": true
+    },
+    {
+      "file": "AgentRoute.dc.html",
+      "x": 470,
+      "y": 5784,
+      "w": 390,
+      "h": 844,
+      "title": "Agent 2 Route",
+      "is_interactive": true
+    },
+    {
+      "file": "AgentRouteMissing.dc.html",
+      "x": 940,
+      "y": 5784,
+      "w": 390,
+      "h": 844,
+      "title": "Agent 2b Missing location",
+      "is_interactive": true
+    },
+    {
+      "file": "AgentPickup.dc.html",
+      "x": 1410,
+      "y": 5784,
+      "w": 390,
+      "h": 844,
+      "title": "Agent 3 Pickup details",
+      "is_interactive": true
+    },
+    {
+      "file": "AgentVerify.dc.html",
+      "x": 0,
+      "y": 6748,
+      "w": 390,
+      "h": 844,
+      "title": "Agent 4 Verify device",
+      "is_interactive": true
+    },
+    {
+      "file": "AgentRevise.dc.html",
+      "x": 470,
+      "y": 6748,
+      "w": 390,
+      "h": 844,
+      "title": "Agent 4b Revised offer",
+      "is_interactive": true
+    },
+    {
+      "file": "AgentWaiting.dc.html",
+      "x": 940,
+      "y": 6748,
+      "w": 390,
+      "h": 844,
+      "title": "Agent 4c Waiting for customer",
+      "is_interactive": true
+    },
+    {
+      "file": "Checking.dc.html",
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3b Checking your photos",
+      "is_interactive": true
+    },
+    {
+      "file": "CheckingTimeout.dc.html",
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3c Checking, timed out",
+      "is_interactive": true
+    },
+    {
+      "file": "AssessmentUnknown.dc.html",
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4b Model not identified",
+      "is_interactive": true
+    },
+    {
+      "file": "AssessmentModels.dc.html",
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4c Choose a model",
+      "is_interactive": true
+    },
+    {
+      "file": "ReviewSent.dc.html",
+      "x": 3760,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4d Sent for manual review",
+      "is_interactive": true
+    },
+    {
+      "file": "OfferDecline.dc.html",
+      "x": 1880,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "5b Confirm decline",
+      "is_interactive": true
+    },
+    {
+      "file": "SchedulePickupNoBank.dc.html",
+      "x": 2350,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "6b No bank account",
+      "is_interactive": true
+    },
+    {
+      "file": "LeaveStep.dc.html",
+      "x": 2820,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "2b Confirm leaving",
+      "is_interactive": true
+    },
+    {
+      "file": "SubmissionPaid.dc.html",
+      "x": 1880,
+      "y": 3856,
+      "w": 390,
+      "h": 844,
+      "title": "13c Submission, paid",
+      "is_interactive": true
+    },
+    {
+      "file": "SubmissionDeclined.dc.html",
+      "x": 2350,
+      "y": 3856,
+      "w": 390,
+      "h": 844,
+      "title": "13d Submission, declined",
+      "is_interactive": true
+    },
+    {
+      "file": "AgentDeclined.dc.html",
+      "x": 1410,
+      "y": 6748,
+      "w": 390,
+      "h": 844,
+      "title": "Agent 4d Customer declined",
+      "is_interactive": true
+    },
+    {
+      "file": "AgentProfile.dc.html",
+      "x": 1880,
+      "y": 6748,
+      "w": 390,
+      "h": 844,
+      "title": "Agent 5 Profile",
+      "is_interactive": true
+    },
+    {
+      "file": "AgentVerifyProgress.dc.html",
+      "x": 2350,
+      "y": 6748,
+      "w": 390,
+      "h": 844,
+      "title": "Agent 4a Verify, 3 of 8 checked",
+      "is_interactive": true
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

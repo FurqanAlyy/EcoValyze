@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Schedule pickup</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#17191C;text-decoration:none}a:hover{color:#17191C}
+button,input{font-family:inherit}
+input::placeholder{color:#5C6269;opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #17191C;outline-offset:2px}
+.rows>*+*{border-top:1px solid #E3E5E8 !important}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #17191C; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 24px; display: flex; flex-direction: column; overflow: hidden">
+<header style="flex: none; padding: 44px 20px 0; display: flex; align-items: center; justify-content: space-between">
+<a href="Offer.dc.html" aria-label="Back" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a>
+<div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 13px; line-height: 20px; color: #5C6269; font-variant-numeric: tabular-nums">Step 5 of 5</span><button type="button" onClick="{{ askLeave }}" aria-label="Close" style="width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer; color: #17191C; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"></path></svg></button></div>
+</header>
+<div aria-hidden="true" style="flex: none; display: flex; gap: 4px; padding: 0 20px"><div style="flex: 1; height: 3px; background: #9A4F24"></div><div style="flex: 1; height: 3px; background: #9A4F24"></div><div style="flex: 1; height: 3px; background: #9A4F24"></div><div style="flex: 1; height: 3px; background: #9A4F24"></div><div style="flex: 1; height: 3px; background: #9A4F24"></div></div>
+<main class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Schedule pickup</h1>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; line-height: 20px; color: #5C6269">Address</span><input type="text" value="House 42, Block G, Johar Town, Lahore" style="box-sizing: border-box; width: 100%; height: 48px; border: 1px solid #E3E5E8; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 16px; color: #17191C"></label>
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; line-height: 20px; color: #5C6269">Contact number</span><input type="tel" value="0300 0000000" style="box-sizing: border-box; width: 100%; height: 48px; border: 1px solid #E3E5E8; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 16px; color: #17191C; font-variant-numeric: tabular-nums"></label>
+</div>
+<fieldset style="margin: 0; padding: 0; border: 0; min-width: 0">
+<legend style="font-size: 13px; line-height: 20px; color: #5C6269; padding: 0 0 4px">Date</legend>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ dates }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid {{ o.line }}; box-shadow: inset 0 0 0 {{ o.ring }} #17191C; background: #FFFFFF; color: #17191C; font-size: 16px; font-weight: {{ o.weight }}; cursor: pointer; padding: 0"><span style="font-size: 13px; line-height: 18px; font-weight: 400; color: #5C6269">{{ o.day }}</span><span style="line-height: 22px; font-variant-numeric: tabular-nums">{{ o.num }}</span></button></sc-for>
+</div>
+</fieldset>
+<fieldset style="margin: 0; padding: 0; border: 0; min-width: 0">
+<legend style="font-size: 13px; line-height: 20px; color: #5C6269; padding: 0 0 4px">Time window</legend>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ times }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="height: 48px; border-radius: 10px; border: 1px solid {{ o.line }}; box-shadow: inset 0 0 0 {{ o.ring }} #17191C; background: #FFFFFF; color: #17191C; font-size: 16px; font-weight: {{ o.weight }}; cursor: pointer; padding: 0"><span style="font-size: 15px">{{ o.label }}</span></button></sc-for>
+</div>
+</fieldset>
+<section style="border-top: 1px solid #E3E5E8; padding-top: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">Summary</h2>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span>Samsung Galaxy A12</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">PKR 1,250</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #5C6269">Collection</span><span style="font-variant-numeric: tabular-nums">{{ when }}</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -10px 0; min-height: 44px"><span style="color: #5C6269">Pay to</span>
+<sc-if value="{{ hasBank }}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums"><span>{{ bankText }}</span><button type="button" onClick="{{ openBank }}" aria-label="Change bank account" style="color: #17191C; font-weight: 500; text-decoration: underline; text-decoration-color: #5C6269; text-underline-offset: 4px; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer">Change</button></span></sc-if>
+<sc-if value="{{ noBank }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ openBank }}" style="color: #17191C; font-weight: 500; text-decoration: underline; text-decoration-color: #5C6269; text-underline-offset: 4px; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer">Add bank account</button></sc-if></div>
+<sc-if value="{{ hasBank }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; line-height: 20px; color: #5C6269">Paid by bank transfer after the agent verifies the device.</span></sc-if><sc-if value="{{ noBank }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; font-size: 13px; line-height: 20px; color: #8A6100"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 8v4.5M12 16h.01"></path></svg><span>Add a bank account so we can pay you. It is needed to confirm.</span></span></sc-if>
+</section>
+</main>
+<div style="flex: none; padding: 8px 20px 12px; display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{ hasBank }}" hint-placeholder-val="{{ true }}"><a href="SubmissionDetails.dc.html" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Confirm pickup</a></sc-if><sc-if value="{{ noBank }}" hint-placeholder-val="{{ false }}"><button type="button" disabled="{{ true }}" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #E3E5E8; color: #5C6269; font-size: 16px; font-weight: 600; cursor: default">Confirm pickup</button></sc-if>
+</div>
+<div style="flex: none; height: 20px"></div>
+<sc-if value="{{ banking }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(23, 25, 28, 0.48); display: flex; align-items: flex-end">
+<section role="dialog" aria-label="Bank account" style="box-sizing: border-box; width: 100%; background: #FFFFFF; border-radius: 14px 14px 0 0; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">{{ bankTitle }}</h2><button type="button" onClick="{{ closeBank }}" aria-label="Close bank account" style="width: 44px; height: 44px; margin: -6px -10px -6px 0; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer; color: #17191C; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"></path></svg></button></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="holder" style="font-size: 13px; line-height: 20px; color: #5C6269">Account title</label>
+<input id="holder" type="text" autocomplete="name" value="{{ holder }}" onChange="{{ setHolder }}" style="box-sizing: border-box; width: 100%; height: 48px; border: 1px solid #E3E5E8; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 16px; color: #17191C"></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="bank" style="font-size: 13px; line-height: 20px; color: #5C6269">Bank</label>
+<div style="position: relative"><select id="bank" value="{{ bank }}" onChange="{{ setBank }}" style="box-sizing: border-box; width: 100%; height: 48px; border: 1px solid #E3E5E8; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 16px; color: #17191C; appearance: none; -webkit-appearance: none; font-family: inherit"><option value="Meezan Bank">Meezan Bank</option><option value="HBL">HBL</option><option value="UBL">UBL</option><option value="MCB Bank">MCB Bank</option><option value="Allied Bank">Allied Bank</option><option value="Bank Alfalah">Bank Alfalah</option></select><span style="position: absolute; right: 12px; top: 12px; display: flex; color: #5C6269; pointer-events: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m6 9.500 6 6 6-6"></path></svg></span></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="iban" style="font-size: 13px; line-height: 20px; color: #5C6269">IBAN</label>
+<input id="iban" type="text" autocomplete="off" value="{{ iban }}" onChange="{{ setIban }}" style="box-sizing: border-box; width: 100%; height: 48px; border: 1px solid {{ ibanLine }}; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 16px; color: #17191C; font-variant-numeric: tabular-nums"></div>
+<sc-if value="{{ bad }}" hint-placeholder-val="{{ true }}"><span role="alert" style="margin-top: -8px; display: flex; gap: 6px; font-size: 13px; line-height: 20px; color: #A8322A"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 8v4.5M12 16h.01"></path></svg><span>{{ error }}</span></span></sc-if>
+<sc-if value="{{ good }}" hint-placeholder-val="{{ false }}"><span style="margin-top: -8px; display: flex; gap: 6px; font-size: 13px; line-height: 20px; color: #2F6B4F"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m5.5 12.5 4.25 4.25L18.5 8"></path></svg><span>The IBAN format is valid.</span></span></sc-if>
+<sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}"><span style="margin-top: -8px; font-size: 13px; line-height: 20px; color: #5C6269">24 characters, starting with PK. Find it in your bank app.</span></sc-if>
+
+<button type="button" onClick="{{ saveBank }}" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Save account</button>
+</section></div></sc-if>
+<sc-if value="{{ leaving }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(23, 25, 28, 0.48); display: flex; align-items: flex-end">
+<section role="dialog" aria-label="Leave this step" style="box-sizing: border-box; width: 100%; background: #FFFFFF; border-radius: 14px 14px 0 0; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Leave without finishing?</h2>
+<p style="margin: 0; color: #5C6269">Your photos and details for this device will not be saved.</p>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px"><button type="button" onClick="{{ stay }}" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Keep going</button>
+<a href="Main.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; border: 0; background: none; padding: 0; color: #17191C; font-size: 16px; font-weight: 500; cursor: pointer">Leave</a></div>
+</section></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+problem(raw) {
+if (!/^PK/.test(raw)) return 'Start with PK, then enter the rest of your IBAN.';
+if (raw.length < 24) { const n = 24 - raw.length; return 'This IBAN is ' + n + (n === 1 ? ' character' : ' characters') + ' short. It should have 24.'; }
+if (raw.length > 24) return 'This IBAN is too long. It should have 24 characters.';
+if (!/^PK[0-9]{2}[A-Z]{4}[0-9A-Z]{16}$/.test(raw)) return 'Check the letters and numbers against your bank app.';
+let r = 0;
+for (const c of raw.slice(4) + raw.slice(0, 4)) for (const d of String(parseInt(c, 36))) r = (r * 10 + Number(d)) % 97;
+return r === 1 ? '' : 'This IBAN is not valid. Check it against your bank app.';
+}
+bankVals() {
+const s = this.state, raw = s.iban.replace(/[^0-9A-Za-z]/g, '').toUpperCase(), error = this.problem(raw), bad = !!error && (raw !== '' || s.tried);
+return { holder: s.holder, bank: s.bank, iban: s.iban, error, bad, good: !error, hint: !bad && !!error, ibanLine: bad ? '#A8322A' : '#E3E5E8',
+setHolder: (e) => this.setState({ holder: e.target.value }), setBank: (e) => this.setState({ bank: e.target.value }),
+setIban: (e) => this.setState({ iban: e.target.value.replace(/[^0-9A-Za-z]/g, '').toUpperCase().replace(/(.{4})(?=.)/g, '$1 ') }),
+saveBank: () => { if (error || !s.holder.trim()) return this.setState({ tried: true }); this.setState({ saved: { bank: s.bank, last4: raw.slice(-4) }, banking: false }); } };
+}
+renderVals() {
+const s = this.state || {};
+return { ...this.screenVals(),
+leaving: !!s.leaving, askLeave: () => this.setState({ leaving: true }), stay: () => this.setState({ leaving: false }),
+hasBank: !!s.saved, noBank: !s.saved, bankText: s.saved ? s.saved.bank + ', ending ' + s.saved.last4 : '',
+banking: !!s.banking, bankTitle: s.saved ? 'Change bank account' : 'Add bank account',
+openBank: () => this.setState({ banking: true, iban: '', tried: false }), closeBank: () => this.setState({ banking: false }),
+...this.bankVals()
+};
+}
+state = { saved: { bank: 'Meezan Bank', last4: '3316' }, banking: false, holder: 'Ayesha Khan', bank: 'Meezan Bank', iban: '', tried: false, date: 'Sat 2 Jan', time: '11 am–1 pm' };
+mark(on) { return { on, line: on ? '#17191C' : '#E3E5E8', ring: on ? '1px' : '0px', weight: on ? 600 : 400 }; }
+screenVals() {
+const days = [['Thu', '31 Dec'], ['Fri', '1 Jan'], ['Sat', '2 Jan'], ['Mon', '4 Jan'], ['Tue', '5 Jan']];
+const times = ['11 am–1 pm', '2–4 pm', '5–7 pm'];
+return {
+dates: days.map(([day, num]) => ({ day, num, ...this.mark(this.state.date === day + ' ' + num), pick: () => this.setState({ date: day + ' ' + num }) })),
+times: times.map((label) => ({ label, ...this.mark(this.state.time === label), pick: () => this.setState({ time: label }) })),
+when: this.state.date + ', ' + this.state.time
+};
+}
+}
+</script>
+</body>
+</html>

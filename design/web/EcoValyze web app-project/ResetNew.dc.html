@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reset password, set a new password</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#17191C;text-decoration:none}a:hover{color:#17191C}
+button,input,select{font-family:inherit}
+input::placeholder{color:#5C6269;opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #17191C;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;table-layout:fixed;font-size:15px;line-height:20px;font-variant-numeric:tabular-nums}
+.t th{height:40px;padding:0 16px 0 0;border-bottom:1px solid #E3E5E8;font-size:13px;font-weight:400;color:#5C6269;text-align:left}
+.t td{height:52px;box-sizing:border-box;padding:0 16px 0 0;border-bottom:1px solid #E3E5E8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t th:last-child,.t td:last-child{padding-right:0}
+.t .r{text-align:right}
+.file:focus-within{outline:2px solid #17191C;outline-offset:2px}
+.rows>*+*{border-top:1px solid #E3E5E8 !important}
+</style>
+</helmet>
+<div style="position: relative; height: 100vh; min-width: 1200px; box-sizing: border-box; background: #FFFFFF; color: #17191C; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 15px; line-height: 24px; display: flex; overflow: hidden">
+
+<div style="flex: 1; height: 100%; overflow-y: auto; display: flex; padding: 48px 24px; box-sizing: border-box"><main style="width: 100%; max-width: 360px; margin: auto; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; align-items: center; gap: 10px"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 96 96" style="flex: none; margin-left: -5px"><path d="M74.5 57V20A11.5 11.5 0 0 0 63 8.5H33A11.5 11.5 0 0 0 21.5 20V76A11.5 11.5 0 0 0 33 87.5H44" fill="none" stroke="#17191C" stroke-width="9" stroke-linejoin="round"></path><path d="M54 64H76A3 3 0 0 1 79 67V76A16 16 0 0 1 63 92H54A3 3 0 0 1 51 89V67A3 3 0 0 1 54 64Z" fill="#9A4F24"></path></svg><span style="font-size: 17px; font-weight: 600">EcoValyze</span></div>
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Set a new password</h1><span style="color: #5C6269">For kamran.sheikh@chenabmetal.example</span></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="display: flex; flex-direction: column; gap: 4px"><label for="pw" style="font-size: 13px; line-height: 20px; color: #5C6269">New password</label><div style="position: relative"><input id="pw" type="{{ pwType }}" autocomplete="new-password" value="{{ password }}" onChange="{{ setPassword }}" style="box-sizing: border-box; width: 100%; height: 44px; border: 1px solid #E3E5E8; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 15px; color: #17191C; padding-right: 72px"><button type="button" onClick="{{ toggle }}" aria-label="{{ pwAction }} password" style="position: absolute; right: 2px; top: 2px; height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font-size: 15px; font-weight: 500; color: #17191C; cursor: pointer">{{ pwAction }}</button></div></div><div style="display: flex; flex-direction: column; gap: 2px"><sc-for list="{{ rules }}" as="r" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; font-size: 13px; line-height: 22px"><span>{{ r.label }}</span><span style="font-weight: 500; color: {{ r.color }}">{{ r.state }}</span></div></sc-for></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; flex-direction: column; gap: 4px"><label for="pw2" style="font-size: 13px; line-height: 20px; color: #5C6269">Confirm new password</label><div style="position: relative"><input id="pw2" type="{{ pwType }}" autocomplete="new-password" value="{{ confirm }}" onChange="{{ setConfirm }}" style="box-sizing: border-box; width: 100%; height: 44px; border: 1px solid #E3E5E8; border-radius: 10px; background: #FFFFFF; padding: 0 14px; font-size: 15px; color: #17191C; padding-right: 72px"><button type="button" onClick="{{ toggle }}" aria-label="{{ pwAction }} password" style="position: absolute; right: 2px; top: 2px; height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font-size: 15px; font-weight: 500; color: #17191C; cursor: pointer">{{ pwAction }}</button></div></div><sc-if value="{{ bad }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 13px; line-height: 20px; color: #A8322A">The passwords do not match.</span></sc-if></div></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ save }}" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 0; background: #17191C; color: #FFFFFF">Save new password</button></sc-if><sc-if value="{{ notReady }}" hint-placeholder-val="{{ true }}"><button type="button" disabled="{{ true }}" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 0; background: #F4F5F6; color: #5C6269; cursor: default">Save new password</button></sc-if><span style="color: #5C6269">You will log in again with the new password.</span></div></sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px"><span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: #2F6B4F"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m5.5 12.5 4.25 4.25L18.5 8"></path></svg>Password changed</span><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Log in with your new password</h1></div><a href="Main.dc.html" style="box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 0; background: #17191C; color: #FFFFFF">Log in</a></sc-if>
+</main></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+state = { password: 'Ravi2027', confirm: 'Ravi20', show: true, done: false };
+rules(p) { return [['8 characters or more', p.length >= 8], ['One capital letter', /[A-Z]/.test(p)], ['One number', /[0-9]/.test(p)]].map(([label, ok]) => ({ label, ok, state: ok ? 'Met' : 'Not yet', color: ok ? '#2F6B4F' : '#5C6269' })); }
+renderVals() {
+const s = this.state, rules = this.rules(s.password), same = s.confirm === s.password, ready = rules.every((r) => r.ok) && same;
+return { password: s.password, confirm: s.confirm, setPassword: (e) => this.setState({ password: e.target.value }), setConfirm: (e) => this.setState({ confirm: e.target.value }), rules, ready, notReady: !ready, bad: !same && s.confirm.length >= s.password.length && s.confirm !== '',
+pwType: s.show ? 'text' : 'password', pwAction: s.show ? 'Hide' : 'Show', toggle: () => this.setState({ show: !s.show }), editing: !s.done, done: s.done, save: () => this.setState({ done: true }) };
+}
+}
+</script>
+</body>
+</html>

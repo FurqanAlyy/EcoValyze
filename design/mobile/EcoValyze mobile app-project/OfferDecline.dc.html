@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Offer, confirm decline</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#17191C;text-decoration:none}a:hover{color:#17191C}
+button,input{font-family:inherit}
+input::placeholder{color:#5C6269;opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #17191C;outline-offset:2px}
+.rows>*+*{border-top:1px solid #E3E5E8 !important}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #17191C; font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 16px; line-height: 24px; display: flex; flex-direction: column; overflow: hidden">
+<header style="flex: none; padding: 44px 20px 0; display: flex; align-items: center; justify-content: space-between">
+<a href="Assessment.dc.html" aria-label="Back" style="width: 44px; height: 44px; margin-left: -10px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a>
+<div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 13px; line-height: 20px; color: #5C6269; font-variant-numeric: tabular-nums">Step 4 of 5</span><button type="button" onClick="{{ askLeave }}" aria-label="Close" style="width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer; color: #17191C; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"></path></svg></button></div>
+</header>
+<div aria-hidden="true" style="flex: none; display: flex; gap: 4px; padding: 0 20px"><div style="flex: 1; height: 3px; background: #9A4F24"></div><div style="flex: 1; height: 3px; background: #9A4F24"></div><div style="flex: 1; height: 3px; background: #9A4F24"></div><div style="flex: 1; height: 3px; background: #9A4F24"></div><div style="flex: 1; height: 3px; background: #E3E5E8"></div></div>
+<main class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 20px">
+<section style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 400; color: #5C6269">Our offer for your Samsung Galaxy A12</h1>
+<span style="font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">PKR 1,250</span>
+<span style="font-size: 13px; line-height: 20px; color: #5C6269">The final price is confirmed at pickup.</span>
+</section>
+<section style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">How we got this price</h2><a href="Assistant.dc.html" style="color: #17191C; font-weight: 500; text-decoration: underline; text-decoration-color: #5C6269; text-underline-offset: 4px; height: 44px; margin: -10px 0; display: flex; align-items: center">Ask a question</a></div>
+<table style="width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip">
+<tbody>
+<tr><th scope="row" style="width: 68%; text-align: left; font-weight: 400; padding: 7px 0; ">Recoverable materials</th><td style="width: 32%; text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; padding: 7px 0; ">1,900</td></tr>
+<tr><th scope="row" style="width: 68%; text-align: left; font-weight: 400; padding: 7px 0; ">Condition</th><td style="width: 32%; text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; padding: 7px 0; ">−220</td></tr>
+<tr><th scope="row" style="width: 68%; text-align: left; font-weight: 400; padding: 7px 0; ">Collection and processing</th><td style="width: 32%; text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; padding: 7px 0; ">−310</td></tr>
+<tr><th scope="row" style="width: 68%; text-align: left; font-weight: 400; padding: 7px 0; ">Platform margin</th><td style="width: 32%; text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; padding: 7px 0; ">−120</td></tr>
+</tbody>
+<tfoot>
+<tr><th scope="row" style="width: 68%; text-align: left; font-weight: 600; padding: 7px 0; border-top: 1px solid #17191C">Offer</th><td style="width: 32%; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; padding: 7px 0; border-top: 1px solid #17191C">PKR 1,250</td></tr>
+</tfoot>
+</table>
+<span style="font-size: 13px; line-height: 20px; color: #5C6269; font-variant-numeric: tabular-nums">Material rates updated 30 Dec 2026, 9:00 am</span>
+</section>
+<section style="border-top: 1px solid #E3E5E8; padding-top: 20px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">Repairability</h2><span style="font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums">62/100</span></div>
+<div role="img" aria-label="62 out of 100" style="height: 4px; background: #E3E5E8"><div style="width: 62%; height: 4px; background: #17191C"></div></div>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #5C6269">This phone can be repaired. A new screen would fix the main damage, so compare a repair quote before you sell.</p>
+</section>
+</main>
+<div style="flex: none; padding: 8px 20px 12px; display: flex; flex-direction: column; gap: 4px">
+<a href="SchedulePickup.dc.html" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Accept offer</a>
+<button type="button" onClick="{{ askDecline }}" style="display: flex; align-items: center; justify-content: center; height: 44px; border: 0; background: none; padding: 0; color: #17191C; font-size: 16px; font-weight: 500; cursor: pointer">Decline</button>
+</div>
+<div style="flex: none; height: 20px"></div>
+<sc-if value="{{ declining }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(23, 25, 28, 0.48); display: flex; align-items: flex-end">
+<section role="dialog" aria-label="Decline this offer?" style="box-sizing: border-box; width: 100%; background: #FFFFFF; border-radius: 14px 14px 0 0; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Decline this offer?</h2>
+<p style="margin: 0; color: #5C6269">You keep your phone and this offer closes. You can value it again at any time.</p>
+<fieldset style="margin: 0; padding: 0; border: 0; min-width: 0"><legend style="font-size: 13px; line-height: 20px; color: #5C6269; padding: 0 0 4px">Reason (optional)</legend>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ reasons }}" as="r" hint-placeholder-count="3"><button type="button" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 16px; cursor: pointer; border-bottom: 1px solid #E3E5E8; color: #17191C; display: flex; align-items: center; justify-content: space-between; font-weight: {{ r.weight }}">{{ r.label }}<sc-if value="{{ r.on }}" hint-placeholder-val="{{ false }}"><span style="display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="m5.5 12.5 4.25 4.25L18.5 8"></path></svg></span></sc-if></button></sc-for>
+</div></fieldset>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px"><a href="Main.dc.html" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Decline offer</a>
+<button type="button" onClick="{{ cancelDecline }}" style="display: flex; align-items: center; justify-content: center; height: 44px; border: 0; background: none; padding: 0; color: #17191C; font-size: 16px; font-weight: 500; cursor: pointer">Go back</button></div>
+</section></div></sc-if>
+<sc-if value="{{ leaving }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: rgba(23, 25, 28, 0.48); display: flex; align-items: flex-end">
+<section role="dialog" aria-label="Leave this step" style="box-sizing: border-box; width: 100%; background: #FFFFFF; border-radius: 14px 14px 0 0; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em">Leave without finishing?</h2>
+<p style="margin: 0; color: #5C6269">Your photos and details for this device will not be saved.</p>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 8px"><button type="button" onClick="{{ stay }}" style="box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 10px; background: #17191C; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Keep going</button>
+<a href="Main.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; border: 0; background: none; padding: 0; color: #17191C; font-size: 16px; font-weight: 500; cursor: pointer">Leave</a></div>
+</section></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { declining: true };
+renderVals() {
+const s = this.state || {};
+return { ...this.screenVals(),
+leaving: !!s.leaving, askLeave: () => this.setState({ leaving: true }), stay: () => this.setState({ leaving: false }),
+declining: !!s.declining, askDecline: () => this.setState({ declining: true }), cancelDecline: () => this.setState({ declining: false }),
+reasons: ['Price is too low', 'I will repair it', 'Another reason'].map((label) => ({ label, on: s.why === label, weight: s.why === label ? 600 : 400, pick: () => this.setState({ why: label }) }))
+};
+}
+screenVals() { return {}; }
+}
+</script>
+</body>
+</html>
