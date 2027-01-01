@@ -10,7 +10,7 @@ Frontend only, using mock data. Do not build the backend, database or AI model y
 ## Structure
 - `mobile/` React Native (Expo, TypeScript, Expo Router). One app, two roles: consumer and collection agent.
 - `web/` React (Vite, TypeScript, React Router). One app, two roles: admin and recycler.
-- `design/mobile/`, `design/web/` Final designs. Read only, never edit.
+- `design/mobile/EcoValyze mobile app-project/`, `design/web/EcoValyze web app-project/` Final designs. Read only, never edit.
 
 Later: Node.js/Express and MongoDB backend, FastAPI with TensorFlow/Keras for AI.
 
