@@ -43,6 +43,15 @@ export function BankAccountForm({ form, onChooseBank, gap = 12 }: BankAccountFor
         hint="24 characters, starting with PK. Find it in your bank app."
         success={isValid ? 'The IBAN format is valid.' : undefined}
       />
+      {form.replacing ? (
+        <TextField
+          {...form.field('password')}
+          label="EcoValyze password"
+          password
+          autoComplete="current-password"
+          textContentType="password"
+        />
+      ) : null}
     </View>
   );
 }

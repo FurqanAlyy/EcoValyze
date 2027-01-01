@@ -209,7 +209,7 @@ test('a new user has only the phone number from registration', async () => {
 });
 
 describe('bank account', () => {
-  const input = { accountTitle: 'Hira Aslam', bankName: 'HBL', iban: testIban };
+  const input = { accountTitle: 'Hira Aslam', bankName: 'HBL', iban: testIban, password: 'Consumer1' };
 
   test('returns and keeps only the bank and the last 4 digits', async () => {
     const logs = (['log', 'info', 'warn', 'error', 'debug'] as const).map((name) =>
@@ -219,9 +219,12 @@ describe('bank account', () => {
     store.mockClear();
     expect(await saveBankAccount({ ...input, iban: 'pk65 test 0000 0000 0000 0000' })).toEqual({
       ok: true,
-      data: { bankName: 'HBL', last4: '0000' },
+      data: { accountTitle: 'Hira Aslam', bankName: 'HBL', last4: '0000' },
     });
-    expect(await getBankAccount()).toEqual({ ok: true, data: { bankName: 'HBL', last4: '0000' } });
+    expect(await getBankAccount()).toEqual({
+      ok: true,
+      data: { accountTitle: 'Hira Aslam', bankName: 'HBL', last4: '0000' },
+    });
     expect(store).not.toHaveBeenCalled();
     for (const log of logs) expect(log).not.toHaveBeenCalled();
     expect(JSON.stringify(findById('mock-empty'))).not.toMatch(/TEST0000/i);

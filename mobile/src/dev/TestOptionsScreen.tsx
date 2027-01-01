@@ -3,19 +3,25 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import {
+  getNextAnswer,
   getNextAssessment,
   getNextOffer,
   getNextPickup,
+  getNextSave,
   getNextUpdate,
   getNextUpload,
+  setNextAnswer,
   setNextAssessment,
   setNextOffer,
   setNextPickup,
+  setNextSave,
   setNextUpdate,
   setNextUpload,
+  type NextAnswer,
   type NextAssessment,
   type NextOffer,
   type NextPickup,
+  type NextSave,
   type NextUpdate,
   type NextUpload,
 } from '@/api/mock/options';
@@ -62,12 +68,25 @@ const updates: Option<NextUpdate>[] = [
   { value: 'noConnection', label: 'Update offline' },
 ];
 
+const answers: Option<NextAnswer>[] = [
+  { value: 'works', label: 'Quick answer' },
+  { value: 'slow', label: 'Slow answer' },
+  { value: 'noConnection', label: 'Assistant offline' },
+];
+
+const saves: Option<NextSave>[] = [
+  { value: 'works', label: 'Saves' },
+  { value: 'noConnection', label: 'Profile offline' },
+];
+
 export function TestOptionsScreen() {
   const [upload, setUpload] = useState(getNextUpload);
   const [assessment, setAssessment] = useState(getNextAssessment);
   const [offer, setOffer] = useState(getNextOffer);
   const [pickup, setPickup] = useState(getNextPickup);
   const [update, setUpdate] = useState(getNextUpdate);
+  const [answer, setAnswer] = useState(getNextAnswer);
+  const [save, setSave] = useState(getNextSave);
   return (
     <FormScreen header={<ScreenHeader onBack={() => router.back()} />}>
       <ScreenTitle
@@ -122,6 +141,26 @@ export function TestOptionsScreen() {
         onChange={(next) => {
           setNextUpdate(next);
           setUpdate(next);
+        }}
+      />
+      <OptionSelector
+        label="Next answer"
+        options={answers}
+        columns={2}
+        value={answer}
+        onChange={(next) => {
+          setNextAnswer(next);
+          setAnswer(next);
+        }}
+      />
+      <OptionSelector
+        label="Next profile change"
+        options={saves}
+        columns={2}
+        value={save}
+        onChange={(next) => {
+          setNextSave(next);
+          setSave(next);
         }}
       />
     </FormScreen>

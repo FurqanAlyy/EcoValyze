@@ -6,19 +6,26 @@ import { messages } from '@/utils/messages';
 
 import { useForm } from './useForm';
 
+type BankAccountFormOptions = {
+  /** True when a saved account will be replaced, which needs the password again. */
+  replacing: boolean;
+  onSaved: (account: BankAccount) => void;
+};
+
 /**
- * The bank account form, for the pickup and later the Payout screen. The IBAN exists only in this
- * form while it is typed. It is sent once and cleared after saving.
+ * The bank account form, for the pickup and the Payout screen. The IBAN and password exist only in
+ * this form while they are typed. They are sent once and cleared after saving.
  */
-export function useBankAccountForm(onSaved: (account: BankAccount) => void) {
+export function useBankAccountForm({ replacing, onSaved }: BankAccountFormOptions) {
   const { state, logOut } = useAuth();
   const accountTitle = state.status === 'loggedIn' ? state.user.fullName : '';
   const form = useForm({
-    initialValues: { accountTitle, bankName: '', iban: '' },
+    initialValues: { accountTitle, bankName: '', iban: '', password: '' },
     validate: (values) => ({
       accountTitle: values.accountTitle.trim() ? undefined : 'Enter the account title.',
       bankName: values.bankName ? undefined : 'Choose your bank.',
       iban: checkIban(values.iban),
+      password: replacing && !values.password ? 'Enter your EcoValyze password.' : undefined,
     }),
   });
 
@@ -29,13 +36,17 @@ export function useBankAccountForm(onSaved: (account: BankAccount) => void) {
           accountTitle: values.accountTitle.trim(),
           bankName: values.bankName,
           iban: normalizeIban(values.iban),
+          password: replacing ? values.password : undefined,
         }),
       async (result) => {
         if (result.ok) {
-          form.reset({ ...form.values, iban: '' });
+          form.reset({ ...form.values, iban: '', password: '' });
           onSaved(result.data);
         } else if (result.error === 'invalidSession') {
           await logOut();
+        } else if (result.error === 'wrongPassword' && replacing) {
+          form.setValue('password', '');
+          form.setFieldError('password', messages.wrongPassword);
         } else {
           form.setFormError(
             result.error === 'network' ? messages.noConnection : messages.checkDetails,
@@ -46,6 +57,7 @@ export function useBankAccountForm(onSaved: (account: BankAccount) => void) {
 
   return {
     ...form,
+    replacing,
     setIban: (value: string) => form.setValue('iban', formatIban(value)),
     save,
   };

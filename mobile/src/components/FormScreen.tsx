@@ -1,4 +1,4 @@
-import { createContext, use, useCallback, useRef, type ReactNode } from 'react';
+import { createContext, use, useCallback, useEffect, useRef, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   ScrollView,
@@ -31,6 +31,10 @@ type FormScreenProps = {
   /** Space above the content: 8 on most screens, 20 below a progress bar. */
   topSpacing?: 8 | 20;
   gap?: 16 | 20 | 24 | 28;
+  /** The tab bar already leaves room for the home indicator. */
+  aboveTabBar?: boolean;
+  /** Scrolls to the end each time this changes, such as for a new message. */
+  endKey?: string;
 };
 
 /** Keeps both the active field and the footer buttons above the keyboard. */
@@ -40,12 +44,19 @@ export function FormScreen({
   footer,
   topSpacing = 8,
   gap = 24,
+  aboveTabBar = false,
+  endKey,
 }: FormScreenProps) {
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
   const content = useRef<ViewInstance>(null);
   const offset = useRef(0);
   const viewportHeight = useRef(0);
+  const mustScrollToEnd = useRef(false);
+
+  useEffect(() => {
+    if (endKey !== undefined) mustScrollToEnd.current = true;
+  }, [endKey]);
 
   const revealField = useCallback(() => {
     const input = TextInput.State.currentlyFocusedInput();
@@ -65,7 +76,7 @@ export function FormScreen({
     <KeyboardAvoidingView
       behavior="padding"
       // The footer already leaves room for the home indicator, which the keyboard covers.
-      keyboardVerticalOffset={-insets.bottom}
+      keyboardVerticalOffset={aboveTabBar ? 0 : -insets.bottom}
       style={styles.screen}
     >
       {header}
@@ -78,6 +89,11 @@ export function FormScreen({
         scrollEventThrottle={16}
         onScroll={(event) => {
           offset.current = event.nativeEvent.contentOffset.y;
+        }}
+        // Runs when the new content has its size.
+        onContentSizeChange={() => {
+          if (mustScrollToEnd.current) scroll.current?.scrollToEnd();
+          mustScrollToEnd.current = false;
         }}
         // Runs when the keyboard opens, because it makes this view shorter.
         onLayout={(event) => {
@@ -94,7 +110,7 @@ export function FormScreen({
         </View>
       </ScrollView>
       {footer ? (
-        <View style={[styles.footer, { paddingBottom: Math.max(32, insets.bottom + 12) }]}>
+        <View style={[styles.footer, { paddingBottom: aboveTabBar ? spacing.m : Math.max(32, insets.bottom + 12) }]}>
           {footer}
         </View>
       ) : null}

@@ -131,10 +131,12 @@ describe('Submission details', () => {
     }
   });
 
-  test('Ask a question opens its placeholder', async () => {
+  test('Ask a question opens the assistant for that device', async () => {
     await openDetails(20401);
     await press('Ask a question');
-    expect(await findHeading('Ask a question')).toBeOnTheScreen();
+    expect(await findHeading('Assistant')).toBeOnTheScreen();
+    expect(await screen.findByText(/^About your .*, EV-20401$/)).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: 'Profile' })).toBeSelected();
   });
 
   test('Call agent opens the dialler, or shows the number', async () => {

@@ -1,6 +1,8 @@
 // Mock only. The real server writes a notification when something happens. Here they are made from
 // the saved submission each time it changes, and the ones that exist keep their text.
+import type { BankAccount } from '@/types/bankAccount';
 import type { AppNotification } from '@/types/notification';
+import type { NotificationGroup } from '@/types/profile';
 import type { DeviceCategory, Submission } from '@/types/submission';
 import { formatPkr } from '@/utils/formatPkr';
 import { addsUp, revisedAddsUp } from '@/utils/offers';
@@ -10,15 +12,37 @@ import { deviceWords, getAgreedPrice, getSubmissionName } from '@/utils/submissi
 type Draft = Pick<AppNotification, 'title' | 'text' | 'at'> & {
   /** One notification for each key, such as one for each pickup time. */
   key: string;
+  group: NotificationGroup;
   /** What customers did themselves is not news to them. */
   read?: boolean;
 };
 
-let notifications: AppNotification[] = [];
+type SavedNotification = AppNotification & { accountId?: string };
+
+let notifications: SavedNotification[] = [];
+/** Turned off when they happened, so they do not appear later either. */
+const skipped = new Set<string>();
 
 /** Used by tests. */
 export function resetMockNotifications(): void {
   notifications = [];
+  skipped.clear();
+}
+
+/** They need an answer or protect the account, so nobody can turn them off. */
+export const lockedGroups: readonly NotificationGroup[] = ['offers', 'account'];
+
+/** Only the last 4 digits. It opens Payout details. */
+export function recordAccountChange(accountId: string, account: BankAccount, now: Date): void {
+  const count = notifications.filter((item) => item.accountId === accountId).length;
+  notifications.push({
+    id: `${accountId}-account-${count + 1}`,
+    accountId,
+    title: 'Bank account changed',
+    text: `New payments go to ${account.bankName}, ending ${account.last4}. If this was not you, call support.`,
+    at: now.toISOString(),
+    read: false,
+  });
 }
 
 const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -42,6 +66,7 @@ function writeDrafts(submission: Submission): Draft[] {
   if (offer && addsUp(offer)) {
     drafts.push({
       key: `offer-${offer.id}`,
+      group: 'offers',
       title: `Offer ready: ${formatPkr(offer.amount)}`,
       text: `See how we valued your ${name}.`,
       at: offer.createdAt,
@@ -56,6 +81,7 @@ function writeDrafts(submission: Submission): Draft[] {
     const time = pickup.timeWindow.replace('–', ' to ');
     drafts.push({
       key: `pickup-${key}`,
+      group: 'pickups',
       title: pickup.changedAt ? 'Pickup time changed' : 'Pickup scheduled',
       text: `${who} will collect your ${name} on ${formatWeekday(pickup.date)}, ${time}.`,
       at: scheduledAt,
@@ -64,6 +90,7 @@ function writeDrafts(submission: Submission): Draft[] {
     const weekday = weekdays[new Date(pickup.date).getUTCDay()];
     drafts.push({
       key: `prepare-${pickup.date}`,
+      group: 'pickups',
       title: `Get your ${device} ready`,
       text: `${preparations[submission.device.category]} before ${weekday}.`,
       at: scheduledAt,
@@ -72,6 +99,7 @@ function writeDrafts(submission: Submission): Draft[] {
   if (revisedOffer) {
     drafts.push({
       key: `revised-${revisedOffer.id}`,
+      group: 'offers',
       title: revisedAddsUp(offer, revisedOffer)
         ? `Revised offer: ${formatPkr(revisedOffer.amount)}`
         : 'Revised offer',
@@ -84,6 +112,7 @@ function writeDrafts(submission: Submission): Draft[] {
   if (verifiedAt && price !== undefined) {
     drafts.push({
       key: 'verified',
+      group: 'pickups',
       title: 'Device verified',
       text: revisedOffer
         ? `The agent checked your ${name}. Agreed price: ${formatPkr(price)}.`
@@ -94,6 +123,7 @@ function writeDrafts(submission: Submission): Draft[] {
   if (payment) {
     drafts.push({
       key: 'paid',
+      group: 'payments',
       title: `${formatPkr(payment.amount)} sent`,
       text: `${name}, bank transfer to account ending ${payment.accountLast4}.`,
       at: payment.paidAt,
@@ -102,6 +132,7 @@ function writeDrafts(submission: Submission): Draft[] {
   if (cancelled) {
     drafts.push({
       key: 'cancelled',
+      group: 'pickups',
       title: 'Pickup cancelled',
       text: `You keep your ${name}. There is no charge.`,
       at: cancelled.at,
@@ -115,15 +146,22 @@ function writeDrafts(submission: Submission): Draft[] {
  * Adds what is new since the last time. For sample submissions, only what still waits for an
  * answer starts as unread.
  */
-export function recordNotifications(submission: Submission, isSample = false): void {
+export function recordNotifications(
+  submission: Submission,
+  { isSample = false, turnedOff = [] }: { isSample?: boolean; turnedOff?: NotificationGroup[] } = {},
+): void {
   const { status, revisedOffer, review } = submission;
   const waits = (key: string) =>
     key.startsWith('revised-')
       ? status === 'pickupScheduled' && revisedOffer?.decision === 'pending'
       : key.startsWith('offer-') && status === 'underReview' && review !== undefined;
-  for (const { key, read = false, ...draft } of writeDrafts(submission)) {
+  for (const { key, group, read = false, ...draft } of writeDrafts(submission)) {
     const id = `${submission.id}-${key}`;
-    if (notifications.some((notification) => notification.id === id)) continue;
+    if (skipped.has(id) || notifications.some((notification) => notification.id === id)) continue;
+    if (turnedOff.includes(group) && !lockedGroups.includes(group)) {
+      skipped.add(id);
+      continue;
+    }
     notifications.push({
       ...draft,
       id,
@@ -134,10 +172,18 @@ export function recordNotifications(submission: Submission, isSample = false): v
 }
 
 /** Newest first. What was added later comes first when the times are equal. */
-export function findNotifications(submissions: Submission[]): AppNotification[] {
+export function findNotifications(
+  accountId: string,
+  submissions: Submission[],
+): AppNotification[] {
   const ids = new Set(submissions.map(({ id }) => id));
   return notifications
-    .filter(({ submissionId }) => ids.has(submissionId))
+    .filter(
+      (item) =>
+        item.accountId === accountId ||
+        (item.submissionId !== undefined && ids.has(item.submissionId)),
+    )
+    .map(({ accountId: _owner, ...item }) => item)
     .reverse()
     .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 }

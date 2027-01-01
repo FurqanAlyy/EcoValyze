@@ -88,7 +88,7 @@ describe('Schedule pickup', () => {
 
   test('shows every error on the first confirm, and clears each one', async () => {
     const account = findById('mock-empty');
-    if (account) Object.assign(account, { address: undefined, area: undefined });
+    if (account) Object.assign(account, { addresses: undefined });
     const confirm = jest.spyOn(pickupsApi, 'confirmPickup');
     await openSchedule();
     await type('Contact number', '0303');
@@ -245,6 +245,9 @@ describe('Bank account', () => {
     await type('IBAN', testIban);
     await press('Bank, Choose your bank');
     await fireEvent.press(screen.getByRole('radio', { name: 'UBL' }));
+    await press('Save account');
+    expect(screen.getByText('Enter your EcoValyze password.')).toBeOnTheScreen();
+    await type('EcoValyze password', 'Consumer1');
     setNextPickup('noConnection');
     await press('Save account');
     expect(await screen.findByText(/^We could not connect/)).toBeOnTheScreen();

@@ -12,7 +12,7 @@ import { PriceRow } from '@/components/PriceRow';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { SellHeader } from '@/components/SellHeader';
 import { useOffer } from '@/hooks/useOffer';
-import { goHome } from '@/sell/navigation';
+import { goHome, openAssistant } from '@/sell/navigation';
 import { colors, spacing } from '@/theme';
 import type { Assessment, Offer } from '@/types/submission';
 import { formatAmount, formatPkr } from '@/utils/formatPkr';
@@ -96,7 +96,7 @@ export default function OfferScreen() {
             Valid until {formatDateTime(offer.expiresAt)}
           </AppText>
         </View>
-        <Breakdown offer={offer} />
+        <Breakdown submissionId={submission.id} offer={offer} />
         {submission.assessment ? <Repairability assessment={submission.assessment} /> : null}
       </FormScreen>
       {declining ? (
@@ -113,7 +113,7 @@ export default function OfferScreen() {
   );
 }
 
-function Breakdown({ offer }: { offer: Offer }) {
+function Breakdown({ submissionId, offer }: { submissionId: string; offer: Offer }) {
   const { breakdown, amount, ratesUpdatedAt } = offer;
   return (
     <View style={styles.section}>
@@ -130,7 +130,7 @@ function Breakdown({ offer }: { offer: Offer }) {
           <Button
             label="Ask a question"
             variant="link"
-            onPress={() => router.push('/assistant')}
+            onPress={() => openAssistant('aboveTabs', submissionId)}
           />
         </View>
       </View>

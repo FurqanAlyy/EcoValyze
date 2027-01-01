@@ -21,6 +21,8 @@ const waitForHeading = (name: string | RegExp) => screen.findByRole('header', { 
 async function logOut() {
   await fireEvent.press(screen.getByRole('tab', { name: 'Profile' }));
   await press('Log out');
+  await screen.findByRole('header', { name: 'Log out?' });
+  await fireEvent.press(screen.getAllByRole('button', { name: 'Log out' }).slice(-1)[0]);
 }
 
 async function logIn(email: string, password: string) {

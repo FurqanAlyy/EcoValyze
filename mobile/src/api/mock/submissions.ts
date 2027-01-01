@@ -16,6 +16,7 @@ import type {
 } from '@/types/submission';
 import { startOfPakistanDay, toIsoDate } from '@/utils/pakistanTime';
 
+import { findById } from './accounts';
 import { recordNotifications, resetMockNotifications } from './notifications';
 
 const galaxyA12Photo: PhotoSource = require('./photos/galaxy-a12-front.jpg');
@@ -234,10 +235,14 @@ let created: CreatedSubmission[] = [];
 
 /** The latest version of every submission that changed after it was created. */
 const saved = new Map<string, Submission>();
+/** The account of every submission that was read, which always happens before a change. */
+const owners = new Map<string, string>();
 
 export function saveSubmission(submission: Submission): Submission {
   saved.set(submission.id, submission);
-  recordNotifications(submission);
+  const owner = owners.get(submission.id);
+  const turnedOff = owner === undefined ? undefined : findById(owner)?.turnedOff;
+  recordNotifications(submission, { turnedOff });
   return submission;
 }
 
@@ -271,8 +276,9 @@ export function findSubmissionsOf(accountId: string, now: Date): Submission[] {
     ...own.map(({ submission }) => submission),
     ...findSampleSubmissions(accountId, now),
   ].map((submission) => {
+    owners.set(submission.id, accountId);
     const latest = saved.get(submission.id);
-    if (!latest) recordNotifications(submission, true);
+    if (!latest) recordNotifications(submission, { isSample: true });
     return latest ?? submission;
   });
 }

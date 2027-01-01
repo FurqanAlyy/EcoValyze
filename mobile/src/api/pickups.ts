@@ -37,17 +37,18 @@ export type ConfirmPickupError =
 export function getPickupDetails(
   submissionId: string,
 ): Promise<Result<PickupDetails, 'invalidSession' | 'network' | 'notFound'>> {
-  return withSubmission(submissionId, ({ account, submission, now }) =>
-    succeed({
+  return withSubmission(submissionId, ({ account, submission, now }) => {
+    const address = account.addresses?.find(({ isDefault }) => isDefault);
+    return succeed({
       submission,
       contact: {
-        address: account.address ?? '',
-        area: account.area ?? null,
+        address: address?.address ?? '',
+        area: address?.area ?? null,
         phone: account.phone,
       },
       days: findPickupDays(now),
-    }),
-  );
+    });
+  });
 }
 
 /** Only the times that can be booked now. */

@@ -25,6 +25,12 @@ export type NextPickup = 'works' | 'fullWindow' | 'noBankAccount' | 'noConnectio
  */
 export type NextUpdate = 'works' | 'agentStarted' | 'wrongPrice' | 'noConnection';
 
+/** `slow` answers after a few seconds, to see the waiting state. */
+export type NextAnswer = 'works' | 'slow' | 'noConnection';
+
+/** `noConnection` applies to the next change in Profile or Payout details. */
+export type NextSave = 'works' | 'noConnection';
+
 /** Each choice is used once and then returns to its default. Outside development it is ignored. */
 function createOption<Value extends string>(defaultValue: Value) {
   let next = defaultValue;
@@ -71,3 +77,13 @@ const update = createOption<NextUpdate>('works');
 export const getNextUpdate = update.get;
 export const setNextUpdate = update.set;
 export const takeUpdateProblem = update.takeIf;
+
+const answer = createOption<NextAnswer>('works');
+export const getNextAnswer = answer.get;
+export const setNextAnswer = answer.set;
+export const takeNextAnswer = answer.take;
+
+const save = createOption<NextSave>('works');
+export const getNextSave = save.get;
+export const setNextSave = save.set;
+export const takeSaveProblem = save.takeIf;

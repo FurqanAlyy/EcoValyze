@@ -1,7 +1,7 @@
 // Mock only. These accounts live in memory, so new ones are lost when the app reloads.
 import type { UserRole } from '@/types/auth';
 import type { BankAccount } from '@/types/bankAccount';
-import type { LahoreArea } from '@/types/pickup';
+import type { NotificationGroup, SavedAddress } from '@/types/profile';
 
 export type MockAccount = {
   id: string;
@@ -11,18 +11,35 @@ export type MockAccount = {
   password: string;
   role: UserRole;
   verified: boolean;
-  /** A new user has no address, area or bank account. */
-  address?: string;
-  area?: LahoreArea;
+  /** A new user has no address or bank account. */
+  addresses?: SavedAddress[];
   bankAccount?: BankAccount;
+  /** The groups of notifications that the user turned off. */
+  turnedOff?: NotificationGroup[];
 };
 
 /** The saved details of every sample customer, from the design. */
-const sampleDetails = {
-  address: 'House 42, Block G',
-  area: 'Johar Town',
-  bankAccount: { bankName: 'Meezan Bank', last4: '3316' },
-} as const;
+function createSampleDetails(accountTitle: string): Pick<MockAccount, 'addresses' | 'bankAccount'> {
+  return {
+    addresses: [
+      {
+        id: 'mock-address-home',
+        label: 'Home',
+        address: 'House 42, Block G',
+        area: 'Johar Town',
+        isDefault: true,
+      },
+      {
+        id: 'mock-address-office',
+        label: 'Office',
+        address: '18-C, Main Boulevard',
+        area: 'Gulberg',
+        isDefault: false,
+      },
+    ],
+    bankAccount: { accountTitle, bankName: 'Meezan Bank', last4: '3316' },
+  };
+}
 
 const seedAccounts: readonly MockAccount[] = [
   {
@@ -118,7 +135,7 @@ let accounts: MockAccount[] = [];
 /** Also used by tests, to start each one from the same accounts. */
 export function resetMockAccounts(): void {
   accounts = seedAccounts.map((account) =>
-    account.role === 'consumer' ? { ...account, ...sampleDetails } : { ...account },
+    account.role === 'consumer' ? { ...account, ...createSampleDetails(account.fullName) } : { ...account },
   );
 }
 resetMockAccounts();

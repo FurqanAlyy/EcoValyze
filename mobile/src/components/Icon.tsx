@@ -6,6 +6,7 @@ import { colors, type ColorName } from '@/theme';
 /** Shapes copied from the 24 x 24 icons in the designs. */
 const shapes = {
   back: <Path d="M19 12H5M11 6l-6 6 6 6" />,
+  send: <Path d="M12 19V5M6 11l6-6 6 6" />,
   close: <Path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />,
   check: <Path d="m5.5 12.5 4.25 4.25L18.5 8" />,
   chevronRight: <Path d="m9.5 6 6 6-6 6" />,

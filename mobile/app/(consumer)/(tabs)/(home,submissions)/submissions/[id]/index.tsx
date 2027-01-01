@@ -4,9 +4,9 @@ import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 
 import { RevisedOfferAlert } from '@/components/ActiveSubmission';
 import { AppText } from '@/components/AppText';
-import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
-import { CallAgentButton } from '@/components/CallAgentButton';
+import { CallButton } from '@/components/CallButton';
+import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { ConnectionError } from '@/components/ConnectionError';
 import { FieldMessage } from '@/components/FieldMessage';
 import { ValueRow } from '@/components/ListRow';
@@ -15,7 +15,7 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { TabScreen } from '@/components/TabScreen';
 import { Timeline } from '@/components/Timeline';
 import { useSubmissionDetails } from '@/hooks/useSubmissionDetails';
-import { openRevisedOffer } from '@/sell/navigation';
+import { openAssistant, openRevisedOffer } from '@/sell/navigation';
 import { colors, radius, spacing, type ColorName } from '@/theme';
 import type { Submission } from '@/types/submission';
 import { formatPkr } from '@/utils/formatPkr';
@@ -36,7 +36,7 @@ import { getTimeline } from '@/utils/timeline';
 
 export default function SubmissionDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const inHomeTab = useSegments().some((segment) => segment === '(home)');
+  const tab = useSegments().some((segment) => segment === '(home)') ? 'home' : 'submissions';
   const details = useSubmissionDetails(id);
   const { content, error, sending } = details;
   const [cancelling, setCancelling] = useState(false);
@@ -67,7 +67,7 @@ export default function SubmissionDetailsScreen() {
     message || agentPhone || canChange || canValueAgain ? (
       <>
         {message ? <FieldMessage tone="error" text={message} /> : null}
-        {agentPhone ? <CallAgentButton phone={agentPhone} /> : null}
+        {agentPhone ? <CallButton label="Call agent" phone={agentPhone} /> : null}
         {canChange ? (
           <>
             <Button
@@ -102,7 +102,7 @@ export default function SubmissionDetailsScreen() {
         {isWaitingForApproval(submission) && revisedOffer && revisedAddsUp(offer, revisedOffer) ? (
           <RevisedOfferAlert
             amount={revisedOffer.amount}
-            onPress={() => openRevisedOffer(id, inHomeTab ? 'home' : 'submissions')}
+            onPress={() => openRevisedOffer(id, tab)}
           />
         ) : null}
         <Outcome submission={submission} />
@@ -115,7 +115,7 @@ export default function SubmissionDetailsScreen() {
               <Button
                 label="Ask a question"
                 variant="link"
-                onPress={() => router.push('/assistant')}
+                onPress={() => openAssistant(tab, id)}
               />
             </View>
           </View>
@@ -123,16 +123,25 @@ export default function SubmissionDetailsScreen() {
         </View>
       </TabScreen>
       {showCancelSheet ? (
-        <CancelSheet
-          submission={submission}
+        <ConfirmSheet
+          title="Cancel this pickup?"
+          text={getCancelText(submission)}
+          confirmLabel="Cancel pickup"
+          cancelLabel="Keep pickup"
           error={error}
           loading={sending === 'cancel'}
-          onCancel={details.cancel}
+          onConfirm={details.cancel}
           onClose={() => setCancelling(false)}
         />
       ) : null}
     </>
   );
+}
+
+function getCancelText(submission: Submission): string {
+  const price = getAgreedPrice(submission);
+  const closing = price === undefined ? '' : ` Your offer of ${formatPkr(price)} closes.`;
+  return `There is no charge and you keep your ${deviceWords[submission.device.category]}.${closing}`;
 }
 
 function DeviceSummary({ submission }: { submission: Submission }) {
@@ -229,40 +238,6 @@ function OutcomeSection({
       </View>
       <View>{children}</View>
     </View>
-  );
-}
-
-type CancelSheetProps = {
-  submission: Submission;
-  error?: string;
-  loading: boolean;
-  onCancel: () => void;
-  onClose: () => void;
-};
-
-function CancelSheet({ submission, error, loading, onCancel, onClose }: CancelSheetProps) {
-  const price = getAgreedPrice(submission);
-  const device = deviceWords[submission.device.category];
-  return (
-    <BottomSheet
-      visible
-      title="Cancel this pickup?"
-      onClose={() => {
-        if (!loading) onClose();
-      }}
-      actions={
-        <>
-          {error ? <FieldMessage tone="error" text={error} /> : null}
-          <Button label="Cancel pickup" onPress={onCancel} loading={loading} />
-          <Button label="Keep pickup" variant="text" onPress={onClose} disabled={loading} />
-        </>
-      }
-    >
-      <AppText color="textSecondary">
-        There is no charge and you keep your {device}.
-        {price === undefined ? '' : ` Your offer of ${formatPkr(price)} closes.`}
-      </AppText>
-    </BottomSheet>
   );
 }
 

@@ -259,7 +259,7 @@ describe('notifications', () => {
     await logInAs('consumer');
     const [revised] = (await unwrap(getNotifications())).items;
     await unwrap(answerRevisedOffer(galaxyId, revisedId, decline));
-    expect((await unwrap(openNotification(revised.id))).status).toBe('declined');
+    expect((await unwrap(openNotification(revised.id)))?.status).toBe('declined');
   });
 
   test('none holds an address, a phone number or a full account number', async () => {

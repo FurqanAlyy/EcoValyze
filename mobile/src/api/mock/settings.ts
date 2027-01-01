@@ -8,4 +8,7 @@ export const settings = {
   pickupNoticeHours: 3,
   /** As in the design. There are no pickups on Sundays. */
   pickupDayCount: 5,
+  /** Made up. Replace it with the real support number. */
+  supportPhone: '04200000000',
+  maxAddresses: 10,
 } as const;

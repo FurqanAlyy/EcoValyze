@@ -8,7 +8,13 @@ export const bankNames = [
 ] as const;
 
 /** All that the app ever receives about a saved account. */
-export type BankAccount = { bankName: string; last4: string };
+export type BankAccount = { accountTitle: string; bankName: string; last4: string };
 
 /** Sent once. The full IBAN is never returned, stored on the phone or logged. */
-export type NewBankAccount = { accountTitle: string; bankName: string; iban: string };
+export type NewBankAccount = {
+  accountTitle: string;
+  bankName: string;
+  iban: string;
+  /** The EcoValyze password. Required only to replace a saved account. */
+  password?: string;
+};

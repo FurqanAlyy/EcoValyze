@@ -13,7 +13,7 @@ import {
 import { getTimeline } from '../timeline';
 
 const now = new Date('2027-01-04T05:00:00Z');
-const account = { bankName: 'Meezan Bank', last4: '3316' };
+const account = { accountTitle: 'Ayesha Khan', bankName: 'Meezan Bank', last4: '3316' };
 const find = (name: string): ListedSubmission[] =>
   findSubmissionsOf(`mock-${name}`, now).map((item) => ({ ...item, offerExpired: false }));
 const get = (number: number, name = 'statuses') => {

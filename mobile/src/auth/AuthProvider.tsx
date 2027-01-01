@@ -11,6 +11,7 @@ import {
 import * as authApi from '@/api/auth';
 import type { Session, User } from '@/types/auth';
 
+import { clearTemporaryPhotos } from './temporaryPhotos';
 import { tokenStore } from './tokenStore';
 
 export type AuthState =
@@ -24,6 +25,8 @@ type AuthContextValue = {
   state: AuthState;
   startSession: (session: Session) => Promise<void>;
   logOut: () => Promise<void>;
+  /** After the user changes their details. */
+  updateUser: (user: User) => void;
   /** Checks the saved token again after a connection failure. */
   retry: () => Promise<void>;
 };
@@ -58,13 +61,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const token = await readToken();
     await clearToken();
     setState({ status: 'loggedOut' });
+    // The next person who uses the phone must not find the photos.
+    clearTemporaryPhotos();
     // The phone is already logged out, so a failure here does not hold the user back.
     if (token) await authApi.logOut(token);
   }, []);
 
+  const updateUser = useCallback(
+    (user: User) =>
+      setState((current) => (current.status === 'loggedIn' ? { status: 'loggedIn', user } : current)),
+    [],
+  );
+
   const value = useMemo(
-    () => ({ state, startSession, logOut, retry }),
-    [state, startSession, logOut, retry],
+    () => ({ state, startSession, logOut, updateUser, retry }),
+    [state, startSession, logOut, updateUser, retry],
   );
   return <AuthContext value={value}>{children}</AuthContext>;
 }
@@ -82,6 +93,7 @@ async function checkSavedToken(): Promise<AuthState> {
   if (result.ok) return { status: 'loggedIn', user: result.data };
   if (result.error === 'network') return { status: 'offline' };
   await clearToken();
+  clearTemporaryPhotos();
   return { status: 'loggedOut' };
 }
 

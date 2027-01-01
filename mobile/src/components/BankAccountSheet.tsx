@@ -18,7 +18,7 @@ type BankAccountSheetProps = {
 
 /** Show it only while it is open, so that a typed IBAN is gone when it closes. */
 export function BankAccountSheet({ replacing, onClose, onSaved }: BankAccountSheetProps) {
-  const form = useBankAccountForm(onSaved);
+  const form = useBankAccountForm({ replacing, onSaved });
   const [choosingBank, setChoosingBank] = useState(false);
 
   // In place of the form, because iOS cannot open a sheet above another one.

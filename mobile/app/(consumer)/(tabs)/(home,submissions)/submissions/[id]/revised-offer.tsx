@@ -1,11 +1,11 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useSegments } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 
 import type { SubmissionDetails } from '@/api/submissions';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { CallAgentButton } from '@/components/CallAgentButton';
+import { CallButton } from '@/components/CallButton';
 import { ConnectionError } from '@/components/ConnectionError';
 import { DeclineSheet } from '@/components/DeclineSheet';
 import { FieldMessage } from '@/components/FieldMessage';
@@ -16,7 +16,7 @@ import { StatusLabel } from '@/components/StatusLabel';
 import { TabScreen } from '@/components/TabScreen';
 import { Timeline } from '@/components/Timeline';
 import { useSubmissionDetails } from '@/hooks/useSubmissionDetails';
-import { goHome } from '@/sell/navigation';
+import { goHome, openAssistant } from '@/sell/navigation';
 import { colors, radius, spacing } from '@/theme';
 import type { Offer, Pickup, RevisedOffer } from '@/types/submission';
 import { formatAmount, formatPkr } from '@/utils/formatPkr';
@@ -26,6 +26,7 @@ import { formatPickup } from '@/utils/timeline';
 
 export default function RevisedOfferScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const tab = useSegments().some((segment) => segment === '(home)') ? 'home' : 'submissions';
   const details = useSubmissionDetails(id);
   const { content, error, sending } = details;
   const [declining, setDeclining] = useState(false);
@@ -33,7 +34,7 @@ export default function RevisedOfferScreen() {
     <ScreenHeader
       onBack={() => router.back()}
       action={
-        <Button label="Ask a question" variant="link" onPress={() => router.push('/assistant')} />
+        <Button label="Ask a question" variant="link" onPress={() => openAssistant(tab, id)} />
       }
     />
   );
@@ -61,7 +62,7 @@ export default function RevisedOfferScreen() {
     return (
       <TabScreen
         header={header}
-        footer={pickup?.agentPhone ? <CallAgentButton phone={pickup.agentPhone} /> : null}
+        footer={pickup?.agentPhone ? <CallButton label="Call agent" phone={pickup.agentPhone} /> : null}
       >
         <ScreenTitle
           title="We cannot show this offer"

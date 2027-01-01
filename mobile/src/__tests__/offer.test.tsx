@@ -68,7 +68,9 @@ describe('Offer', () => {
     expect(screen.getByText(/^This phone can be repaired/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /repair/i })).toBeNull();
     await press('Ask a question');
-    expect(await findHeading('Ask a question')).toBeOnTheScreen();
+    expect(await findHeading('Assistant')).toBeOnTheScreen();
+    expect(await screen.findByText(/^About your Samsung Galaxy A12, EV-/)).toBeOnTheScreen();
+    expect(screen.queryByRole('tab', { name: 'Profile' })).toBeNull();
   });
 
   test('a double tap accepts once and opens scheduling, and Back goes to Home', async () => {

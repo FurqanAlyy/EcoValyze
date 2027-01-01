@@ -105,14 +105,37 @@ opened notification.
 | Wrong revised price | The next revised offer does not add up, so it cannot be answered |
 | Update offline | Returns a connection error |
 
+**Next answer** applies to the next question to the assistant.
+
+| Option | What it does |
+|---|---|
+| Quick answer | Answers after a short wait |
+| Slow answer | Answers after about 5 seconds, to see the waiting state |
+| Assistant offline | Returns a connection error. **Try again** then works |
+
+**Next profile change** applies to the next change of details, an address, a notification setting or
+the bank account.
+
+| Option | What it does |
+|---|---|
+| Saves | Everything works |
+| Profile offline | Returns a connection error |
+
 - To answer the revised offer again, reload the app. Nothing is saved on the phone.
 - No agent is assigned to a pickup that you schedule or move. That will happen in the admin app.
-- **Call agent** opens the dialler with a made-up number. Do not make the call.
+- **Call agent** and **Call support** open the dialler with made-up numbers. Do not make the calls.
+  Put the real support number in `supportPhone` in `src/api/mock/settings.ts`.
+- No AI runs in the assistant. Its known questions are in `src/api/mock/assistant.ts`. Prices and
+  dates in the answers come from the saved submission.
+- Impact is calculated from paid devices only. The factors and device weights in
+  `src/api/mock/impact.ts` are sample values, chosen to give the figures in the design. They are not
+  from a published source and must be replaced before real use.
+- Replacing a saved bank account needs the password of the account you logged in with.
 - Sample offers with the first model and two kinds of damage: phone PKR 1,250, tablet PKR 2,300 and
   laptop PKR 9,400. Other models and less damage give other prices. None are real prices.
 - The mock rules are in `src/api/mock/settings.ts`: offers last 48 hours, material rates are out of
   date after 7 days, and pickups need 3 hours of notice. There are no pickups on Sundays.
-- Sample customers have a saved address and a Meezan Bank account ending 3316. A newly registered
+- Sample customers have two saved addresses, Home and Office, and a Meezan Bank account ending 3316. A newly registered
   user has only the phone number from registration.
 - Test-only IBAN: `PK65 TEST 0000 0000 0000 0000`. It passes the check, but `TEST` is a made-up bank
   code. Do not type a real IBAN into this build.

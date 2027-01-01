@@ -1,4 +1,4 @@
-// Temporary. Replaced by the real consumer and agent profiles.
+// Temporary. Replaced by the real agent profile.
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 

@@ -8,16 +8,21 @@ const tabs: Record<string, TabItem> = {
   '(home)': { label: 'Home', icon: 'home' },
   '(submissions)': { label: 'Submissions', icon: 'list' },
   impact: { label: 'Impact', icon: 'impact' },
-  profile: { label: 'Profile', icon: 'profile' },
+  '(profile)': { label: 'Profile', icon: 'profile' },
 };
 
 /** The first tab. */
 export const unstable_settings = { anchor: '(home)' };
 
+function getHighlighted(pathname: string): string | undefined {
+  if (pathname.startsWith('/submissions')) return '(submissions)';
+  return pathname === '/assistant' || pathname === '/payout' ? '(profile)' : undefined;
+}
+
 export default function ConsumerTabsLayout() {
   // A submission opened from Home stays in the Home tab, so that back returns to Home.
-  // The designs still highlight Submissions.
-  const inSubmissions = usePathname().startsWith('/submissions');
+  // The designs still highlight Submissions, and Profile for the assistant and payout details.
+  const highlighted = getHighlighted(usePathname());
   return (
     <Tabs
       // Android back goes from any tab to Home, then leaves the app.
@@ -34,14 +39,14 @@ export default function ConsumerTabsLayout() {
           emitter={emitter}
           navigateToTab={navigateToTab}
           tabs={tabs}
-          highlighted={inSubmissions ? '(submissions)' : undefined}
+          highlighted={highlighted}
         />
       )}
     >
       <Tabs.Screen name="(home)" />
       <Tabs.Screen name="(submissions)" />
       <Tabs.Screen name="impact" />
-      <Tabs.Screen name="profile" />
+      <Tabs.Screen name="(profile)" />
     </Tabs>
   );
 }

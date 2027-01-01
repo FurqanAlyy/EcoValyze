@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 
 import {
@@ -52,7 +53,8 @@ export function useNotifications() {
         () => openNotification(id),
         (submission) => {
           showAsRead((item) => item === id);
-          openSubmission(submission, 'home');
+          if (submission) openSubmission(submission, 'home');
+          else router.push('/(consumer)/(tabs)/(home)/payout');
         },
       ),
     readAll: () => send(markAllAsRead, () => showAsRead(() => true)),

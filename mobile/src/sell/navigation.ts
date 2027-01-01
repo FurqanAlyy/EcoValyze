@@ -75,3 +75,20 @@ export function openRevisedOffer(id: string, tab: 'home' | 'submissions'): void 
     params: { id },
   });
 }
+
+type ConsumerTab = 'home' | 'submissions' | 'profile';
+
+/** With an ID, the assistant knows which device the user means. */
+export function openAssistant(from: ConsumerTab | 'aboveTabs', id?: string): void {
+  const params = id === undefined ? {} : { id };
+  switch (from) {
+    case 'aboveTabs':
+      return router.push({ pathname: '/ask', params });
+    case 'home':
+      return router.push({ pathname: '/(consumer)/(tabs)/(home)/assistant', params });
+    case 'submissions':
+      return router.push({ pathname: '/(consumer)/(tabs)/(submissions)/assistant', params });
+    case 'profile':
+      return router.push({ pathname: '/(consumer)/(tabs)/(profile)/assistant', params });
+  }
+}
