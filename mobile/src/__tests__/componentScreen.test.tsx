@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import ComponentScreen from '../../app/index';
+import ComponentScreen from '../../app/dev/components';
 
 test('shows a section for every component', async () => {
   await render(<ComponentScreen />);

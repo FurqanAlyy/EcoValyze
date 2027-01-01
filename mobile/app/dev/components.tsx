@@ -1,4 +1,4 @@
-// Temporary. Shows every shared component in every state. Delete when real screens arrive.
+// Development only. Shows every shared component in every state.
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,7 +26,7 @@ import { submissionStatusLabels, type SubmissionStatus } from '@/types/submissio
 
 const noop = () => {};
 const noInsets = { top: 0, right: 0, bottom: 0, left: 0 };
-const sampleImage = require('../assets/icon.png');
+const sampleImage = require('../../assets/icon.png');
 const statuses = Object.keys(submissionStatusLabels) as SubmissionStatus[];
 const reasons = ['Price is too low', 'I will repair it', 'Another reason'];
 const models = [

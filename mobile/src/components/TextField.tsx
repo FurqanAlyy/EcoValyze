@@ -10,22 +10,26 @@ import {
   radius,
   spacing,
   typography,
-  type ColorName,
   type ControlSize,
 } from '@/theme';
 
 import { AppText } from './AppText';
+import { FieldMessage } from './FieldMessage';
+import { useRevealField } from './FormScreen';
 import { Icon, type IconName } from './Icon';
 
 export type TextFieldProps = Pick<
   TextInputProps,
   | 'autoCapitalize'
   | 'autoComplete'
+  | 'autoCorrect'
   | 'keyboardType'
   | 'maxLength'
   | 'onSubmitEditing'
+  | 'passwordRules'
   | 'placeholder'
   | 'returnKeyType'
+  | 'submitBehavior'
   | 'textContentType'
 > & {
   /** For moving focus to the first field with an error. */
@@ -43,6 +47,9 @@ export type TextFieldProps = Pick<
   multiline?: boolean;
   /** Hides the text and adds a Show/Hide button. */
   password?: boolean;
+  /** Set both to show and hide several password fields together. */
+  revealed?: boolean;
+  onRevealedChange?: (revealed: boolean) => void;
 };
 
 export function TextField({
@@ -56,10 +63,15 @@ export function TextField({
   icon,
   multiline = false,
   password = false,
+  revealed: sharedRevealed,
+  onRevealedChange,
   ...inputProps
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
-  const [revealed, setRevealed] = useState(false);
+  const [ownRevealed, setOwnRevealed] = useState(false);
+  const revealed = sharedRevealed ?? ownRevealed;
+  const setRevealed = onRevealedChange ?? setOwnRevealed;
+  const revealField = useRevealField();
   const isAgent = size === 'agent';
   const restingBorder = isAgent ? colors.textSecondary : colors.border;
   const toggleText = revealed ? 'Hide' : 'Show';
@@ -88,10 +100,14 @@ export function TextField({
           </View>
         ) : null}
         <TextInput
+          {...(password ? { autoCapitalize: 'none', autoCorrect: false } : null)}
           {...inputProps}
           value={value}
           onChangeText={onChangeText}
-          onFocus={() => setFocused(true)}
+          onFocus={() => {
+            setFocused(true);
+            revealField();
+          }}
           onBlur={() => setFocused(false)}
           multiline={multiline}
           secureTextEntry={password && !revealed}
@@ -112,44 +128,14 @@ export function TextField({
         ) : null}
       </View>
       {error ? (
-        <FieldMessage text={error} icon="alert" color="error" size={size} isAlert />
+        <FieldMessage text={error} tone="error" size={size} />
       ) : success ? (
-        <FieldMessage text={success} icon="check" color="success" size={size} />
+        <FieldMessage text={success} tone="success" size={size} />
       ) : hint ? (
         <AppText variant="caption" color="textSecondary">
           {hint}
         </AppText>
       ) : null}
-    </View>
-  );
-}
-
-type FieldMessageProps = {
-  text: string;
-  icon: IconName;
-  color: ColorName;
-  size: ControlSize;
-  isAlert?: boolean;
-};
-
-function FieldMessage({ text, icon, color, size, isAlert = false }: FieldMessageProps) {
-  const isAgent = size === 'agent';
-  return (
-    <View
-      accessible
-      accessibilityRole={isAlert ? 'alert' : undefined}
-      accessibilityLiveRegion="polite"
-      style={styles.message}
-    >
-      <Icon name={icon} size={controlSizes[size].icon} color={color} />
-      <AppText
-        variant={isAgent ? 'body' : 'caption'}
-        weight={isAgent ? 'semibold' : 'regular'}
-        color={color}
-        style={styles.messageText}
-      >
-        {text}
-      </AppText>
     </View>
   );
 }
@@ -195,6 +181,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { opacity: pressedOpacity },
-  message: { flexDirection: 'row', gap: 6 },
-  messageText: { flex: 1 },
 });

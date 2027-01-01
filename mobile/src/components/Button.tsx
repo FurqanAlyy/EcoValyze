@@ -59,7 +59,10 @@ export function Button({
 
   return (
     <Pressable
-      onPress={onPress}
+      // Async handlers report through `loading`, so their promise is not passed on.
+      onPress={() => {
+        onPress();
+      }}
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}

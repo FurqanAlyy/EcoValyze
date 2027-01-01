@@ -53,7 +53,7 @@ If a design file differs from this table, follow the design file and tell me.
 - Every screen that loads data handles loading, error and empty states.
 - Money is a whole number of PKR. Format it in one shared function: `PKR 1,250`.
 - Statuses are defined once as a type with their labels: Submitted, Under review, Offer accepted, Pickup scheduled, Device verified, Paid, Declined.
-- Validate forms on submit and show errors below the field.
+- Validate forms on the first submit and show errors below the field. After that, update the errors as the user corrects them. This overrides designs that validate while typing.
 - Accessibility labels on icon-only buttons. Never use colour alone to show status.
 - Ask before adding a dependency, and explain why it is needed.
 

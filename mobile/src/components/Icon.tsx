@@ -15,6 +15,7 @@ const shapes = {
       <Path d="M12 8v4.5M12 16h.01" />
     </>
   ),
+  circle: <Circle cx={12} cy={12} r={6} />,
   search: (
     <>
       <Circle cx={11} cy={11} r={6} />
