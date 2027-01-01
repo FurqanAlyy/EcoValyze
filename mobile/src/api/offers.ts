@@ -11,8 +11,9 @@ import {
   setAccepted,
   setDeclined,
 } from './mock/offers';
-import { takeOfferProblem } from './mock/options';
+import { takeOfferProblem, takeUpdateProblem } from './mock/options';
 import { withSubmission } from './mock/request';
+import { setAnswer, type RevisedAnswer } from './mock/revisedOffers';
 import { fail, succeed } from './mock/server';
 
 /** `notAllowed`: the offer was answered or replaced, so load it again. */
@@ -77,4 +78,20 @@ export function reportWrongOffer(submissionId: string): Promise<Result<Submissio
       ? succeed(sendForPrice(submission, now))
       : fail('notAllowed'),
   );
+}
+
+/**
+ * Approves or declines a revised offer. Only the first answer counts: a second one returns what was
+ * saved. Approving does not verify the device, which happens when the agent confirms the handover.
+ */
+export function answerRevisedOffer(
+  submissionId: string,
+  revisedOfferId: string,
+  answer: RevisedAnswer,
+): Promise<Result<Submission, OfferError>> {
+  return withSubmission(submissionId, ({ submission, now }) => {
+    if (takeUpdateProblem('noConnection')) return fail('network');
+    const answered = setAnswer(submission, revisedOfferId, answer, now);
+    return answered ? succeed(answered) : fail('notAllowed');
+  });
 }

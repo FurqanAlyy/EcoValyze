@@ -4,11 +4,13 @@ import {
   setNextAssessment,
   setNextOffer,
   setNextPickup,
+  setNextUpdate,
   setNextUpload,
   takeNextAssessment,
   takeNextUpload,
   takeOfferProblem,
   takePickupProblem,
+  takeUpdateProblem,
 } from '@/api/mock/options';
 import { tokenStore } from '@/auth/tokenStore';
 
@@ -42,6 +44,9 @@ test('in development, Profile opens Test options with every choice', async () =>
     'Full time window',
     'No bank account',
     'Pickup offline',
+    'Agent has started',
+    'Wrong revised price',
+    'Update offline',
   ]) {
     expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
   }
@@ -72,6 +77,8 @@ test('in production, a choice has no effect', () => {
   setNextUpload('fails');
   setNextOffer('noRates');
   setNextPickup('noBankAccount');
+  setNextUpdate('agentStarted');
+  expect(takeUpdateProblem('agentStarted')).toBe(false);
   expect(takeOfferProblem('noRates')).toBe(false);
   expect(takePickupProblem('noBankAccount')).toBe(false);
   expect(takeNextAssessment()).toBe('identified');

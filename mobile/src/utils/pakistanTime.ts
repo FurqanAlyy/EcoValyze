@@ -24,13 +24,22 @@ export function formatDay(value: IsoDateTime): string {
   return `${date.getUTCDate()} ${months[date.getUTCMonth()]}`;
 }
 
-/** Such as "30 Dec 2026, 9:00 am". */
-export function formatDateTime(value: IsoDateTime): string {
+/** Such as "30 Dec 2026". */
+export function formatDate(value: IsoDateTime): string {
+  return `${formatDay(value)} ${toPakistan(new Date(value)).getUTCFullYear()}`;
+}
+
+/** Such as "9:00 am". */
+export function formatTime(value: IsoDateTime): string {
   const date = toPakistan(new Date(value));
   const hours = date.getUTCHours();
   const minutes = date.getUTCMinutes().toString().padStart(2, '0');
-  const time = `${hours % 12 || 12}:${minutes} ${hours < 12 ? 'am' : 'pm'}`;
-  return `${formatDay(value)} ${date.getUTCFullYear()}, ${time}`;
+  return `${hours % 12 || 12}:${minutes} ${hours < 12 ? 'am' : 'pm'}`;
+}
+
+/** Such as "30 Dec 2026, 9:00 am". */
+export function formatDateTime(value: IsoDateTime): string {
+  return `${formatDate(value)}, ${formatTime(value)}`;
 }
 
 /** Such as "Sat" and "2 Jan". The date is already a day in Pakistan. */
@@ -40,6 +49,12 @@ export function getDateParts(value: IsoDate): { weekday: string; day: string } {
     weekday: days[date.getUTCDay()],
     day: `${date.getUTCDate()} ${months[date.getUTCMonth()]}`,
   };
+}
+
+/** Such as "Sat 2 Jan". */
+export function formatWeekday(value: IsoDate): string {
+  const { weekday, day } = getDateParts(value);
+  return `${weekday} ${day}`;
 }
 
 /** Midnight in Pakistan at the start of the given moment's day. */

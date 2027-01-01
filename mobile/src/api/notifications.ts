@@ -1,16 +1,55 @@
 // Mock implementation. Replace the function bodies with HTTP calls when the backend is ready.
+import type { NotificationList } from '@/types/notification';
 import type { Result } from '@/types/result';
+import type { Submission } from '@/types/submission';
+import { toIsoDate } from '@/utils/pakistanTime';
 
-import { fail, getCurrentAccount, mockDelay, succeed } from './mock/server';
+import { findNotifications, setRead } from './mock/notifications';
+import { takeUpdateProblem } from './mock/options';
+import { withAccount } from './mock/request';
+import { fail, succeed } from './mock/server';
+import { findSubmission, findSubmissionsOf } from './mock/submissions';
 
-export type GetUnreadCountError = 'invalidSession' | 'network';
-
-/** Mock only. Accounts that are not listed have no unread notifications. */
-const unreadCounts: Partial<Record<string, number>> = { 'mock-consumer': 1, 'mock-several': 1 };
+export type NotificationError = 'invalidSession' | 'network';
 
 /** How many notifications the logged-in user has not read. */
-export async function getUnreadCount(): Promise<Result<number, GetUnreadCountError>> {
-  await mockDelay();
-  const account = await getCurrentAccount();
-  return account ? succeed(unreadCounts[account.id] ?? 0) : fail('invalidSession');
+export function getUnreadCount(): Promise<Result<number, NotificationError>> {
+  return withAccount(({ account, now }) => {
+    const items = findNotifications(findSubmissionsOf(account.id, now));
+    return succeed(items.filter(({ read }) => !read).length);
+  });
+}
+
+/** Every notification of the logged-in user, and of no one else. */
+export function getNotifications(): Promise<Result<NotificationList, NotificationError>> {
+  return withAccount(({ account, now }) =>
+    succeed({
+      items: findNotifications(findSubmissionsOf(account.id, now)),
+      today: toIsoDate(now),
+    }),
+  );
+}
+
+/** Marks it as read and returns its submission as it is now, which may have moved on. */
+export function openNotification(
+  id: string,
+): Promise<Result<Submission, NotificationError | 'notFound'>> {
+  return withAccount(({ account, now }) => {
+    if (takeUpdateProblem('noConnection')) return fail('network');
+    const own = findNotifications(findSubmissionsOf(account.id, now));
+    const notification = own.find((item) => item.id === id);
+    const submission =
+      notification && findSubmission(account.id, notification.submissionId, now);
+    if (!submission) return fail('notFound');
+    setRead([id]);
+    return succeed(submission);
+  });
+}
+
+export function markAllAsRead(): Promise<Result<null, NotificationError>> {
+  return withAccount(({ account, now }) => {
+    if (takeUpdateProblem('noConnection')) return fail('network');
+    setRead(findNotifications(findSubmissionsOf(account.id, now)).map(({ id }) => id));
+    return succeed(null);
+  });
 }

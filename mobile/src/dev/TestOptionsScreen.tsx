@@ -6,14 +6,17 @@ import {
   getNextAssessment,
   getNextOffer,
   getNextPickup,
+  getNextUpdate,
   getNextUpload,
   setNextAssessment,
   setNextOffer,
   setNextPickup,
+  setNextUpdate,
   setNextUpload,
   type NextAssessment,
   type NextOffer,
   type NextPickup,
+  type NextUpdate,
   type NextUpload,
 } from '@/api/mock/options';
 import { FormScreen } from '@/components/FormScreen';
@@ -52,11 +55,19 @@ const pickups: Option<NextPickup>[] = [
   { value: 'noConnection', label: 'Pickup offline' },
 ];
 
+const updates: Option<NextUpdate>[] = [
+  { value: 'works', label: 'Normal' },
+  { value: 'agentStarted', label: 'Agent has started' },
+  { value: 'wrongPrice', label: 'Wrong revised price' },
+  { value: 'noConnection', label: 'Update offline' },
+];
+
 export function TestOptionsScreen() {
   const [upload, setUpload] = useState(getNextUpload);
   const [assessment, setAssessment] = useState(getNextAssessment);
   const [offer, setOffer] = useState(getNextOffer);
   const [pickup, setPickup] = useState(getNextPickup);
+  const [update, setUpdate] = useState(getNextUpdate);
   return (
     <FormScreen header={<ScreenHeader onBack={() => router.back()} />}>
       <ScreenTitle
@@ -101,6 +112,16 @@ export function TestOptionsScreen() {
         onChange={(next) => {
           setNextPickup(next);
           setPickup(next);
+        }}
+      />
+      <OptionSelector
+        label="Next update"
+        options={updates}
+        columns={2}
+        value={update}
+        onChange={(next) => {
+          setNextUpdate(next);
+          setUpdate(next);
         }}
       />
     </FormScreen>

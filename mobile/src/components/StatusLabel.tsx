@@ -49,21 +49,24 @@ const submissionTones: Record<SubmissionStatus, StatusTone> = {
   deviceVerified: 'warning',
   paid: 'success',
   declined: 'neutral',
+  cancelled: 'neutral',
 };
 
 type SubmissionStatusLabelProps = {
   status: SubmissionStatus;
+  /** Replaces the name of the status, such as "Approval needed". */
+  label?: string;
   size?: 'small' | 'body';
 };
 
 /** Colours follow the submissions list: active, completed or declined. */
-export function SubmissionStatusLabel({ status, size }: SubmissionStatusLabelProps) {
+export function SubmissionStatusLabel({
+  status,
+  label = submissionStatusLabels[status],
+  size,
+}: SubmissionStatusLabelProps) {
   return (
-    <StatusLabel
-      label={submissionStatusLabels[status]}
-      tone={submissionTones[status]}
-      size={size}
-    />
+    <StatusLabel label={label} tone={submissionTones[status]} size={size} />
   );
 }
 

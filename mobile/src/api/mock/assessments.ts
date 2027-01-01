@@ -6,6 +6,7 @@ import type {
   PhotoReplacement,
   Submission,
 } from '@/types/submission';
+import { deviceWords } from '@/utils/submissions';
 
 import { findModels } from './models';
 import { takeNextAssessment, type NextAssessment } from './options';
@@ -99,11 +100,6 @@ function saveResult(job: Job, now: Date): void {
 }
 
 const repairScores: Record<DeviceCategory, number> = { smartphone: 62, tablet: 55, laptop: 71 };
-const deviceWords: Record<DeviceCategory, string> = {
-  smartphone: 'phone',
-  tablet: 'tablet',
-  laptop: 'laptop',
-};
 
 function getAdvice(
   category: DeviceCategory,

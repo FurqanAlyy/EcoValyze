@@ -10,7 +10,8 @@ export type SubmissionStatus =
   | 'pickupScheduled'
   | 'deviceVerified'
   | 'paid'
-  | 'declined';
+  | 'declined'
+  | 'cancelled';
 
 export const submissionStatusLabels: Record<SubmissionStatus, string> = {
   submitted: 'Submitted',
@@ -20,6 +21,7 @@ export const submissionStatusLabels: Record<SubmissionStatus, string> = {
   deviceVerified: 'Device verified',
   paid: 'Paid',
   declined: 'Declined',
+  cancelled: 'Cancelled',
 };
 
 /** A moment in time, such as "2026-12-30T18:10:00+05:00". */
@@ -118,7 +120,13 @@ export type Offer = {
 };
 
 export type RevisedOffer = {
+  id: string;
   amount: Pkr;
+  /** What the agent found, such as "a cracked back". */
+  finding: string;
+  /** Negative. With the original offer, it adds up to the amount. */
+  deduction: { label: string; amount: Pkr };
+  /** Written by the agent. */
   reason: string;
   evidencePhoto: PhotoSource;
   decision: 'pending' | 'approved' | 'declined';
@@ -135,8 +143,13 @@ export type Pickup = {
   address: string;
   area: LahoreArea;
   phone: string;
-  /** Missing until an agent is assigned. */
+  /** Both are missing until an agent is assigned. */
   agentName?: string;
+  agentPhone?: string;
+  /** When the customer last chose another time. */
+  changedAt?: IsoDateTime;
+  /** From this moment the pickup can no longer be changed or cancelled. */
+  verificationStartedAt?: IsoDateTime;
 };
 
 export type Payment = {
@@ -176,6 +189,7 @@ export type Submission = {
   pickup?: Pickup;
   payment?: Payment;
   declined?: Declined;
+  cancelled?: { at: IsoDateTime };
   /** Every saved status with the time it started, oldest first. */
   statusHistory: { status: SubmissionStatus; at: IsoDateTime }[];
 };

@@ -7,11 +7,13 @@ import { useAuth } from '@/auth/AuthProvider';
 import { ActiveSubmission, RevisedOfferAlert } from '@/components/ActiveSubmission';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { NoSubmissions } from '@/components/CenteredMessage';
 import { ConnectionError } from '@/components/ConnectionError';
 import { FieldMessage } from '@/components/FieldMessage';
 import { DeviceRow, RowGroup } from '@/components/ListRow';
 import { NotificationBell } from '@/components/NotificationBell';
 import { useHome } from '@/hooks/useHome';
+import { openSubmission } from '@/sell/navigation';
 import { colors, spacing } from '@/theme';
 import type { ListedSubmission, Submission } from '@/types/submission';
 import { messages } from '@/utils/messages';
@@ -19,8 +21,9 @@ import { formatDay, getGreeting } from '@/utils/pakistanTime';
 import {
   getAgreedPrice,
   getFinishedAt,
-  getNextScreen,
+  getMainPhoto,
   getSubmissionName,
+  isWaitingForApproval,
   sortActiveSubmissions,
   sortPastSubmissions,
 } from '@/utils/submissions';
@@ -89,23 +92,7 @@ export default function HomeScreen() {
 }
 
 function Submissions({ submissions }: { submissions: ListedSubmission[] }) {
-  if (submissions.length === 0) {
-    return (
-      <View style={[styles.centered, styles.empty]}>
-        <AppText
-          variant="section"
-          weight="semibold"
-          accessibilityRole="header"
-          style={styles.centeredText}
-        >
-          No submissions yet
-        </AppText>
-        <AppText color="textSecondary" style={styles.centeredText}>
-          Value a device and it will appear here with its offer and pickup status.
-        </AppText>
-      </View>
-    );
-  }
+  if (submissions.length === 0) return <NoSubmissions />;
 
   const active = sortActiveSubmissions(submissions);
   const recent = sortPastSubmissions(submissions).slice(0, recentCount);
@@ -132,13 +119,7 @@ type ActiveSectionProps = { submission: ListedSubmission; hasMore: boolean };
 
 function ActiveSection({ submission, hasMore }: ActiveSectionProps) {
   const { revisedOffer } = submission;
-  const needsApproval =
-    submission.status === 'pickupScheduled' && revisedOffer?.decision === 'pending';
-  const openRevisedOffer = () =>
-    router.push({
-      pathname: '/(consumer)/(tabs)/(home)/submissions/[id]/revised-offer',
-      params: { id: submission.id },
-    });
+  const open = () => openSubmission(submission, 'home');
   return (
     <View style={styles.active}>
       <SectionHeading
@@ -154,13 +135,10 @@ function ActiveSection({ submission, hasMore }: ActiveSectionProps) {
           ) : null
         }
       />
-      {needsApproval ? (
-        <RevisedOfferAlert amount={revisedOffer.amount} onPress={openRevisedOffer} />
+      {revisedOffer && isWaitingForApproval(submission) ? (
+        <RevisedOfferAlert amount={revisedOffer.amount} onPress={open} />
       ) : null}
-      <ActiveSubmission
-        submission={submission}
-        onPress={needsApproval ? openRevisedOffer : () => openActive(submission)}
-      />
+      <ActiveSubmission submission={submission} onPress={open} />
     </View>
   );
 }
@@ -183,10 +161,9 @@ function SectionHeading({ title, action }: { title: string; action?: ReactNode }
 
 function RecentRow({ submission }: { submission: Submission }) {
   const day = formatDay(getFinishedAt(submission));
-  const photo = submission.photos.find(({ type }) => type === 'front') ?? submission.photos[0];
   return (
     <DeviceRow
-      image={photo?.image}
+      image={getMainPhoto(submission)?.image}
       name={getSubmissionName(submission)}
       caption={
         submission.status === 'paid' ? (
@@ -197,30 +174,14 @@ function RecentRow({ submission }: { submission: Submission }) {
             on {day}
           </>
         ) : (
-          `Offer declined on ${day}`
+          `${submission.status === 'cancelled' ? 'Pickup cancelled' : 'Offer declined'} on ${day}`
         )
       }
       amount={getAgreedPrice(submission)}
       imageSize={44}
-      onPress={() => openDetails(submission)}
+      onPress={() => openSubmission(submission, 'home')}
     />
   );
-}
-
-/** An unfinished valuation continues where the customer left it. */
-function openActive(submission: Submission) {
-  const { id } = submission;
-  const screen = getNextScreen(submission);
-  if (screen === 'checking') router.push({ pathname: '/checking/[id]', params: { id } });
-  else if (screen === 'result') router.push({ pathname: '/assessment/[id]', params: { id } });
-  else if (screen === 'offer') router.push({ pathname: '/offer/[id]', params: { id } });
-  else if (screen === 'schedule') router.push({ pathname: '/schedule/[id]', params: { id } });
-  else openDetails(submission);
-}
-
-/** Opens inside the Home tab, so back returns to Home. */
-function openDetails({ id }: Submission) {
-  router.push({ pathname: '/(consumer)/(tabs)/(home)/submissions/[id]', params: { id } });
 }
 
 const styles = StyleSheet.create({
@@ -242,8 +203,6 @@ const styles = StyleSheet.create({
   headingText: { flex: 1 },
   headingAction: { marginVertical: -10 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  empty: { paddingHorizontal: spacing.xl, paddingBottom: 48, gap: spacing.xs },
-  centeredText: { textAlign: 'center' },
   footer: {
     paddingTop: spacing.s,
     paddingBottom: spacing.m,

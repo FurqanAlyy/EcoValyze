@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { getBankAccount } from '@/api/bankAccounts';
-import { confirmPickup, getPickupDays, getPickupDetails } from '@/api/pickups';
+import { changePickup, confirmPickup, getPickupDays, getPickupDetails } from '@/api/pickups';
 import { useAuth } from '@/auth/AuthProvider';
-import { goHome, openPickupConfirmed } from '@/sell/navigation';
+import { closeChange, goHome, openPickupConfirmed } from '@/sell/navigation';
 import type { BankAccount } from '@/types/bankAccount';
 import { isLahoreArea, type PickupDay } from '@/types/pickup';
 import type { PickupWindow, Submission } from '@/types/submission';
 import { messages } from '@/utils/messages';
+import { canChangePickup } from '@/utils/submissions';
 import { checkPhone, normalizePhone } from '@/utils/validation';
 
 import { useForm } from './useForm';
@@ -47,18 +48,26 @@ export function usePickupForm(submissionId: string) {
         () => Promise.all([getPickupDetails(submissionId), getBankAccount()]),
         async ([details, bank]) => {
           if (details.ok && bank.ok) {
-            const { contact } = details.data;
-            // Only an accepted offer can be scheduled.
-            if (details.data.submission.status !== 'offerAccepted') return goHome();
-            setSubmission(details.data.submission);
+            const { submission: loaded, contact } = details.data;
+            const isChange = loaded.status === 'pickupScheduled';
+            // Only an accepted offer can be scheduled, and only before the agent starts.
+            if (isChange && !canChangePickup(loaded)) return closeChange();
+            if (!isChange && loaded.status !== 'offerAccepted') return goHome();
+            const current = isChange ? loaded.pickup : undefined;
+            const isOffered = details.data.days.some(
+              ({ date, windows }) =>
+                date === current?.date && windows.includes(current.timeWindow),
+            );
+            setSubmission(loaded);
             setDays(details.data.days);
             setBankAccount(bank.data);
             reset({
-              address: contact.address,
-              area: contact.area ?? '',
-              phone: contact.phone,
-              date: '',
-              timeWindow: '',
+              address: current?.address ?? contact.address,
+              area: current?.area ?? contact.area ?? '',
+              phone: current?.phone ?? contact.phone,
+              // The current time is chosen only if it can still be booked.
+              date: isOffered && current ? current.date : '',
+              timeWindow: isOffered && current ? current.timeWindow : '',
             });
             setStatus('ready');
             return;
@@ -96,6 +105,8 @@ export function usePickupForm(submissionId: string) {
     form.setFieldError('timeWindow', messages.timeUnavailable);
   }
 
+  const isChange = submission?.status === 'pickupScheduled';
+
   const confirm = () =>
     form.submit(
       async (values) => {
@@ -104,7 +115,8 @@ export function usePickupForm(submissionId: string) {
         if (!isLahoreArea(area) || !timeWindow) {
           return { ok: false, error: 'invalidDetails' } as const;
         }
-        return confirmPickup(submissionId, {
+        const send = isChange ? changePickup : confirmPickup;
+        return send(submissionId, {
           address: address.trim(),
           area,
           phone: normalizePhone(phone),
@@ -113,7 +125,7 @@ export function usePickupForm(submissionId: string) {
         });
       },
       async (result) => {
-        if (result.ok) return openPickupConfirmed(submissionId);
+        if (result.ok) return isChange ? closeChange() : openPickupConfirmed(submissionId);
         switch (result.error) {
           case 'timeUnavailable':
             return refreshTimes();
@@ -123,6 +135,8 @@ export function usePickupForm(submissionId: string) {
             return logOut();
           case 'network':
             return form.setFormError(messages.noConnection);
+          case 'alreadyStarted':
+            return form.setFormError(messages.alreadyStarted);
           case 'invalidDetails':
             return form.setFormError(messages.checkDetails);
           default:
@@ -134,6 +148,7 @@ export function usePickupForm(submissionId: string) {
   return {
     status,
     submission,
+    isChange,
     days,
     windows: getWindows(days, form.values.date),
     bankAccount,

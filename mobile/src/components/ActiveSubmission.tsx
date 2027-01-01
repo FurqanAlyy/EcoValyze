@@ -5,6 +5,7 @@ import type { ListedSubmission } from '@/types/submission';
 import { formatPkr } from '@/utils/formatPkr';
 import {
   getAgreedPrice,
+  getMainPhoto,
   getSubmissionName,
   getSubmissionProgress,
   progressStepCount,
@@ -22,7 +23,7 @@ type ActiveSubmissionProps = {
 export function ActiveSubmission({ submission, onPress }: ActiveSubmissionProps) {
   const progress = getSubmissionProgress(submission);
   const price = getAgreedPrice(submission);
-  const photo = submission.photos.find(({ type }) => type === 'front') ?? submission.photos[0];
+  const photo = getMainPhoto(submission);
   return (
     <Pressable
       onPress={onPress}

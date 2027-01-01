@@ -3,19 +3,31 @@ import type { PickupDay, PickupRequest, SavedContact } from '@/types/pickup';
 import type { Result } from '@/types/result';
 import type { Submission } from '@/types/submission';
 
-import { takePickupProblem } from './mock/options';
-import { addPickup, fillWindow, findPickupDays } from './mock/pickups';
+import { takePickupProblem, takeUpdateProblem } from './mock/options';
+import {
+  addPickup,
+  fillWindow,
+  findPickupDays,
+  movePickup,
+  setCancelled,
+  startVerification,
+} from './mock/pickups';
 import { withSubmission } from './mock/request';
 import { fail, getCurrentAccount, mockDelay, succeed } from './mock/server';
 
 export type PickupDetails = { submission: Submission; contact: SavedContact; days: PickupDay[] };
 
-export type ConfirmPickupError =
+export type CancelPickupError =
   | 'invalidSession'
   | 'network'
   | 'notFound'
-  /** There is no accepted offer. */
+  /** There is no accepted offer, or no pickup to change. */
   | 'notAllowed'
+  /** The agent has started, so the pickup can no longer be changed or cancelled. */
+  | 'alreadyStarted';
+
+export type ConfirmPickupError =
+  | CancelPickupError
   | 'invalidDetails'
   /** The time was taken or is now too soon. Load the times again. */
   | 'timeUnavailable'
@@ -56,5 +68,36 @@ export function confirmPickup(
     if (takePickupProblem('fullWindow')) fillWindow(request);
     const result = addPickup(account, submission, request, now);
     return typeof result === 'string' ? fail(result) : succeed(result);
+  });
+}
+
+/** The same checks as a new pickup. Refused once the agent has started checking the device. */
+export function changePickup(
+  submissionId: string,
+  request: PickupRequest,
+): Promise<Result<Submission, ConfirmPickupError>> {
+  return withSubmission(submissionId, ({ account, submission, now }) => {
+    if (takeUpdateProblem('noConnection') || takePickupProblem('noConnection')) {
+      return fail('network');
+    }
+    if (takePickupProblem('fullWindow')) fillWindow(request);
+    const current = takeUpdateProblem('agentStarted')
+      ? startVerification(submission, now)
+      : submission;
+    const result = movePickup(account, current, request, now);
+    return typeof result === 'string' ? fail(result) : succeed(result);
+  });
+}
+
+/** Free of charge. Refused once the agent has started checking the device. */
+export function cancelPickup(submissionId: string): Promise<Result<Submission, CancelPickupError>> {
+  return withSubmission(submissionId, ({ submission, now }) => {
+    if (takeUpdateProblem('noConnection')) return fail('network');
+    const current = takeUpdateProblem('agentStarted')
+      ? startVerification(submission, now)
+      : submission;
+    const result = setCancelled(current, now);
+    if (typeof result !== 'string') return succeed(result);
+    return fail(result === 'alreadyStarted' ? result : 'notAllowed');
   });
 }

@@ -18,6 +18,13 @@ export type NextOffer = 'works' | 'expired' | 'expiresOnAccept' | 'noRates' | 'n
 /** `noConnection` applies to the next Save account or Confirm pickup. */
 export type NextPickup = 'works' | 'fullWindow' | 'noBankAccount' | 'noConnection';
 
+/**
+ * `agentStarted`: the agent starts just before the next change or cancellation. `wrongPrice`: the
+ * next revised offer does not add up. `noConnection` applies to the next change, cancellation,
+ * answer to a revised offer or opened notification.
+ */
+export type NextUpdate = 'works' | 'agentStarted' | 'wrongPrice' | 'noConnection';
+
 /** Each choice is used once and then returns to its default. Outside development it is ignored. */
 function createOption<Value extends string>(defaultValue: Value) {
   let next = defaultValue;
@@ -59,3 +66,8 @@ const pickup = createOption<NextPickup>('works');
 export const getNextPickup = pickup.get;
 export const setNextPickup = pickup.set;
 export const takePickupProblem = pickup.takeIf;
+
+const update = createOption<NextUpdate>('works');
+export const getNextUpdate = update.get;
+export const setNextUpdate = update.set;
+export const takeUpdateProblem = update.takeIf;

@@ -89,6 +89,15 @@ const seedAccounts: readonly MockAccount[] = [
     verified: true,
   },
   {
+    id: 'mock-statuses',
+    fullName: 'Sana Yousaf',
+    email: 'statuses@example.com',
+    phone: '03080000000',
+    password: 'Consumer1',
+    role: 'consumer',
+    verified: true,
+  },
+  {
     id: 'mock-homeerror',
     fullName: 'Noor Fatima',
     email: 'homeerror@example.com',

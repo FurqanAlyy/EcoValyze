@@ -1,4 +1,5 @@
 // Mock implementation. Replace the function bodies with HTTP calls when the backend is ready.
+import type { BankAccount } from '@/types/bankAccount';
 import type { Result } from '@/types/result';
 import type {
   ListedSubmission,
@@ -10,7 +11,8 @@ import type {
 import { isOfferExpired } from '@/utils/offers';
 
 import { setPhotos, updateAssessments } from './mock/assessments';
-import { takeNextUpload } from './mock/options';
+import { takeNextUpload, takeUpdateProblem } from './mock/options';
+import { withSubmission } from './mock/request';
 import { fail, getCurrentAccount, mockDelay, succeed } from './mock/server';
 import {
   addSubmission,
@@ -40,16 +42,31 @@ export async function getSubmissions(): Promise<
 }
 
 /** One submission of the logged-in user. */
-export async function getSubmission(
+export function getSubmission(
   id: string,
 ): Promise<Result<Submission, GetSubmissionsError | 'notFound'>> {
-  await mockDelay();
-  const account = await getCurrentAccount();
-  if (!account) return fail('invalidSession');
-  const now = new Date();
-  updateAssessments(now);
-  const submission = findSubmission(account.id, id, now);
-  return submission ? succeed(submission) : fail('notFound');
+  return withSubmission(id, ({ submission }) => succeed(submission));
+}
+
+export type SubmissionDetails = {
+  submission: Submission;
+  /** Where the payment goes. Null when the user has not added an account. */
+  bankAccount: BankAccount | null;
+};
+
+/** For the details and the revised offer. */
+export function getSubmissionDetails(
+  id: string,
+): Promise<Result<SubmissionDetails, GetSubmissionsError | 'notFound'>> {
+  return withSubmission(id, ({ account, submission }) => {
+    const bankAccount = account.bankAccount ?? null;
+    const { revisedOffer } = submission;
+    if (revisedOffer?.decision === 'pending' && takeUpdateProblem('wrongPrice')) {
+      const wrong = { ...revisedOffer, amount: revisedOffer.amount + 1 };
+      return succeed({ submission: { ...submission, revisedOffer: wrong }, bankAccount });
+    }
+    return succeed({ submission, bankAccount });
+  });
 }
 
 export type CreateSubmissionResult =

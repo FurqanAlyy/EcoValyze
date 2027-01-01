@@ -11,12 +11,13 @@ import { FieldMessage } from '@/components/FieldMessage';
 import { FormScreen } from '@/components/FormScreen';
 import { Icon } from '@/components/Icon';
 import { OptionSelector } from '@/components/OptionSelector';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { SelectField } from '@/components/SelectField';
 import { SellHeader } from '@/components/SellHeader';
 import { TextField } from '@/components/TextField';
 import { usePickupForm } from '@/hooks/usePickupForm';
-import { goHome } from '@/sell/navigation';
+import { closeChange, goHome } from '@/sell/navigation';
 import { colors, spacing } from '@/theme';
 import type { BankAccount } from '@/types/bankAccount';
 import { lahoreAreas } from '@/types/pickup';
@@ -30,7 +31,12 @@ export default function SchedulePickupScreen() {
   const { form, submission, days, windows, bankAccount } = pickup;
   const [sheet, setSheet] = useState<'area' | 'bank' | null>(null);
   // The accepted offer is saved, so leaving needs no warning.
-  const header = <SellHeader step={5} onBack={goHome} onClose={goHome} />;
+  // A change is not a step of the sale, so it has no progress.
+  const header = pickup.isChange ? (
+    <ScreenHeader onBack={closeChange} />
+  ) : (
+    <SellHeader step={5} onBack={goHome} onClose={goHome} />
+  );
 
   if (pickup.status === 'error') return <ConnectionError onRetry={pickup.load} />;
   if (pickup.status === 'loading' || !submission) {
@@ -55,13 +61,13 @@ export default function SchedulePickupScreen() {
     <>
       <FormScreen
         header={header}
-        topSpacing={20}
+        topSpacing={pickup.isChange ? 8 : 20}
         gap={20}
         footer={
           <>
             {form.formError ? <FieldMessage text={form.formError} tone="error" /> : null}
             <Button
-              label="Confirm pickup"
+              label={pickup.isChange ? 'Confirm new time' : 'Confirm pickup'}
               onPress={pickup.confirm}
               loading={form.loading}
               disabled={bankAccount === null || days.length === 0}
@@ -69,7 +75,7 @@ export default function SchedulePickupScreen() {
           </>
         }
       >
-        <ScreenTitle title="Schedule pickup" />
+        <ScreenTitle title={pickup.isChange ? 'Change pickup time' : 'Schedule pickup'} />
         <View style={styles.fields}>
           <TextField
             {...form.field('address')}

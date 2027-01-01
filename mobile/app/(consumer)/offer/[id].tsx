@@ -3,28 +3,21 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { ConnectionError } from '@/components/ConnectionError';
+import { DeclineSheet } from '@/components/DeclineSheet';
 import { FieldMessage } from '@/components/FieldMessage';
 import { FormScreen } from '@/components/FormScreen';
-import { RowGroup, SelectRow } from '@/components/ListRow';
+import { PriceRow } from '@/components/PriceRow';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { SellHeader } from '@/components/SellHeader';
 import { useOffer } from '@/hooks/useOffer';
 import { goHome } from '@/sell/navigation';
 import { colors, spacing } from '@/theme';
-import type { Assessment, DeviceCategory, Offer } from '@/types/submission';
+import type { Assessment, Offer } from '@/types/submission';
 import { formatAmount, formatPkr } from '@/utils/formatPkr';
 import { formatDateTime } from '@/utils/pakistanTime';
-import { getSubmissionName } from '@/utils/submissions';
-
-const declineReasons = ['Price is too low', 'I will repair it', 'Another reason'];
-const deviceWords: Record<DeviceCategory, string> = {
-  smartphone: 'phone',
-  laptop: 'laptop',
-  tablet: 'tablet',
-};
+import { deviceWords, getSubmissionName } from '@/utils/submissions';
 
 export default function OfferScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -108,7 +101,8 @@ export default function OfferScreen() {
       </FormScreen>
       {declining ? (
         <DeclineSheet
-          device={deviceWords[submission.device.category]}
+          title="Decline this offer?"
+          text={`You keep your ${deviceWords[submission.device.category]} and this offer closes. You can value it again at any time.`}
           error={error}
           loading={sending === 'decline'}
           onDecline={decline}
@@ -157,22 +151,6 @@ function Breakdown({ offer }: { offer: Offer }) {
   );
 }
 
-type PriceRowProps = { label: string; value: string; isTotal?: boolean };
-
-function PriceRow({ label, value, isTotal = false }: PriceRowProps) {
-  const weight = isTotal ? 'semibold' : 'regular';
-  return (
-    <View accessible style={[styles.priceRow, isTotal && styles.total]}>
-      <AppText weight={weight} style={styles.shrink}>
-        {label}
-      </AppText>
-      <AppText weight={weight} tabular>
-        {value}
-      </AppText>
-    </View>
-  );
-}
-
 /** Information only. The app does not offer repairs. */
 function Repairability({ assessment }: { assessment: Assessment }) {
   const { repairabilityScore: score, recommendation } = assessment;
@@ -199,56 +177,6 @@ function Repairability({ assessment }: { assessment: Assessment }) {
   );
 }
 
-type DeclineSheetProps = {
-  device: string;
-  error?: string;
-  loading: boolean;
-  onDecline: (reason?: string) => void;
-  onClose: () => void;
-};
-
-function DeclineSheet({ device, error, loading, onDecline, onClose }: DeclineSheetProps) {
-  const [reason, setReason] = useState<string>();
-  return (
-    <BottomSheet
-      visible
-      title="Decline this offer?"
-      onClose={() => {
-        if (!loading) onClose();
-      }}
-      actions={
-        <>
-          {error ? <FieldMessage tone="error" text={error} /> : null}
-          <Button label="Decline offer" onPress={() => onDecline(reason)} loading={loading} />
-          <Button label="Go back" variant="text" onPress={onClose} disabled={loading} />
-        </>
-      }
-    >
-      <AppText color="textSecondary">
-        You keep your {device} and this offer closes. You can value it again at any time.
-      </AppText>
-      <View style={styles.section}>
-        <AppText variant="caption" color="textSecondary">
-          Reason (optional)
-        </AppText>
-        <View accessibilityRole="radiogroup" accessibilityLabel="Reason (optional)">
-          <RowGroup borderBottom>
-            {declineReasons.map((option) => (
-              <SelectRow
-                key={option}
-                label={option}
-                selected={option === reason}
-                // A second tap removes it, because a reason is optional.
-                onPress={() => setReason(option === reason ? undefined : option)}
-              />
-            ))}
-          </RowGroup>
-        </View>
-      </View>
-    </BottomSheet>
-  );
-}
-
 const styles = StyleSheet.create({
   section: { gap: spacing.xs },
   heading: {
@@ -259,13 +187,6 @@ const styles = StyleSheet.create({
   },
   question: { marginVertical: -10 },
   shrink: { flexShrink: 1 },
-  priceRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: spacing.m,
-    paddingVertical: 7,
-  },
-  total: { borderTopWidth: 1, borderTopColor: colors.text },
   repair: {
     gap: spacing.s,
     paddingTop: 20,

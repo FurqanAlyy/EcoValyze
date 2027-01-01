@@ -21,6 +21,7 @@ accounts. Never use them, or passwords like them, on a real server.
 | `past@example.com` | `Consumer1` | Consumer with a past submission only |
 | `several@example.com` | `Consumer1` | Three active submissions. An older offer, made after a manual review, needs an answer, so it is shown first |
 | `newest@example.com` | `Consumer1` | Two active submissions. The older offer has expired, so the newest is shown |
+| `statuses@example.com` | `Consumer1` | Ten submissions, one for each version of Submission details: under review, pickup without and with an agent, agent has started, revised offer approved, device verified, paid, declined, revised offer declined and cancelled |
 | `homeerror@example.com` | `Consumer1` | The first load of Home fails, then **Try again** works. Reload the app to repeat it |
 | `agent@example.com` | `Agent1234` | Logs in as a collection agent |
 | `unverified@example.com` | `Unverified1` | Goes to Verify email |
@@ -94,6 +95,19 @@ confidence and damage result is sample data, whatever the photos show.
 | No bank account | Removes the saved account the next time the screen opens |
 | Pickup offline | The next **Save account** or **Confirm pickup** returns a connection error |
 
+**Next update** applies to the next change or cancellation of a pickup, answer to a revised offer, or
+opened notification.
+
+| Option | What it does |
+|---|---|
+| Normal | Everything works |
+| Agent has started | The agent starts just before you change or cancel a pickup, so it is refused |
+| Wrong revised price | The next revised offer does not add up, so it cannot be answered |
+| Update offline | Returns a connection error |
+
+- To answer the revised offer again, reload the app. Nothing is saved on the phone.
+- No agent is assigned to a pickup that you schedule or move. That will happen in the admin app.
+- **Call agent** opens the dialler with a made-up number. Do not make the call.
 - Sample offers with the first model and two kinds of damage: phone PKR 1,250, tablet PKR 2,300 and
   laptop PKR 9,400. Other models and less damage give other prices. None are real prices.
 - The mock rules are in `src/api/mock/settings.ts`: offers last 48 hours, material rates are out of

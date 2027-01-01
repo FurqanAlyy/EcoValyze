@@ -1,5 +1,8 @@
 import { router } from 'expo-router';
 
+import type { Submission } from '@/types/submission';
+import { getNextScreen } from '@/utils/submissions';
+
 /** Closes the steps above the tabs, so Back cannot return to them. */
 export function goHome(): void {
   router.dismissTo('/home');
@@ -23,8 +26,52 @@ export function openPickupConfirmed(id: string): void {
   router.push({ pathname: '/(consumer)/(tabs)/(home)/submissions/[id]', params: { id } });
 }
 
+/** Closes the form for a new time. The details below it load again. */
+export function closeChange(): void {
+  if (router.canGoBack()) router.back();
+  else goHome();
+}
+
 /** After new photos, the old result must not be below the checking screen. */
 export function openCheckingFromHome(id: string): void {
   goHome();
   router.push({ pathname: '/checking/[id]', params: { id } });
+}
+
+/**
+ * Opens the screen for what a submission is now. An unfinished valuation continues where the
+ * customer left it. Details open inside the given tab, so Back returns to where they came from.
+ */
+export function openSubmission(submission: Submission, tab: 'home' | 'submissions'): void {
+  const params = { id: submission.id };
+  switch (getNextScreen(submission)) {
+    case 'checking':
+      return router.push({ pathname: '/checking/[id]', params });
+    case 'result':
+      return router.push({ pathname: '/assessment/[id]', params });
+    case 'offer':
+      return router.push({ pathname: '/offer/[id]', params });
+    case 'schedule':
+      return router.push({ pathname: '/schedule/[id]', params });
+    case 'revisedOffer':
+      return openRevisedOffer(submission.id, tab);
+    case 'details':
+      return router.push({
+        pathname:
+          tab === 'home'
+            ? '/(consumer)/(tabs)/(home)/submissions/[id]'
+            : '/(consumer)/(tabs)/(submissions)/submissions/[id]',
+        params,
+      });
+  }
+}
+
+export function openRevisedOffer(id: string, tab: 'home' | 'submissions'): void {
+  router.push({
+    pathname:
+      tab === 'home'
+        ? '/(consumer)/(tabs)/(home)/submissions/[id]/revised-offer'
+        : '/(consumer)/(tabs)/(submissions)/submissions/[id]/revised-offer',
+    params: { id },
+  });
 }
