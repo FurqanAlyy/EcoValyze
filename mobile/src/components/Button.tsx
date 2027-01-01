@@ -75,7 +75,7 @@ export function Button({
     >
       {/* The label stays in the layout while loading, so the size does not change. */}
       <View style={[styles.content, loading && styles.hidden]}>
-        {icon ? <Icon name={icon} color={contentColor} /> : null}
+        {icon ? <Icon name={icon} size={controlSizes[size].icon} color={contentColor} /> : null}
         <AppText
           variant={size === 'agent' && !isLink ? 'section' : 'body'}
           weight={getWeight(variant, size)}

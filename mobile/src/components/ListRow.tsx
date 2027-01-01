@@ -1,5 +1,6 @@
 import { Children, type ReactNode } from 'react';
 import {
+  ActivityIndicator,
   Image,
   Pressable,
   StyleSheet,
@@ -63,12 +64,26 @@ type NavigationRowProps = {
   caption?: string;
   onPress: () => void;
   size?: ControlSize;
+  minHeight?: 64;
+  /** Shows a spinner in place of the arrow and blocks presses. */
+  loading?: boolean;
 };
 
-export function NavigationRow({ title, caption, onPress, size = 'consumer' }: NavigationRowProps) {
+export function NavigationRow({
+  title,
+  caption,
+  onPress,
+  size = 'consumer',
+  minHeight,
+  loading = false,
+}: NavigationRowProps) {
   const isAgent = size === 'agent';
   return (
-    <PressableRow onPress={onPress} style={[styles.navigation, isAgent && styles.navigationAgent]}>
+    <PressableRow
+      onPress={onPress}
+      loading={loading}
+      style={[styles.navigation, isAgent && styles.navigationAgent, minHeight && { minHeight }]}
+    >
       <View style={styles.main}>
         <AppText variant={isAgent ? 'section' : 'body'} weight={isAgent ? 'semibold' : 'regular'}>
           {title}
@@ -83,20 +98,25 @@ export function NavigationRow({ title, caption, onPress, size = 'consumer' }: Na
           </AppText>
         ) : null}
       </View>
-      <Icon
-        name="chevronRight"
-        size={controlSizes[size].icon}
-        color={isAgent ? 'text' : 'textSecondary'}
-      />
+      {loading ? (
+        <ActivityIndicator color={colors.text} />
+      ) : (
+        <Icon
+          name="chevronRight"
+          size={controlSizes[size].icon}
+          color={isAgent ? 'text' : 'textSecondary'}
+        />
+      )}
     </PressableRow>
   );
 }
 
 type DeviceRowProps = {
-  image: ImageSourcePropType;
+  image?: ImageSourcePropType;
   name: string;
-  caption: string;
-  amount: number;
+  /** Text, with nested text for a coloured status. */
+  caption: ReactNode;
+  amount?: number;
   /** A status label shown under the amount. */
   status?: ReactNode;
   imageSize?: 44 | 56;
@@ -126,7 +146,7 @@ export function DeviceRow({
         </AppText>
       </View>
       <View style={styles.trailing}>
-        <AppText tabular>{formatPkr(amount)}</AppText>
+        {amount === undefined ? null : <AppText tabular>{formatPkr(amount)}</AppText>}
         {status}
       </View>
     </PressableRow>
@@ -208,13 +228,19 @@ type PressableRowProps = {
   onPress: () => void;
   style: StyleProp<ViewStyle>;
   children: ReactNode;
+  loading?: boolean;
 };
 
-function PressableRow({ onPress, style, children }: PressableRowProps) {
+function PressableRow({ onPress, style, children, loading = false }: PressableRowProps) {
   return (
     <Pressable
-      onPress={onPress}
+      // Async handlers report through `loading`, so their promise is not passed on.
+      onPress={() => {
+        onPress();
+      }}
+      disabled={loading}
       accessibilityRole="button"
+      accessibilityState={{ disabled: loading, busy: loading }}
       style={({ pressed }) => [styles.row, style, pressed && styles.pressed]}
     >
       {children}

@@ -13,6 +13,13 @@ import {
   validCode,
   type MockAccount,
 } from './mock/accounts';
+import {
+  createSessionToken,
+  fail,
+  findBySessionToken,
+  mockDelay,
+  succeed,
+} from './mock/server';
 
 export type RegisterInput = {
   fullName: string;
@@ -40,7 +47,6 @@ export type RestoreSessionError = 'invalidSession' | 'network';
 export type ResetPasswordInput = { resetToken: string; password: string };
 export type ResetLinkError = 'linkExpired' | 'network';
 
-const tokenPrefix = 'mock-session:';
 const resetPrefix = 'mock-reset:';
 
 /** Creates a consumer and emails a code. The role is never an input. */
@@ -107,9 +113,7 @@ export async function changeEmail(
 /** Exchanges the saved token for its user when the app starts. */
 export async function restoreSession(token: string): Promise<Result<User, RestoreSessionError>> {
   await mockDelay();
-  const account = token.startsWith(tokenPrefix)
-    ? findById(token.slice(tokenPrefix.length))
-    : undefined;
+  const account = findBySessionToken(token);
   return account ? succeed(toUser(account)) : fail('invalidSession');
 }
 
@@ -160,22 +164,9 @@ function toUser({ id, fullName, email, role }: MockAccount): User {
 }
 
 function toSession(account: MockAccount): Session {
-  return { token: `${tokenPrefix}${account.id}`, user: toUser(account) };
+  return { token: createSessionToken(account), user: toUser(account) };
 }
 
 function toPending(account: MockAccount): PendingVerification {
   return { verificationId: account.id, email: account.email };
-}
-
-function succeed<Data>(data: Data): { ok: true; data: Data } {
-  return { ok: true, data };
-}
-
-function fail<ErrorCode extends string>(error: ErrorCode): { ok: false; error: ErrorCode } {
-  return { ok: false, error };
-}
-
-function mockDelay(): Promise<void> {
-  const milliseconds = process.env.NODE_ENV === 'test' ? 0 : 800;
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }

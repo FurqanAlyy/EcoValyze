@@ -1,0 +1,108 @@
+// Development only. Makes the mock API return errors that are hard to cause by hand.
+import { router } from 'expo-router';
+import { useState } from 'react';
+
+import {
+  getNextAssessment,
+  getNextOffer,
+  getNextPickup,
+  getNextUpload,
+  setNextAssessment,
+  setNextOffer,
+  setNextPickup,
+  setNextUpload,
+  type NextAssessment,
+  type NextOffer,
+  type NextPickup,
+  type NextUpload,
+} from '@/api/mock/options';
+import { FormScreen } from '@/components/FormScreen';
+import { OptionSelector, type Option } from '@/components/OptionSelector';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { ScreenTitle } from '@/components/ScreenTitle';
+
+const uploads: Option<NextUpload>[] = [
+  { value: 'works', label: 'Works' },
+  { value: 'blurry', label: 'Blurry sides' },
+  { value: 'fails', label: 'Fails' },
+  { value: 'replyLost', label: 'Reply is lost' },
+];
+
+const assessments: Option<NextAssessment>[] = [
+  { value: 'identified', label: 'Identified' },
+  { value: 'noDamage', label: 'No damage' },
+  { value: 'notIdentified', label: 'Not identified' },
+  { value: 'slow', label: 'Timeout' },
+  { value: 'fails', label: 'Failed' },
+  { value: 'noConnection', label: 'No connection' },
+];
+
+const offers: Option<NextOffer>[] = [
+  { value: 'works', label: 'Open' },
+  { value: 'expired', label: 'Expired' },
+  { value: 'expiresOnAccept', label: 'Expires on accept' },
+  { value: 'noRates', label: 'Missing rates' },
+  { value: 'noConnection', label: 'Offer offline' },
+];
+
+const pickups: Option<NextPickup>[] = [
+  { value: 'works', label: 'Free' },
+  { value: 'fullWindow', label: 'Full time window' },
+  { value: 'noBankAccount', label: 'No bank account' },
+  { value: 'noConnection', label: 'Pickup offline' },
+];
+
+export function TestOptionsScreen() {
+  const [upload, setUpload] = useState(getNextUpload);
+  const [assessment, setAssessment] = useState(getNextAssessment);
+  const [offer, setOffer] = useState(getNextOffer);
+  const [pickup, setPickup] = useState(getNextPickup);
+  return (
+    <FormScreen header={<ScreenHeader onBack={() => router.back()} />}>
+      <ScreenTitle
+        title="Test options"
+        description="Each choice is used once, then goes back to the first one. No AI runs here. All results are sample data."
+      />
+      <OptionSelector
+        label="Next upload"
+        options={uploads}
+        columns={2}
+        value={upload}
+        onChange={(next) => {
+          setNextUpload(next);
+          setUpload(next);
+        }}
+      />
+      <OptionSelector
+        label="Next assessment"
+        options={assessments}
+        columns={2}
+        value={assessment}
+        onChange={(next) => {
+          setNextAssessment(next);
+          setAssessment(next);
+        }}
+      />
+      <OptionSelector
+        label="Next offer"
+        options={offers}
+        columns={2}
+        value={offer}
+        onChange={(next) => {
+          setNextOffer(next);
+          setOffer(next);
+        }}
+      />
+      <OptionSelector
+        label="Next pickup"
+        options={pickups}
+        columns={2}
+        value={pickup}
+        onChange={(next) => {
+          setNextPickup(next);
+          setPickup(next);
+        }}
+      />
+    </FormScreen>
+  );
+}

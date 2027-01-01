@@ -19,6 +19,7 @@ export const colors = {
   onDark: '#FFFFFF',
   onDarkSecondary: '#B4B9BF',
   overlay: 'rgba(23, 25, 28, 0.48)',
+  photoOverlay: 'rgba(255, 255, 255, 0.72)',
   mapLine: '#D3D7DB',
 } as const;
 
@@ -41,6 +42,8 @@ export const typography = {
   body: { fontSize: 16, lineHeight: 24 },
   timeSlot: { fontSize: 15, lineHeight: 24 },
   caption: { fontSize: 13, lineHeight: 20 },
+  tab: { fontSize: 13, lineHeight: 16 },
+  tabAgent: { fontSize: 16, lineHeight: 20 },
 } as const satisfies Record<string, TextStyle>;
 
 export type TypographyName = keyof typeof typography;

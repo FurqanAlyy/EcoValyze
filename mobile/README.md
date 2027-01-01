@@ -16,7 +16,12 @@ accounts. Never use them, or passwords like them, on a real server.
 
 | Email | Password | What it does |
 |---|---|---|
-| `consumer@example.com` | `Consumer1` | Logs in as a consumer |
+| `consumer@example.com` | `Consumer1` | Consumer with a revised offer to approve and six past submissions |
+| `empty@example.com` | `Consumer1` | Consumer with no submissions. Best for trying a new device |
+| `past@example.com` | `Consumer1` | Consumer with a past submission only |
+| `several@example.com` | `Consumer1` | Three active submissions. An older offer, made after a manual review, needs an answer, so it is shown first |
+| `newest@example.com` | `Consumer1` | Two active submissions. The older offer has expired, so the newest is shown |
+| `homeerror@example.com` | `Consumer1` | The first load of Home fails, then **Try again** works. Reload the app to repeat it |
 | `agent@example.com` | `Agent1234` | Logs in as a collection agent |
 | `unverified@example.com` | `Unverified1` | Goes to Verify email |
 
@@ -33,10 +38,71 @@ accounts. Never use them, or passwords like them, on a real server.
 
 - New accounts, verified emails and changed passwords are kept in memory, so they are lost when the
   app reloads.
+- A newly registered user has no submissions.
+- Submissions, prices, assessments and photos are sample data from the designs, not real results.
+  They are in `src/api/mock/submissions.ts`.
 - No emails are sent. **Open email app** opens Set a new password directly. This shortcut lives in
   `src/utils/openEmailApp.ts` and must be removed when the backend is connected.
 - A reset for an email with no account also shows an expired link, because no link would be sent.
 
 ## Component screen (development only)
 
-Log in and tap **Component screen**, or open `/dev/components`.
+Log in, open **Profile** and tap **Component screen**, or open `/dev/components`.
+
+## Test options (development only)
+
+Open **Profile** and tap **Test options** to choose what the mock server does next. Each choice is
+used once, then goes back to the first one. The screen is not part of a production build.
+
+**Next upload** applies the next time you tap **Assess device**, for a new device or retaken photos.
+
+| Option | What it does |
+|---|---|
+| Works | Saves the photos |
+| Blurry sides | Returns a blur error for the sides photo. The app does not check for blur itself |
+| Fails | Returns a connection error. Nothing is saved |
+| Reply is lost | Saves the photos but returns a connection error. **Try again** must not create a second submission |
+
+**Next assessment** applies to the next check that starts. No AI runs in this build: every model,
+confidence and damage result is sample data, whatever the photos show.
+
+| Option | What it does |
+|---|---|
+| Identified | Sample model with 91% confidence and sample damage, after 8 seconds |
+| No damage | The same model with no visible damage |
+| Not identified | No model. Choose one, retake the photos or ask for a manual review |
+| Timeout | Takes 40 seconds, so the app shows the timeout at 30. **Try again** continues the same check |
+| Failed | The check fails after 8 seconds. **Try again** starts a new one for the same submission |
+| No connection | Three progress requests in a row fail, so the app shows the connection error. **Try again** then works |
+
+**Next offer** applies the next time an offer is opened, accepted, declined or renewed.
+
+| Option | What it does |
+|---|---|
+| Open | An offer that is valid for 48 hours from the first time it is opened |
+| Expired | The offer has already expired when it opens |
+| Expires on accept | The offer looks open, but has expired when you tap **Accept offer** |
+| Missing rates | No price can be made, so the device goes to manual review |
+| Offer offline | Returns a connection error |
+
+**Next pickup** applies on the Schedule pickup screen.
+
+| Option | What it does |
+|---|---|
+| Free | Every listed time can be booked |
+| Full time window | The chosen time fills up when you tap **Confirm pickup** |
+| No bank account | Removes the saved account the next time the screen opens |
+| Pickup offline | The next **Save account** or **Confirm pickup** returns a connection error |
+
+- Sample offers with the first model and two kinds of damage: phone PKR 1,250, tablet PKR 2,300 and
+  laptop PKR 9,400. Other models and less damage give other prices. None are real prices.
+- The mock rules are in `src/api/mock/settings.ts`: offers last 48 hours, material rates are out of
+  date after 7 days, and pickups need 3 hours of notice. There are no pickups on Sundays.
+- Sample customers have a saved address and a Meezan Bank account ending 3316. A newly registered
+  user has only the phone number from registration.
+- Test-only IBAN: `PK65 TEST 0000 0000 0000 0000`. It passes the check, but `TEST` is a made-up bank
+  code. Do not type a real IBAN into this build.
+- The lists of laptop and tablet models are short examples. The phones are from the design.
+- A manual review stays **Under review**, because nobody answers it in the mock.
+- New submissions are kept in memory. They survive when the app is in the background, but are lost
+  when it is closed or reloaded.

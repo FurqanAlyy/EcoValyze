@@ -3,6 +3,7 @@ import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testi
 
 import * as authApi from '@/api/auth';
 import { resetMockAccounts } from '@/api/mock/accounts';
+import { resetMockSubmissions } from '@/api/mock/submissions';
 import { tokenStore } from '@/auth/tokenStore';
 
 const inUse = 'This email already has an account. Log in or use another email.';
@@ -13,7 +14,14 @@ const startApp = (initialUrl = '/') => renderRouter('./app', { initialUrl });
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 const type = (label: string, text: string) =>
   fireEvent.changeText(screen.getByLabelText(label), text);
-const waitForHeading = (name: string) => screen.findByRole('header', { name });
+const consumerHome = /^Good (morning|afternoon|evening), /;
+const agentHome = 'Today’s pickups';
+const waitForHeading = (name: string | RegExp) => screen.findByRole('header', { name });
+
+async function logOut() {
+  await fireEvent.press(screen.getByRole('tab', { name: 'Profile' }));
+  await press('Log out');
+}
 
 async function logIn(email: string, password: string) {
   await press('Log in');
@@ -34,6 +42,7 @@ async function fillRegister(email: string) {
 
 beforeEach(async () => {
   resetMockAccounts();
+  resetMockSubmissions();
   await tokenStore.clear();
 });
 afterEach(() => jest.restoreAllMocks());
@@ -47,7 +56,7 @@ describe('launch', () => {
   test('opens the home screen when the saved token is valid', async () => {
     await tokenStore.save('mock-session:mock-agent');
     await startApp();
-    expect(await waitForHeading('Agent home')).toBeOnTheScreen();
+    expect(await waitForHeading(agentHome)).toBeOnTheScreen();
   });
 
   test('clears an invalid token and shows onboarding', async () => {
@@ -64,7 +73,7 @@ describe('launch', () => {
     expect(await waitForHeading('We could not connect')).toBeOnTheScreen();
     expect(await tokenStore.read()).toBe('mock-session:mock-consumer');
     await press('Try again');
-    expect(await waitForHeading('Consumer home')).toBeOnTheScreen();
+    expect(await waitForHeading(consumerHome)).toBeOnTheScreen();
   });
 });
 
@@ -97,12 +106,12 @@ describe('register', () => {
 
     await type('Code', '123456');
     await press('Verify email');
-    await waitForHeading('Consumer home');
+    await waitForHeading(consumerHome);
 
-    await press('Log out');
+    await logOut();
     await waitForHeading('EcoValyze');
     await logIn('sana@example.com', 'Lahore2026');
-    expect(await waitForHeading('Consumer home')).toBeOnTheScreen();
+    expect(await waitForHeading(consumerHome)).toBeOnTheScreen();
   });
 
   test('shows an email already in use below the field, until it changes', async () => {
@@ -214,8 +223,8 @@ describe('log in', () => {
 
 describe('roles and log out', () => {
   test.each([
-    ['consumer@example.com', 'Consumer1', 'Consumer home', '/home', '/pickups'],
-    ['agent@example.com', 'Agent1234', 'Agent home', '/pickups', '/home'],
+    ['consumer@example.com', 'Consumer1', consumerHome, '/home', '/agent/pickups'],
+    ['agent@example.com', 'Agent1234', agentHome, '/agent/pickups', '/home'],
   ] as const)('%s opens its own home only', async (email, password, heading, own, other) => {
     await startApp();
     await waitForHeading('EcoValyze');
@@ -238,10 +247,10 @@ describe('roles and log out', () => {
     await startApp();
     await waitForHeading('EcoValyze');
     await logIn('consumer@example.com', 'Consumer1');
-    await waitForHeading('Consumer home');
+    await waitForHeading(consumerHome);
     expect(await tokenStore.read()).toBe('mock-session:mock-consumer');
 
-    await press('Log out');
+    await logOut();
     await waitForHeading('EcoValyze');
     expect(await tokenStore.read()).toBeNull();
     expect(router.canGoBack()).toBe(false);
@@ -294,7 +303,7 @@ describe('password reset', () => {
     await type('Email', 'consumer@example.com');
     await type('Password', 'Changed2027');
     await press('Log in');
-    expect(await waitForHeading('Consumer home')).toBeOnTheScreen();
+    expect(await waitForHeading(consumerHome)).toBeOnTheScreen();
   });
 
   test('an expired link offers a new, empty request', async () => {

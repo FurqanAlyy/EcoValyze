@@ -9,6 +9,7 @@ const shapes = {
   close: <Path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />,
   check: <Path d="m5.5 12.5 4.25 4.25L18.5 8" />,
   chevronRight: <Path d="m9.5 6 6 6-6 6" />,
+  chevronDown: <Path d="m6 9.5 6 6 6-6" />,
   alert: (
     <>
       <Circle cx={12} cy={12} r={8.5} />
@@ -32,6 +33,13 @@ const shapes = {
       <Path d="m4.5 17 4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5" />
     </>
   ),
+  // Not in the designs. Drawn to match them.
+  camera: (
+    <>
+      <Path d="M4 8.5a2 2 0 0 1 2-2h2L9.5 4.5h5L16 6.5h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+      <Circle cx={12} cy={12.5} r={3.25} />
+    </>
+  ),
   smartphone: (
     <>
       <Rect x={7} y={3} width={10} height={18} rx={2} />
@@ -48,6 +56,28 @@ const shapes = {
     <>
       <Rect x={5} y={3} width={14} height={18} rx={2} />
       <Path d="M11 18h2" />
+    </>
+  ),
+  bell: (
+    <>
+      <Path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5L19 18H5z" />
+      <Path d="M10.25 20.5h3.5" />
+    </>
+  ),
+  home: <Path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z" />,
+  list: <Path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+  impact: <Path d="M5 20v-7M12 20V5M19 20v-10" />,
+  profile: (
+    <>
+      <Circle cx={12} cy={8.5} r={3.75} />
+      <Path d="M4.75 20c.7-3.7 3.6-5.5 7.25-5.5s6.55 1.8 7.25 5.5" />
+    </>
+  ),
+  route: (
+    <>
+      <Circle cx={6} cy={18} r={2.25} />
+      <Circle cx={18} cy={6} r={2.25} />
+      <Path d="M8.25 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.75" />
     </>
   ),
 } satisfies Record<string, ReactNode>;

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { colors, pressedOpacity, radius, spacing } from '@/theme';
 
 import { AppText } from './AppText';
+import { FieldMessage } from './FieldMessage';
 import { Icon, type IconName } from './Icon';
 
 export type Option<T extends string> = {
@@ -23,6 +24,8 @@ type OptionSelectorProps<T extends string> = {
   /** Slightly smaller labels, used for time windows. */
   compactLabels?: boolean;
   labelGap?: 4 | 8;
+  /** Shown below the options. */
+  error?: string;
 };
 
 export function OptionSelector<T extends string>({
@@ -33,6 +36,7 @@ export function OptionSelector<T extends string>({
   columns,
   compactLabels = false,
   labelGap = 8,
+  error,
 }: OptionSelectorProps<T>) {
   const { fontScale } = useWindowDimensions();
   const perRow = getColumnCount(columns, fontScale);
@@ -63,6 +67,7 @@ export function OptionSelector<T extends string>({
           </View>
         ))}
       </View>
+      {error ? <FieldMessage text={error} tone="error" /> : null}
     </View>
   );
 }

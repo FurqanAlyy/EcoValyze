@@ -39,7 +39,8 @@ export function useForm<Values extends Record<string, string>>({
   function field(name: keyof Values) {
     return {
       value: values[name],
-      error: localErrors[name] ?? serverErrors[name],
+      // The server's message goes first. It clears as soon as the field changes.
+      error: serverErrors[name] ?? localErrors[name],
       onChangeText: (value: string) => setValue(name, value),
       ref: (input: Focusable | null) => {
         inputs.current[name] = input;
@@ -75,5 +76,17 @@ export function useForm<Values extends Record<string, string>>({
     setFormError(undefined);
   }
 
-  return { values, loading, formError, setFormError, setFieldError, field, focus, submit, reset };
+  return {
+    values,
+    submitted,
+    loading,
+    formError,
+    setFormError,
+    setFieldError,
+    setValue,
+    field,
+    focus,
+    submit,
+    reset,
+  };
 }

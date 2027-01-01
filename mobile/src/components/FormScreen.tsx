@@ -30,7 +30,7 @@ type FormScreenProps = {
   footer?: ReactNode;
   /** Space above the content: 8 on most screens, 20 below a progress bar. */
   topSpacing?: 8 | 20;
-  gap?: 20 | 24;
+  gap?: 16 | 20 | 24 | 28;
 };
 
 /** Keeps both the active field and the footer buttons above the keyboard. */

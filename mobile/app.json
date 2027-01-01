@@ -38,6 +38,14 @@
         {
           "faceIDPermission": false
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "EcoValyze uses the camera to take photos of the device you are selling.",
+          "photosPermission": "EcoValyze uses the photos you choose to value your device.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

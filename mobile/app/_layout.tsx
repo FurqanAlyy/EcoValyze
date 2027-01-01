@@ -55,10 +55,11 @@ function RootNavigator() {
         <Stack.Screen name="(consumer)" />
       </Stack.Protected>
       <Stack.Protected guard={role === 'agent'}>
-        <Stack.Screen name="(agent)" />
+        <Stack.Screen name="agent" />
       </Stack.Protected>
       <Stack.Protected guard={__DEV__}>
         <Stack.Screen name="dev/components" />
+        <Stack.Screen name="dev/test-options" />
       </Stack.Protected>
     </Stack>
   );

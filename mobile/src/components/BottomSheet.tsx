@@ -14,6 +14,8 @@ type BottomSheetProps = {
   onClose: () => void;
   /** Adds a close button with this accessible name, such as "Close model list". */
   closeLabel?: string;
+  /** Stays above the scrolling content, such as a search field. */
+  top?: ReactNode;
   /** Buttons that stay below the scrolling content. */
   actions?: ReactNode;
   /** Fixed height for long lists. Shrinks to fit smaller screens. */
@@ -26,6 +28,7 @@ export function BottomSheet({
   title,
   onClose,
   closeLabel,
+  top,
   actions,
   height,
   children,
@@ -64,6 +67,7 @@ export function BottomSheet({
               </View>
             ) : null}
           </View>
+          {top ? <View style={styles.top}>{top}</View> : null}
           {children ? (
             <ScrollView
               style={height === undefined ? styles.content : styles.contentFill}
@@ -74,7 +78,11 @@ export function BottomSheet({
               {children}
             </ScrollView>
           ) : null}
-          {actions ? <View style={styles.actions}>{actions}</View> : null}
+          {actions ? (
+            <View style={[styles.actions, height === undefined && styles.actionsGap]}>
+              {actions}
+            </View>
+          ) : null}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -103,5 +111,7 @@ const styles = StyleSheet.create({
   contentFill: { flex: 1 },
   // Padding sits inside the scroll view so focus outlines are not cut off.
   contentInner: { gap: spacing.l, paddingHorizontal: spacing.screen },
-  actions: { gap: spacing.xs, marginTop: spacing.s, paddingHorizontal: spacing.screen },
+  top: { paddingHorizontal: spacing.screen },
+  actions: { gap: spacing.xs, paddingHorizontal: spacing.screen },
+  actionsGap: { marginTop: spacing.s },
 });

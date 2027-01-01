@@ -1,0 +1,61 @@
+// Mock only. Chosen on the development-only Test options screen.
+
+/** `replyLost` creates the submission, but the phone never hears back. */
+export type NextUpload = 'works' | 'blurry' | 'fails' | 'replyLost';
+
+/** `slow` takes longer than the app waits. `noConnection` loses three progress replies. */
+export type NextAssessment =
+  | 'identified'
+  | 'noDamage'
+  | 'notIdentified'
+  | 'slow'
+  | 'fails'
+  | 'noConnection';
+
+/** `expiresOnAccept`: open when it is shown, but expired when the user accepts it. */
+export type NextOffer = 'works' | 'expired' | 'expiresOnAccept' | 'noRates' | 'noConnection';
+
+/** `noConnection` applies to the next Save account or Confirm pickup. */
+export type NextPickup = 'works' | 'fullWindow' | 'noBankAccount' | 'noConnection';
+
+/** Each choice is used once and then returns to its default. Outside development it is ignored. */
+function createOption<Value extends string>(defaultValue: Value) {
+  let next = defaultValue;
+  return {
+    get: () => next,
+    set: (value: Value) => {
+      if (__DEV__) next = value;
+    },
+    take: () => {
+      const value = __DEV__ ? next : defaultValue;
+      next = defaultValue;
+      return value;
+    },
+    /** Uses the choice only if it is this one, for choices that belong to different requests. */
+    takeIf: (value: Value) => {
+      if (!__DEV__ || next !== value) return false;
+      next = defaultValue;
+      return true;
+    },
+  };
+}
+
+const upload = createOption<NextUpload>('works');
+export const getNextUpload = upload.get;
+export const setNextUpload = upload.set;
+export const takeNextUpload = upload.take;
+
+const assessment = createOption<NextAssessment>('identified');
+export const getNextAssessment = assessment.get;
+export const setNextAssessment = assessment.set;
+export const takeNextAssessment = assessment.take;
+
+const offer = createOption<NextOffer>('works');
+export const getNextOffer = offer.get;
+export const setNextOffer = offer.set;
+export const takeOfferProblem = offer.takeIf;
+
+const pickup = createOption<NextPickup>('works');
+export const getNextPickup = pickup.get;
+export const setNextPickup = pickup.set;
+export const takePickupProblem = pickup.takeIf;

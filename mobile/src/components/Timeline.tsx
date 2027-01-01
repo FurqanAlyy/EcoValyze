@@ -42,7 +42,7 @@ export function Timeline({ items, size = 'consumer', compact = false }: Timeline
             style={[styles.item, { minHeight: getMinHeight(isLast, isAgent, compact) }]}
           >
             <View style={[styles.rail, isAgent && styles.railAgent]}>
-              <Marker state={item.state} isAgent={isAgent} />
+              <TimelineMarker state={item.state} isAgent={isAgent} />
               {isLast ? null : (
                 <View
                   style={[
@@ -87,7 +87,9 @@ function getMinHeight(isLast: boolean, isAgent: boolean, compact: boolean): numb
   return isLast ? 44 : 62;
 }
 
-function Marker({ state, isAgent }: { state: TimelineState; isAgent: boolean }) {
+type TimelineMarkerProps = { state: TimelineState; isAgent?: boolean };
+
+export function TimelineMarker({ state, isAgent = false }: TimelineMarkerProps) {
   const diameter = isAgent ? 24 : 20;
   const shape = { width: diameter, height: diameter, borderRadius: diameter / 2 };
   if (state === 'done') {

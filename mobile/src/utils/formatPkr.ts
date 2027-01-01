@@ -5,3 +5,9 @@ export function formatPkr(amount: number): string {
     .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return `PKR ${digits}`;
 }
+
+/** Without the currency, for lines that add up to a total, such as `1,900` and `−220`. */
+export function formatAmount(amount: number): string {
+  const digits = formatPkr(Math.abs(amount)).replace('PKR ', '');
+  return amount < 0 ? `−${digits}` : digits;
+}

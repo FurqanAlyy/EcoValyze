@@ -7,15 +7,24 @@ import { colors, spacing } from '@/theme';
 import { Button } from './Button';
 import { ScreenTitle } from './ScreenTitle';
 
+type ConnectionErrorProps = {
+  onRetry: () => Promise<void>;
+  /** The tab bar already leaves room for the home indicator. */
+  aboveTabBar?: boolean;
+};
+
 /** Fills the space it is given when something could not load. */
-export function ConnectionError({ onRetry }: { onRetry: () => Promise<void> }) {
+export function ConnectionError({ onRetry, aboveTabBar = false }: ConnectionErrorProps) {
   const insets = useSafeAreaInsets();
   const { loading, run } = useRequest();
   return (
     <View
       style={[
         styles.container,
-        { paddingTop: insets.top, paddingBottom: Math.max(32, insets.bottom + 12) },
+        {
+          paddingTop: insets.top,
+          paddingBottom: aboveTabBar ? spacing.m : Math.max(32, insets.bottom + 12),
+        },
       ]}
     >
       <View style={styles.message}>
