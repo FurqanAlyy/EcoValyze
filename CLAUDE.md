@@ -72,5 +72,7 @@ If a design file differs from this table, follow the design file and tell me.
 - Build only what the prompt asks for, then stop.
 - Before saying a task is done, run type check, lint and tests, and report the real results.
 - Tests: Jest with React Native Testing Library (mobile) and React Testing Library (web).
-- One branch per user story, such as `feature/US-05-device-submission`. Commit format: `feat: US-05 add photo screen`.
-- Never commit to main, and never commit secrets or `.env` files.
+- Work directly on `main`. Do not create branches.
+- Make small commits that include the user story, such as `feat: US-05 add photo screen`.
+- Commit only when type check, lint and tests pass, and only after I have approved the work. Do not push unless I ask.
+- Never commit secrets or `.env` files.
