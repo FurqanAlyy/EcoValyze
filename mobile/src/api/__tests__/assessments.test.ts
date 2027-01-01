@@ -34,9 +34,9 @@ const offer: Offer = {
     collectionAndProcessing: 0,
     platformMargin: 0,
   },
-  ratesUpdatedAt: '2027-01-02T12:00:00+05:00',
-  createdAt: '2027-01-02T12:00:00+05:00',
-  expiresAt: '2027-01-04T12:00:00+05:00',
+  ratesUpdatedAt: new Date().toISOString(),
+  createdAt: new Date().toISOString(),
+  expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
 };
 
 /** Only the clock is fake, so the mock server's short waits still finish. */

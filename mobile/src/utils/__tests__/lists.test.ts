@@ -108,7 +108,7 @@ describe('the timeline', () => {
     expect(captions(20399)).toEqual([
       ['Submitted', '2 Jan, 8:00 am', 'done'],
       ['Offer accepted', '2 Jan, 9:00 am, PKR 9,400', 'done'],
-      ['Pickup scheduled', 'Wed 6 Jan, 2–4 pm. Agent: Bilal Ahmed', 'current'],
+      ['Pickup scheduled', 'Wed 6 Jan, 2–4 pm. Agent: Kamran Ali', 'current'],
       ...upcoming,
     ]);
     expect(captions(20400)[2]).toEqual(['Pickup scheduled', 'Thu 7 Jan, 2–4 pm', 'current']);
@@ -141,11 +141,11 @@ describe('the timeline', () => {
 
   test('finished ones show the saved dates', () => {
     expect(captions(20377, 'consumer')).toEqual([
-      ['Submitted', '8 Dec', 'done'],
-      ['Offer accepted', '8 Dec', 'done'],
-      ['Pickup scheduled', '9 Dec', 'done'],
-      ['Device verified', '12 Dec', 'done'],
-      ['Paid', '12 Dec', 'done'],
+      ['Submitted', '10 Dec', 'done'],
+      ['Offer accepted', '10 Dec', 'done'],
+      ['Pickup scheduled', '11 Dec', 'done'],
+      ['Device verified', '14 Dec', 'done'],
+      ['Paid', '14 Dec', 'done'],
     ]);
     const titles = (number: number, name?: string) => captions(number, name).map(([title]) => title);
     expect(titles(20298, 'consumer')).toEqual(['Submitted', 'Offer made', 'Offer declined']);

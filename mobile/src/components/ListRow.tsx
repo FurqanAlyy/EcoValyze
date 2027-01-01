@@ -154,7 +154,8 @@ export function DeviceRow({
 }
 
 type NumberedRowProps = {
-  number: number;
+  /** Null shows a dash, for a stop that is no longer in the order. */
+  number: number | null;
   title: string;
   caption: string;
   detail: string;
@@ -178,7 +179,7 @@ export function NumberedRow({
   return (
     <PressableRow onPress={onPress} style={styles.numbered}>
       <AppText variant="title" weight="semibold" color={color} tabular style={styles.number}>
-        {number}
+        {number ?? '–'}
       </AppText>
       <View style={styles.main}>
         <AppText variant="section" weight="semibold" color={color}>

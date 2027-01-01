@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Keyboard, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Keyboard, StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
@@ -19,6 +19,7 @@ const maxNameLength = 40;
 export default function DeviceDetailsScreen() {
   const { draft, updateDraft, close } = useSell();
   const [submitted, setSubmitted] = useState(false);
+  const modelInput = useRef<TextInputInstance>(null);
   const { category, brand, model, powersOn, storage } = draft;
 
   function continueToPhotos() {
@@ -53,10 +54,14 @@ export default function DeviceDetailsScreen() {
               maxLength={maxNameLength}
               autoCapitalize="words"
               autoCorrect={false}
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => modelInput.current?.focus()}
             />
           </View>
           <View style={styles.name}>
             <TextField
+              ref={modelInput}
               label="Model (optional)"
               value={model}
               onChangeText={(value) => updateDraft((current) => ({ ...current, model: value }))}

@@ -1,6 +1,6 @@
 import type { ImageRequireSource } from 'react-native';
 
-import type { LahoreArea } from './pickup';
+import type { Coordinates, LahoreArea } from './pickup';
 
 /** The saved status. What a screen displays comes from `getSubmissionProgress`. */
 export type SubmissionStatus =
@@ -143,7 +143,10 @@ export type Pickup = {
   address: string;
   area: LahoreArea;
   phone: string;
-  /** Both are missing until an agent is assigned. */
+  /** Missing when the server cannot find the address on a map. */
+  location?: Coordinates;
+  /** These are missing until an agent is assigned. */
+  agentId?: string;
   agentName?: string;
   agentPhone?: string;
   /** When the customer last chose another time. */

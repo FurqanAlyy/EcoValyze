@@ -8,6 +8,7 @@ import * as notificationsApi from '@/api/notifications';
 import * as submissionsApi from '@/api/submissions';
 import { tokenStore } from '@/auth/tokenStore';
 import type { RevisedOffer, Submission } from '@/types/submission';
+import { formatDay } from '@/utils/pakistanTime';
 
 const noConnection = 'We could not connect. Check your internet and try again.';
 const galaxyCard = /Samsung Galaxy A12/;
@@ -55,7 +56,12 @@ describe('Home states', () => {
     expect(screen.getByText('HP Pavilion 15')).toBeOnTheScreen();
     expect(screen.getByText('Infinix Hot 10')).toBeOnTheScreen();
     expect(screen.getByText('Lenovo Tab M8')).toBeOnTheScreen();
-    expect(screen.getByText('Offer declined on 9 Nov')).toBeOnTheScreen();
+    const declined = findSubmissionsOf('mock-consumer', new Date()).find(
+      ({ status }) => status === 'declined',
+    )?.declined;
+    expect(
+      screen.getByText(`Offer declined on ${formatDay(declined?.at ?? '')}`),
+    ).toBeOnTheScreen();
     expect(screen.queryByText('Samsung Galaxy Tab A7')).toBeNull();
   });
 

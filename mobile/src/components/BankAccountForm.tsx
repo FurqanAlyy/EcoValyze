@@ -25,6 +25,9 @@ export function BankAccountForm({ form, onChooseBank, gap = 12 }: BankAccountFor
         autoCapitalize="words"
         autoComplete="name"
         autoCorrect={false}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => form.focus('iban')}
       />
       <SelectField
         label="Bank"
@@ -40,6 +43,9 @@ export function BankAccountForm({ form, onChooseBank, gap = 12 }: BankAccountFor
         autoCapitalize="characters"
         autoComplete="off"
         autoCorrect={false}
+        returnKeyType={form.replacing ? 'next' : 'done'}
+        submitBehavior={form.replacing ? 'submit' : 'blurAndSubmit'}
+        onSubmitEditing={() => form.focus('password')}
         hint="24 characters, starting with PK. Find it in your bank app."
         success={isValid ? 'The IBAN format is valid.' : undefined}
       />

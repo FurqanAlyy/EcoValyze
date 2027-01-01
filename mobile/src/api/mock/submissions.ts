@@ -1,6 +1,5 @@
 // Mock only. Sample data from the designs, not real prices or AI results.
 import type {
-  Assessment,
   Device,
   IsoDate,
   IsoDateTime,
@@ -14,10 +13,26 @@ import type {
   Submission,
   SubmissionStatus,
 } from '@/types/submission';
-import { startOfPakistanDay, toIsoDate } from '@/utils/pakistanTime';
+import { toIsoDate } from '@/utils/pakistanTime';
 
-import { findById } from './accounts';
-import { recordNotifications, resetMockNotifications } from './notifications';
+import { findById, getAccounts, type MockAccount } from './accounts';
+import {
+  activeSubmission,
+  atTime,
+  createAssessment,
+  createOffer,
+  getDay,
+  getPickupDate,
+  hoursFrom,
+  minutesAgo,
+} from './builders';
+import { locate } from './locations';
+import {
+  recordNotifications,
+  renewSampleNotifications,
+  resetMockNotifications,
+} from './notifications';
+import { createVisits } from './visits';
 
 const galaxyA12Photo: PhotoSource = require('./photos/galaxy-a12-front.jpg');
 const pavilionPhoto: PhotoSource = require('./photos/hp-pavilion-15.jpg');
@@ -27,8 +42,23 @@ const tabA7Photo: PhotoSource = require('./photos/galaxy-tab-a7.jpg');
 const inspironPhoto: PhotoSource = require('./photos/dell-inspiron-15.jpg');
 const oppoPhoto: PhotoSource = require('./photos/oppo-a54.jpg');
 
-const place = { address: 'House 42, Block G', area: 'Johar Town', phone: '03000000000' } as const;
-export const sampleAgent = { agentName: 'Bilal Ahmed', agentPhone: '03010000000' } as const;
+const place = {
+  address: 'House 42, Block G',
+  area: 'Johar Town',
+  phone: '03000000000',
+  location: locate('House 42, Block G', 'Johar Town'),
+} as const;
+export const sampleAgent = {
+  agentId: 'mock-agent',
+  agentName: 'Bilal Ahmed',
+  agentPhone: '03010000000',
+} as const;
+/** Has the visits that have already started, so the first agent's day is as in the design. */
+const secondAgent = {
+  agentId: 'mock-agent-2',
+  agentName: 'Kamran Ali',
+  agentPhone: '03090000000',
+} as const;
 const bankName = 'Meezan Bank';
 const accountLast4 = '3316';
 
@@ -83,150 +113,161 @@ const oppoA54: Device = {
 };
 
 /** Waiting for the customer to answer the revised offer, so the saved status has not moved on. */
-const galaxyA12Submission: Submission = {
-  id: 'mock-submission-20418',
-  reference: 'EV-20418',
-  status: 'pickupScheduled',
-  createdAt: '2026-12-30T18:10:00+05:00',
-  updatedAt: '2027-01-02T11:42:00+05:00',
-  device: galaxyA12,
-  photos: [
-    { type: 'front', image: galaxyA12Photo },
-    { type: 'back', image: require('./photos/galaxy-a12-back.jpg') },
-    { type: 'sides', image: require('./photos/galaxy-a12-sides.jpg') },
-    { type: 'damage', image: require('./photos/galaxy-a12-damage.jpg') },
-  ],
-  assessment: {
-    id: 'mock-assessment-20418',
-    status: 'identified',
-    suggestion: {
-      model: { id: 'galaxy-a12', category: 'smartphone', brand: 'Samsung', name: 'Galaxy A12' },
-      confidence: 91,
-    },
-    visibleDamage: [
-      { title: 'Cracked screen', detail: 'Lower left corner' },
-      { title: 'Light scratches', detail: 'Frame, right side' },
+function getGalaxyA12(now: Date): Submission {
+  const submittedDay = getDay(now, -3);
+  const today = getDay(now, 0);
+  // The design's times, once they have passed. Earlier in the day, a few minutes ago.
+  const hasPassed = new Date(atTime(today, '11:42')) <= now;
+  const sentAt = hasPassed ? atTime(today, '11:42') : minutesAgo(now, 5);
+  const startedAt = hasPassed ? atTime(today, '11:30') : minutesAgo(now, 17);
+  return {
+    id: 'mock-submission-20418',
+    reference: 'EV-20418',
+    status: 'pickupScheduled',
+    createdAt: atTime(submittedDay, '18:10'),
+    updatedAt: sentAt,
+    device: galaxyA12,
+    photos: [
+      { type: 'front', image: galaxyA12Photo },
+      { type: 'back', image: require('./photos/galaxy-a12-back.jpg') },
+      { type: 'sides', image: require('./photos/galaxy-a12-sides.jpg') },
+      { type: 'damage', image: require('./photos/galaxy-a12-damage.jpg') },
     ],
-    undamagedParts: ['Back cover'],
-    repairabilityScore: 62,
-    recommendation:
-      'This phone can be repaired. A new screen would fix the main damage, so compare a repair quote before you sell.',
-  },
-  offer: {
-    id: 'mock-offer-20418',
-    amount: 1250,
-    breakdown: {
-      recoverableMaterials: 1900,
-      condition: -220,
-      collectionAndProcessing: -310,
-      platformMargin: -120,
+    assessment: {
+      id: 'mock-assessment-20418',
+      status: 'identified',
+      suggestion: {
+        model: { id: 'galaxy-a12', category: 'smartphone', brand: 'Samsung', name: 'Galaxy A12' },
+        confidence: 91,
+      },
+      visibleDamage: [
+        { title: 'Cracked screen', detail: 'Lower left corner' },
+        { title: 'Light scratches', detail: 'Frame, right side' },
+      ],
+      undamagedParts: ['Back cover'],
+      repairabilityScore: 62,
+      recommendation:
+        'This phone can be repaired. A new screen would fix the main damage, so compare a repair quote before you sell.',
     },
-    ratesUpdatedAt: '2026-12-30T09:00:00+05:00',
-    createdAt: '2026-12-30T18:12:00+05:00',
-    expiresAt: '2027-01-01T18:12:00+05:00',
-    acceptedAt: '2026-12-30T18:24:00+05:00',
-  },
-  revisedOffer: {
-    id: 'mock-revised-20418',
-    amount: 1050,
-    finding: 'a cracked back',
-    deduction: { label: 'Cracked back cover', amount: -200 },
-    reason: 'The back cover is cracked near the camera. It was not visible in your photos.',
-    evidencePhoto: require('./photos/galaxy-a12-evidence.jpg'),
-    decision: 'pending',
-    sentAt: '2027-01-02T11:42:00+05:00',
-  },
-  pickup: {
-    date: '2027-01-02',
-    timeWindow: '11 am–1 pm',
-    ...place,
-    ...sampleAgent,
-    verificationStartedAt: '2027-01-02T11:30:00+05:00',
-  },
-  statusHistory: [
-    { status: 'submitted', at: '2026-12-30T18:10:00+05:00' },
-    { status: 'offerAccepted', at: '2026-12-30T18:24:00+05:00' },
-    { status: 'pickupScheduled', at: '2026-12-30T18:31:00+05:00' },
-  ],
-};
+    offer: {
+      id: 'mock-offer-20418',
+      amount: 1250,
+      breakdown: {
+        recoverableMaterials: 1900,
+        condition: -220,
+        collectionAndProcessing: -310,
+        platformMargin: -120,
+      },
+      ratesUpdatedAt: atTime(submittedDay, '09:00'),
+      createdAt: atTime(submittedDay, '18:12'),
+      expiresAt: atTime(getDay(now, -1), '18:12'),
+      acceptedAt: atTime(submittedDay, '18:24'),
+    },
+    revisedOffer: {
+      id: 'mock-revised-20418',
+      amount: 1050,
+      finding: 'a cracked back',
+      deduction: { label: 'Cracked back cover', amount: -200 },
+      reason: 'The back cover is cracked near the camera. It was not visible in your photos.',
+      evidencePhoto: require('./photos/galaxy-a12-evidence.jpg'),
+      decision: 'pending',
+      sentAt,
+    },
+    pickup: {
+      date: today,
+      timeWindow: '11 am–1 pm',
+      ...place,
+      ...secondAgent,
+      verificationStartedAt: startedAt,
+    },
+    statusHistory: [
+      { status: 'submitted', at: atTime(submittedDay, '18:10') },
+      { status: 'offerAccepted', at: atTime(submittedDay, '18:24') },
+      { status: 'pickupScheduled', at: atTime(submittedDay, '18:31') },
+    ],
+  };
+}
 
-const pastSubmissions: Submission[] = [
-  paidSubmission({
-    number: 20377,
-    damage: 'Worn keyboard',
-    device: pavilion,
-    photo: pavilionPhoto,
-    amount: 9400,
-    transferReference: 'EVT-771204',
-    submittedAt: '2026-12-08T15:00:00+05:00',
-    acceptedAt: '2026-12-08T15:20:00+05:00',
-    scheduledAt: '2026-12-09T10:00:00+05:00',
-    pickupDate: '2026-12-12',
-    verifiedAt: '2026-12-12T14:40:00+05:00',
-    paidAt: '2026-12-12T16:05:00+05:00',
-  }),
-  paidSubmission({
-    number: 20341,
-    device: hot10,
-    photo: hot10Photo,
-    amount: 980,
-    transferReference: 'EVT-768930',
-    submittedAt: '2026-11-25T15:00:00+05:00',
-    acceptedAt: '2026-11-25T15:20:00+05:00',
-    scheduledAt: '2026-11-26T10:00:00+05:00',
-    pickupDate: '2026-11-28',
-    verifiedAt: '2026-11-28T15:30:00+05:00',
-    paidAt: '2026-11-28T17:20:00+05:00',
-  }),
-  declinedSubmission({
-    number: 20298,
-    damage: 'Scratched screen',
-    device: tabM8,
-    photo: tabM8Photo,
-    amount: 1600,
-    reason: 'I will repair it',
-    submittedAt: '2026-11-09T15:00:00+05:00',
-    declinedAt: '2026-11-09T15:20:00+05:00',
-  }),
-  paidSubmission({
-    number: 20219,
-    damage: 'Dented corner',
-    device: tabA7,
-    photo: tabA7Photo,
-    amount: 2300,
-    transferReference: 'EVT-754418',
-    submittedAt: '2026-10-11T15:00:00+05:00',
-    acceptedAt: '2026-10-11T15:20:00+05:00',
-    scheduledAt: '2026-10-12T10:00:00+05:00',
-    pickupDate: '2026-10-14',
-    verifiedAt: '2026-10-14T15:30:00+05:00',
-    paidAt: '2026-10-14T17:00:00+05:00',
-  }),
-  paidSubmission({
-    number: 20106,
-    damage: 'Broken hinge',
-    device: inspiron,
-    photo: inspironPhoto,
-    amount: 7800,
-    transferReference: 'EVT-741052',
-    submittedAt: '2026-08-29T15:00:00+05:00',
-    acceptedAt: '2026-08-29T15:20:00+05:00',
-    scheduledAt: '2026-08-31T10:00:00+05:00',
-    pickupDate: '2026-09-02',
-    verifiedAt: '2026-09-02T15:30:00+05:00',
-    paidAt: '2026-09-02T17:00:00+05:00',
-  }),
-  declinedSubmission({
-    number: 20088,
-    damage: 'Weak battery',
-    device: oppoA54,
-    photo: oppoPhoto,
-    amount: 1150,
-    reason: 'Price is too low',
-    submittedAt: '2026-08-21T15:00:00+05:00',
-    declinedAt: '2026-08-21T15:20:00+05:00',
-  }),
-];
+function getPastSubmissions(now: Date): Submission[] {
+  const at = (days: number, time: string) => atTime(getDay(now, days), time);
+  return [
+    paidSubmission({
+      number: 20377,
+      damage: 'Worn keyboard',
+      device: pavilion,
+      photo: pavilionPhoto,
+      amount: 9400,
+      transferReference: 'EVT-771204',
+      submittedAt: at(-25, '15:00'),
+      acceptedAt: at(-25, '15:20'),
+      scheduledAt: at(-24, '10:00'),
+      pickupDate: getPickupDate(now, -21),
+      verifiedAt: '14:40',
+      paidAt: '16:05',
+    }),
+    paidSubmission({
+      number: 20341,
+      device: hot10,
+      photo: hot10Photo,
+      amount: 980,
+      transferReference: 'EVT-768930',
+      submittedAt: at(-38, '15:00'),
+      acceptedAt: at(-38, '15:20'),
+      scheduledAt: at(-37, '10:00'),
+      pickupDate: getPickupDate(now, -35),
+      verifiedAt: '15:30',
+      paidAt: '17:20',
+    }),
+    declinedSubmission({
+      number: 20298,
+      damage: 'Scratched screen',
+      device: tabM8,
+      photo: tabM8Photo,
+      amount: 1600,
+      reason: 'I will repair it',
+      submittedAt: at(-54, '15:00'),
+      declinedAt: at(-54, '15:20'),
+    }),
+    paidSubmission({
+      number: 20219,
+      damage: 'Dented corner',
+      device: tabA7,
+      photo: tabA7Photo,
+      amount: 2300,
+      transferReference: 'EVT-754418',
+      submittedAt: at(-83, '15:00'),
+      acceptedAt: at(-83, '15:20'),
+      scheduledAt: at(-82, '10:00'),
+      pickupDate: getPickupDate(now, -80),
+      verifiedAt: '15:30',
+      paidAt: '17:00',
+    }),
+    paidSubmission({
+      number: 20106,
+      damage: 'Broken hinge',
+      device: inspiron,
+      photo: inspironPhoto,
+      amount: 7800,
+      transferReference: 'EVT-741052',
+      submittedAt: at(-126, '15:00'),
+      acceptedAt: at(-126, '15:20'),
+      scheduledAt: at(-124, '10:00'),
+      pickupDate: getPickupDate(now, -122),
+      verifiedAt: '15:30',
+      paidAt: '17:00',
+    }),
+    declinedSubmission({
+      number: 20088,
+      damage: 'Weak battery',
+      device: oppoA54,
+      photo: oppoPhoto,
+      amount: 1150,
+      reason: 'Price is too low',
+      submittedAt: at(-134, '15:00'),
+      declinedAt: at(-134, '15:20'),
+    }),
+  ];
+}
 
 type CreatedSubmission = { accountId: string; draftId: string; submission: Submission };
 
@@ -274,7 +315,7 @@ export function findSubmissionsOf(accountId: string, now: Date): Submission[] {
   const own = created.filter((item) => item.accountId === accountId);
   return [
     ...own.map(({ submission }) => submission),
-    ...findSampleSubmissions(accountId, now),
+    ...findSamples(accountId, now),
   ].map((submission) => {
     owners.set(submission.id, accountId);
     const latest = saved.get(submission.id);
@@ -288,10 +329,40 @@ export function findSubmission(accountId: string, id: string, now: Date): Submis
   return findSubmissionsOf(accountId, now).find((submission) => submission.id === id);
 }
 
-function findSampleSubmissions(accountId: string, now: Date): Submission[] {
+/** Every visit that is assigned to one agent, with its customer. */
+export function findVisitsOf(
+  agentId: string,
+  now: Date,
+): { customer: MockAccount; submission: Submission }[] {
+  return getAccounts().flatMap((customer) =>
+    findSubmissionsOf(customer.id, now)
+      .filter(({ pickup }) => pickup?.agentId === agentId)
+      .map((submission) => ({ customer, submission })),
+  );
+}
+
+/** The samples of each account, made once a day so that their times do not move. */
+const samples = new Map<string, { date: IsoDate; submissions: Submission[] }>();
+
+/** On a new day they are made again around it. What the user changed stays as it is. */
+function findSamples(accountId: string, now: Date): Submission[] {
+  const date = toIsoDate(now);
+  const current = samples.get(accountId);
+  if (current?.date === date) return current.submissions;
+  const submissions = createSamples(accountId, now);
+  samples.set(accountId, { date, submissions });
+  if (current) {
+    for (const submission of submissions) {
+      if (!saved.has(submission.id)) renewSampleNotifications(submission);
+    }
+  }
+  return submissions;
+}
+
+function createSamples(accountId: string, now: Date): Submission[] {
   switch (accountId) {
     case 'mock-consumer':
-      return [galaxyA12Submission, ...pastSubmissions];
+      return [getGalaxyA12(now), ...getPastSubmissions(now)];
     case 'mock-past':
       return [
         declinedSubmission({
@@ -300,8 +371,8 @@ function findSampleSubmissions(accountId: string, now: Date): Submission[] {
           photo: oppoPhoto,
           amount: 1150,
           reason: 'Price is too low',
-          submittedAt: '2026-12-20T15:00:00+05:00',
-          declinedAt: '2026-12-20T15:20:00+05:00',
+          submittedAt: atTime(getDay(now, -13), '15:00'),
+          declinedAt: atTime(getDay(now, -13), '15:20'),
         }),
       ];
     case 'mock-several':
@@ -313,7 +384,7 @@ function findSampleSubmissions(accountId: string, now: Date): Submission[] {
     case 'mock-homeerror':
       return [activeSubmission(20431, tabA7, tabA7Photo, [['submitted', hoursFrom(now, -2)]])];
     default:
-      return [];
+      return createVisits(accountId, now);
   }
 }
 
@@ -331,6 +402,7 @@ export function resetMockSubmissions(): void {
   firstLoadFailures.clear();
   created = [];
   saved.clear();
+  samples.clear();
   resetMockNotifications();
 }
 
@@ -386,6 +458,8 @@ function getSeveralWithoutAction(now: Date): Submission[] {
 /** One submission for each version of the details. Nothing here needs an answer. */
 function getEveryStatus(now: Date): Submission[] {
   const at = (hours: number) => hoursFrom(now, hours);
+  const on = (days: number, time: string) => atTime(getDay(now, days), time);
+  const declinedDay = getPickupDate(now, -15);
   const accept = (number: number, amount: Pkr, hours: number): Offer => ({
     ...createOffer(number, amount, at(hours - 0.5)),
     acceptedAt: at(hours),
@@ -409,8 +483,8 @@ function getEveryStatus(now: Date): Submission[] {
     reason: 'The back cover is cracked. It was not visible in your photos.',
     evidencePhoto: require('./photos/galaxy-a12-evidence.jpg'),
     decision: 'approved',
-    sentAt: at(-1),
-    answeredAt: at(-0.9),
+    sentAt: minutesAgo(now, 60),
+    answeredAt: minutesAgo(now, 54),
   };
   return [
     {
@@ -429,25 +503,25 @@ function getEveryStatus(now: Date): Submission[] {
       ...activeSubmission(20399, pavilion, pavilionPhoto, scheduled),
       assessment: createAssessment(20399, 'Worn keyboard'),
       offer: accept(20399, 9400, -49),
-      pickup: { ...pickup(2), ...sampleAgent },
+      pickup: { ...pickup(2), ...secondAgent },
     },
     {
       ...activeSubmission(20398, inspiron, inspironPhoto, scheduled),
       assessment: createAssessment(20398, 'Broken hinge'),
       offer: accept(20398, 7800, -49),
-      pickup: { ...pickup(0), ...sampleAgent, verificationStartedAt: at(-0.2) },
+      pickup: { ...pickup(0), ...secondAgent, verificationStartedAt: minutesAgo(now, 12) },
     },
     {
       ...activeSubmission(20397, hot10, hot10Photo, scheduled),
       offer: accept(20397, 980, -49),
       revisedOffer,
-      pickup: { ...pickup(0), ...sampleAgent, verificationStartedAt: at(-1.2) },
+      pickup: { ...pickup(0), ...secondAgent, verificationStartedAt: minutesAgo(now, 72) },
     },
     {
-      ...activeSubmission(20396, tabA7, tabA7Photo, [...scheduled, ['deviceVerified', at(-1)]]),
+      ...activeSubmission(20396, tabA7, tabA7Photo, [...scheduled, ['deviceVerified', minutesAgo(now, 60)]]),
       assessment: createAssessment(20396, 'Dented corner'),
       offer: accept(20396, 2300, -49),
-      pickup: { ...pickup(0), ...sampleAgent, verificationStartedAt: at(-1.5) },
+      pickup: { ...pickup(0), ...secondAgent, verificationStartedAt: minutesAgo(now, 90) },
     },
     paidSubmission({
       number: 20395,
@@ -456,12 +530,12 @@ function getEveryStatus(now: Date): Submission[] {
       photo: galaxyA12Photo,
       amount: 1250,
       transferReference: 'EVT-770118',
-      submittedAt: at(-240),
-      acceptedAt: at(-239),
-      scheduledAt: at(-238),
+      submittedAt: on(-10, '15:00'),
+      acceptedAt: on(-10, '15:20'),
+      scheduledAt: on(-10, '16:00'),
       pickupDate: getPickupDate(now, -8),
-      verifiedAt: at(-190),
-      paidAt: at(-188),
+      verifiedAt: '14:40',
+      paidAt: '16:05',
     }),
     declinedSubmission({
       number: 20394,
@@ -470,71 +544,48 @@ function getEveryStatus(now: Date): Submission[] {
       photo: inspironPhoto,
       amount: 7800,
       reason: 'Price is too low',
-      submittedAt: at(-300),
-      declinedAt: at(-299),
+      submittedAt: on(-12, '15:00'),
+      declinedAt: on(-12, '15:20'),
     }),
     {
       ...activeSubmission(20393, hot10, hot10Photo, [
-        ['submitted', at(-400)],
-        ['offerAccepted', at(-399)],
-        ['pickupScheduled', at(-398)],
-        ['declined', at(-350)],
+        ['submitted', on(-17, '15:00')],
+        ['offerAccepted', on(-17, '15:20')],
+        ['pickupScheduled', on(-17, '16:00')],
+        ['declined', atTime(declinedDay, '14:35')],
       ]),
-      offer: accept(20393, 980, -399),
-      revisedOffer: { ...revisedOffer, decision: 'declined', sentAt: at(-351), answeredAt: at(-350) },
-      pickup: { ...pickup(-15), ...sampleAgent, verificationStartedAt: at(-352) },
-      declined: { at: at(-350), offer: 'revised' },
+      offer: {
+        ...createOffer(20393, 980, on(-17, '15:02')),
+        acceptedAt: on(-17, '15:20'),
+      },
+      revisedOffer: {
+        ...revisedOffer,
+        decision: 'declined',
+        sentAt: atTime(declinedDay, '14:20'),
+        answeredAt: atTime(declinedDay, '14:35'),
+      },
+      pickup: {
+        ...pickup(-15),
+        ...secondAgent,
+        verificationStartedAt: atTime(declinedDay, '14:10'),
+      },
+      declined: { at: atTime(declinedDay, '14:35'), offer: 'revised' },
     },
     {
       ...activeSubmission(20392, tabA7, tabA7Photo, [
-        ['submitted', at(-500)],
-        ['offerAccepted', at(-499)],
-        ['pickupScheduled', at(-498)],
-        ['cancelled', at(-490)],
+        ['submitted', on(-21, '15:00')],
+        ['offerAccepted', on(-21, '15:20')],
+        ['pickupScheduled', on(-21, '16:00')],
+        ['cancelled', on(-21, '18:00')],
       ]),
-      offer: accept(20392, 2300, -499),
+      offer: {
+        ...createOffer(20392, 2300, on(-21, '15:02')),
+        acceptedAt: on(-21, '15:20'),
+      },
       pickup: pickup(-19),
-      cancelled: { at: at(-490) },
+      cancelled: { at: on(-21, '18:00') },
     },
   ];
-}
-
-/** A day near today in Pakistan. There are no pickups on Sundays. */
-function getPickupDate(now: Date, daysFromNow: number): IsoDate {
-  const day = new Date(startOfPakistanDay(now).getTime() + daysFromNow * 24 * 60 * 60 * 1000);
-  const date = toIsoDate(day);
-  const isSunday = new Date(date).getUTCDay() === 0;
-  return isSunday && daysFromNow !== 0 ? getPickupDate(now, daysFromNow + 1) : date;
-}
-
-/** Only the damage, for the line that describes the device. */
-function createAssessment(number: number, damage?: string): Assessment {
-  return {
-    id: `mock-assessment-${number}`,
-    status: 'identified',
-    visibleDamage: damage ? [{ title: damage, detail: '' }] : [],
-    undamagedParts: [],
-  };
-}
-
-function activeSubmission(
-  number: number,
-  device: Device,
-  photo: PhotoSource,
-  history: [SubmissionStatus, IsoDateTime][],
-): Submission {
-  const [, createdAt] = history[0];
-  const [status, updatedAt] = history[history.length - 1];
-  return {
-    id: `mock-submission-${number}`,
-    reference: `EV-${number}`,
-    status,
-    createdAt,
-    updatedAt,
-    device,
-    photos: [{ type: 'front', image: photo }],
-    statusHistory: history.map(([step, at]) => ({ status: step, at })),
-  };
 }
 
 type PastInput = {
@@ -551,25 +602,28 @@ function paidSubmission(
     transferReference: string;
     acceptedAt: IsoDateTime;
     scheduledAt: IsoDateTime;
-    pickupDate: string;
-    verifiedAt: IsoDateTime;
-    paidAt: IsoDateTime;
+    pickupDate: IsoDate;
+    /** Times on the pickup day, such as "14:40". */
+    verifiedAt: string;
+    paidAt: string;
   },
 ): Submission {
+  const verifiedAt = atTime(input.pickupDate, input.verifiedAt);
+  const paidAt = atTime(input.pickupDate, input.paidAt);
   return {
     ...activeSubmission(input.number, input.device, input.photo, [
       ['submitted', input.submittedAt],
       ['offerAccepted', input.acceptedAt],
       ['pickupScheduled', input.scheduledAt],
-      ['deviceVerified', input.verifiedAt],
-      ['paid', input.paidAt],
+      ['deviceVerified', verifiedAt],
+      ['paid', paidAt],
     ]),
     assessment: createAssessment(input.number, input.damage),
     offer: { ...createOffer(input.number, input.amount, getOfferTime(input.submittedAt)), acceptedAt: input.acceptedAt },
     pickup: { date: input.pickupDate, timeWindow: '2–4 pm', ...place, ...sampleAgent },
     payment: {
       amount: input.amount,
-      paidAt: input.paidAt,
+      paidAt,
       transferReference: input.transferReference,
       bankName,
       accountLast4,
@@ -591,31 +645,7 @@ function declinedSubmission(
   };
 }
 
-/** The designs give a breakdown only for the Galaxy A12, so the others use made-up shares. */
-function createOffer(number: number, amount: Pkr, createdAt: IsoDateTime): Offer {
-  const condition = -Math.round(amount * 0.15);
-  const collectionAndProcessing = -Math.round(amount * 0.2);
-  const platformMargin = -Math.round(amount * 0.1);
-  return {
-    id: `mock-offer-${number}`,
-    amount,
-    breakdown: {
-      recoverableMaterials: amount - condition - collectionAndProcessing - platformMargin,
-      condition,
-      collectionAndProcessing,
-      platformMargin,
-    },
-    ratesUpdatedAt: createdAt,
-    createdAt,
-    expiresAt: hoursFrom(new Date(createdAt), 48),
-  };
-}
-
 /** Two minutes after submitting, like the Galaxy A12. */
 function getOfferTime(submittedAt: IsoDateTime): IsoDateTime {
   return hoursFrom(new Date(submittedAt), 2 / 60);
-}
-
-function hoursFrom(date: Date, hours: number): IsoDateTime {
-  return new Date(date.getTime() + hours * 60 * 60 * 1000).toISOString();
 }

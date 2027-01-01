@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useKeyboardSpace } from '@/hooks/useKeyboardSpace';
 import { colors, radius, spacing } from '@/theme';
 
 import { AppText } from './AppText';
+import { FieldScroll, FixedFields } from './FieldScroll';
 import { IconButton } from './IconButton';
 
 type BottomSheetProps = {
@@ -34,6 +36,7 @@ export function BottomSheet({
   children,
 }: BottomSheetProps) {
   const insets = useSafeAreaInsets();
+  const { ref, onLayout, space, isOpen } = useKeyboardSpace();
   return (
     <Modal
       visible={visible}
@@ -43,14 +46,18 @@ export function BottomSheet({
       navigationBarTranslucent
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        behavior="padding"
-        style={[styles.overlay, { paddingTop: insets.top + spacing.xl }]}
+      <View
+        ref={ref}
+        onLayout={onLayout}
+        style={[styles.overlay, { paddingTop: insets.top + spacing.xl, paddingBottom: space }]}
       >
         <View
           accessibilityViewIsModal
-          // The design's 28px includes 20px for the home indicator.
-          style={[styles.sheet, { height, paddingBottom: Math.max(28, insets.bottom + 8) }]}
+          // The design's 28px includes 20px for the home indicator, which the keyboard covers.
+          style={[
+            styles.sheet,
+            { height, paddingBottom: isOpen ? spacing.m : Math.max(28, insets.bottom + 8) },
+          ]}
         >
           <View style={styles.titleRow}>
             <AppText
@@ -67,16 +74,19 @@ export function BottomSheet({
               </View>
             ) : null}
           </View>
-          {top ? <View style={styles.top}>{top}</View> : null}
+          {top ? (
+            <FixedFields>
+              <View style={styles.top}>{top}</View>
+            </FixedFields>
+          ) : null}
           {children ? (
-            <ScrollView
+            <FieldScroll
+              keyboardOpen={isOpen}
               style={height === undefined ? styles.content : styles.contentFill}
-              contentContainerStyle={styles.contentInner}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
+              contentStyle={styles.contentInner}
             >
               {children}
-            </ScrollView>
+            </FieldScroll>
           ) : null}
           {actions ? (
             <View style={[styles.actions, height === undefined && styles.actionsGap]}>
@@ -84,7 +94,7 @@ export function BottomSheet({
             </View>
           ) : null}
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }

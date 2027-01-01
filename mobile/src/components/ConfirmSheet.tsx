@@ -1,3 +1,5 @@
+import type { ControlSize } from '@/theme';
+
 import { AppText } from './AppText';
 import { BottomSheet } from './BottomSheet';
 import { Button } from './Button';
@@ -10,6 +12,7 @@ type ConfirmSheetProps = {
   cancelLabel: string;
   error?: string;
   loading: boolean;
+  size?: ControlSize;
   onConfirm: () => void;
   onClose: () => void;
 };
@@ -22,6 +25,7 @@ export function ConfirmSheet({
   cancelLabel,
   error,
   loading,
+  size,
   onConfirm,
   onClose,
 }: ConfirmSheetProps) {
@@ -34,13 +38,19 @@ export function ConfirmSheet({
       }}
       actions={
         <>
-          {error ? <FieldMessage tone="error" text={error} /> : null}
-          <Button label={confirmLabel} onPress={onConfirm} loading={loading} />
-          <Button label={cancelLabel} variant="text" onPress={onClose} disabled={loading} />
+          {error ? <FieldMessage tone="error" text={error} size={size} /> : null}
+          <Button label={confirmLabel} size={size} onPress={onConfirm} loading={loading} />
+          <Button
+            label={cancelLabel}
+            variant="text"
+            size={size}
+            onPress={onClose}
+            disabled={loading}
+          />
         </>
       }
     >
-      <AppText color="textSecondary">{text}</AppText>
+      <AppText color={size === 'agent' ? 'text' : 'textSecondary'}>{text}</AppText>
     </BottomSheet>
   );
 }

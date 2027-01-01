@@ -1,11 +1,11 @@
-import type { ComponentProps } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { useRef, type ComponentProps } from 'react';
+import { StyleSheet, TextInput, View, type ViewInstance } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 import { FieldMessage } from './FieldMessage';
-import { useRevealField } from './FormScreen';
+import { useActiveField } from './FieldScroll';
 
 const codeLength = 6;
 
@@ -30,9 +30,10 @@ export function CodeField({
   onSubmitEditing,
   error,
 }: CodeFieldProps) {
-  const revealField = useRevealField();
+  const field = useRef<ViewInstance>(null);
+  const activeField = useActiveField(field);
   return (
-    <View style={styles.field}>
+    <View ref={field} collapsable={false} style={styles.field}>
       <AppText variant="caption" color="textSecondary">
         {label}
       </AppText>
@@ -58,7 +59,8 @@ export function CodeField({
           ref={ref}
           value={value}
           onChangeText={(text) => onChangeText(getNextCode(value, text))}
-          onFocus={revealField}
+          onFocus={activeField.onFocus}
+          onBlur={activeField.onBlur}
           onSubmitEditing={onSubmitEditing}
           keyboardType="number-pad"
           autoComplete="one-time-code"

@@ -1,13 +1,13 @@
 import { StyleSheet, View } from 'react-native';
 
-import { spacing } from '@/theme';
+import { spacing, type ControlSize } from '@/theme';
 
 import { AppText } from './AppText';
 
-type CenteredMessageProps = { title: string; text: string };
+type CenteredMessageProps = { title: string; text: string; size?: ControlSize };
 
 /** Fills the space it is given when there is nothing to list. */
-export function CenteredMessage({ title, text }: CenteredMessageProps) {
+export function CenteredMessage({ title, text, size }: CenteredMessageProps) {
   return (
     <View style={styles.container}>
       <AppText
@@ -18,7 +18,7 @@ export function CenteredMessage({ title, text }: CenteredMessageProps) {
       >
         {title}
       </AppText>
-      <AppText color="textSecondary" style={styles.centered}>
+      <AppText color={size === 'agent' ? 'text' : 'textSecondary'} style={styles.centered}>
         {text}
       </AppText>
     </View>

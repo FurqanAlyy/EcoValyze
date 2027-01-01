@@ -1,11 +1,12 @@
 // Development only. Shows every shared component in every state.
 import { useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
+import { FieldScroll } from '@/components/FieldScroll';
 import {
   DeviceRow,
   NavigationRow,
@@ -21,6 +22,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { StatusLabel, SubmissionStatusLabel } from '@/components/StatusLabel';
 import { TextField } from '@/components/TextField';
 import { Timeline } from '@/components/Timeline';
+import { useKeyboardSpace } from '@/hooks/useKeyboardSpace';
 import { colors, spacing } from '@/theme';
 import { submissionStatusLabels, type SubmissionStatus } from '@/types/submission';
 
@@ -45,33 +47,36 @@ const models = [
 
 export default function ComponentScreen() {
   const insets = useSafeAreaInsets();
+  const { ref, onLayout, space, isOpen } = useKeyboardSpace();
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{
-        paddingTop: insets.top + spacing.m,
-        paddingBottom: insets.bottom + spacing.xxl,
-        gap: spacing.xxl,
-      }}
-    >
-      <View style={styles.padded}>
-        <AppText variant="title" weight="semibold" accessibilityRole="header">
-          Components
-        </AppText>
-        <AppText color="textSecondary">Temporary screen. All content is sample data.</AppText>
-      </View>
-      <LogoSection />
-      <TypeSection />
-      <ButtonSection />
-      <TextFieldSection />
-      <OptionSection />
-      <ListRowSection />
-      <StatusSection />
-      <TimelineSection />
-      <ProgressSection />
-      <HeaderSection />
-      <SheetSection />
-    </ScrollView>
+    <View ref={ref} onLayout={onLayout} style={[styles.screen, { paddingBottom: space }]}>
+      <FieldScroll
+        keyboardOpen={isOpen}
+        contentStyle={{
+          paddingTop: insets.top + spacing.m,
+          paddingBottom: insets.bottom + spacing.xxl,
+          gap: spacing.xxl,
+        }}
+      >
+        <View style={styles.padded}>
+          <AppText variant="title" weight="semibold" accessibilityRole="header">
+            Components
+          </AppText>
+          <AppText color="textSecondary">Temporary screen. All content is sample data.</AppText>
+        </View>
+        <LogoSection />
+        <TypeSection />
+        <ButtonSection />
+        <TextFieldSection />
+        <OptionSection />
+        <ListRowSection />
+        <StatusSection />
+        <TimelineSection />
+        <ProgressSection />
+        <HeaderSection />
+        <SheetSection />
+      </FieldScroll>
+    </View>
   );
 }
 
@@ -571,6 +576,7 @@ function SheetSection() {
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
   padded: { paddingHorizontal: spacing.screen },
   section: { gap: spacing.m },
   dark: {

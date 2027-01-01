@@ -7,6 +7,7 @@ import { canChangePickup } from '@/utils/submissions';
 import { checkPhone, normalizePhone } from '@/utils/validation';
 
 import type { MockAccount } from './accounts';
+import { locate } from './locations';
 import { settings } from './settings';
 import { sampleAgent, saveSubmission } from './submissions';
 
@@ -65,6 +66,7 @@ function checkRequest(
     address,
     area: request.area,
     phone: normalizePhone(request.phone),
+    location: locate(address, request.area),
   };
 }
 
@@ -140,7 +142,7 @@ export function setCancelled(submission: Submission, now: Date): Submission | Pi
   });
 }
 
-/** Stands in for the agent's app, which does not exist yet. */
+/** A pickup without an agent gets the sample one, for the "Agent has started" test option. */
 export function startVerification(submission: Submission, now: Date): Submission {
   const { pickup } = submission;
   if (!pickup || submission.status !== 'pickupScheduled') return submission;

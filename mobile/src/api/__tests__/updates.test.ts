@@ -118,7 +118,7 @@ describe('changing a pickup', () => {
       address: 'House 7',
     });
     const result = await unwrap(changePickup(withAgent, request));
-    expect(result.pickup).toMatchObject({ address: 'House 7', agentName: 'Bilal Ahmed' });
+    expect(result.pickup).toMatchObject({ address: 'House 7', agentName: 'Kamran Ali' });
   });
 
   test('the same rules as a new pickup apply', async () => {
@@ -133,7 +133,7 @@ describe('changing a pickup', () => {
       ok: false,
       error: 'invalidDetails',
     });
-    expect(read(withAgent).pickup?.agentName).toBe('Bilal Ahmed');
+    expect(read(withAgent).pickup?.agentName).toBe('Kamran Ali');
   });
 });
 
@@ -246,7 +246,7 @@ describe('notifications', () => {
       'consumer',
       galaxyId,
       'Get your phone ready',
-      'Back up your files, sign out of your accounts and remove your SIM before Saturday.',
+      'Back up your files, sign out of your accounts and remove your SIM before Monday.',
     ],
   ])('%s %s: %s', async (account, id, title, text) => {
     await logInAs(account);

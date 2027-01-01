@@ -11,6 +11,8 @@ export type MockAccount = {
   password: string;
   role: UserRole;
   verified: boolean;
+  /** Only for agents, such as "EV-A118". */
+  agentCode?: string;
   /** A new user has no address or bank account. */
   addresses?: SavedAddress[];
   bankAccount?: BankAccount;
@@ -59,6 +61,17 @@ const seedAccounts: readonly MockAccount[] = [
     password: 'Agent1234',
     role: 'agent',
     verified: true,
+    agentCode: 'EV-A118',
+  },
+  {
+    id: 'mock-agent-2',
+    fullName: 'Kamran Ali',
+    email: 'agent2@example.com',
+    phone: '03090000000',
+    password: 'Agent1234',
+    role: 'agent',
+    verified: true,
+    agentCode: 'EV-A124',
   },
   {
     id: 'mock-unverified',
@@ -123,6 +136,61 @@ const seedAccounts: readonly MockAccount[] = [
     role: 'consumer',
     verified: true,
   },
+  // The customers of today's visits, in mock/visits.ts.
+  {
+    id: 'mock-visit-1',
+    fullName: 'Farah Siddiqui',
+    email: 'farah@example.com',
+    phone: '03110000000',
+    password: 'Consumer1',
+    role: 'consumer',
+    verified: true,
+  },
+  {
+    id: 'mock-visit-2',
+    fullName: 'Ali Raza',
+    email: 'ali@example.com',
+    phone: '03120000000',
+    password: 'Consumer1',
+    role: 'consumer',
+    verified: true,
+  },
+  {
+    id: 'mock-visit-3',
+    fullName: 'Nadia Rehman',
+    email: 'nadia@example.com',
+    phone: '03130000000',
+    password: 'Consumer1',
+    role: 'consumer',
+    verified: true,
+  },
+  {
+    id: 'mock-visit-4',
+    fullName: 'Omar Sheikh',
+    email: 'omar@example.com',
+    phone: '03140000000',
+    password: 'Consumer1',
+    role: 'consumer',
+    verified: true,
+  },
+  {
+    id: 'mock-visit-5',
+    fullName: 'Bushra Anwar',
+    email: 'bushra@example.com',
+    phone: '03150000000',
+    password: 'Consumer1',
+    role: 'consumer',
+    verified: true,
+  },
+  {
+    id: 'mock-visit-6',
+    fullName: 'Hassan Gill',
+    email: 'hassan@example.com',
+    phone: '03160000000',
+    password: 'Consumer1',
+    role: 'consumer',
+    verified: true,
+  },
 ];
 
 /** Calls that start with this email fail as if there were no connection. */
@@ -150,6 +218,10 @@ export function findByEmail(email: string): MockAccount | undefined {
 
 export function findById(id: string): MockAccount | undefined {
   return accounts.find((account) => account.id === id);
+}
+
+export function getAccounts(): readonly MockAccount[] {
+  return accounts;
 }
 
 export function addAccount(account: MockAccount): void {

@@ -10,6 +10,7 @@ import { findSubmissionsOf, resetMockSubmissions } from '@/api/mock/submissions'
 import * as pickupsApi from '@/api/pickups';
 import * as submissionsApi from '@/api/submissions';
 import { tokenStore } from '@/auth/tokenStore';
+import { formatDate } from '@/utils/pakistanTime';
 
 const tooLate =
   'The agent has started checking your device, so this pickup can no longer be changed or cancelled.';
@@ -55,7 +56,8 @@ describe('My submissions', () => {
   test('lists, filters and searches', async () => {
     await openList('consumer');
     expect(screen.getByText('Approval needed')).toBeOnTheScreen();
-    expect(screen.getByText('12 Dec 2026')).toBeOnTheScreen();
+    const paidAt = find(20377, 'consumer')?.payment?.paidAt ?? '';
+    expect(screen.getByText(formatDate(paidAt))).toBeOnTheScreen();
     await pick('Declined');
     expect(screen.getByRole('radio', { name: 'Declined' })).toBeChecked();
     expect(screen.getByText('Oppo A54')).toBeOnTheScreen();
@@ -143,11 +145,11 @@ describe('Submission details', () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce(undefined);
     await openDetails(20399);
     await press('Call agent');
-    expect(open).toHaveBeenCalledWith('tel:03010000000');
+    expect(open).toHaveBeenCalledWith('tel:03090000000');
     open.mockRejectedValueOnce(new Error('No phone app'));
     await press('Call agent');
     expect(
-      await screen.findByText('We could not open the phone app. Call 0301 0000000.'),
+      await screen.findByText('We could not open the phone app. Call 0309 0000000.'),
     ).toBeOnTheScreen();
   });
 });
@@ -235,7 +237,7 @@ describe('Change pickup time', () => {
     expect(
       await screen.findByText('That time is no longer available. Choose another one.'),
     ).toBeOnTheScreen();
-    expect(find(20399)?.pickup?.agentName).toBe('Bilal Ahmed');
+    expect(find(20399)?.pickup?.agentName).toBe('Kamran Ali');
   });
 
   test('is refused when the agent has just started', async () => {

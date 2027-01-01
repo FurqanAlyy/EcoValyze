@@ -1,8 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type RefreshControlProps } from 'react-native';
+import { StyleSheet, View, type RefreshControlProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useKeyboardSpace } from '@/hooks/useKeyboardSpace';
 import { colors, spacing } from '@/theme';
+
+import { FieldScroll } from './FieldScroll';
 
 type TabScreenProps = {
   /** Without one, the content starts below the status bar. */
@@ -16,22 +19,22 @@ type TabScreenProps = {
 /** A scrolling screen above the tab bar, which already leaves room for the home indicator. */
 export function TabScreen({ header, children, footer, gap = 24, refreshControl }: TabScreenProps) {
   const insets = useSafeAreaInsets();
+  const { ref, onLayout, space, isOpen } = useKeyboardSpace();
   return (
-    <View style={styles.screen}>
+    <View ref={ref} onLayout={onLayout} style={[styles.screen, { paddingBottom: space }]}>
       {header}
-      <ScrollView
+      <FieldScroll
         testID="tab-scroll"
+        keyboardOpen={isOpen}
         style={styles.scroll}
-        contentContainerStyle={[
+        contentStyle={[
           styles.content,
           { gap, paddingTop: header ? spacing.s : insets.top + spacing.m },
         ]}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
         refreshControl={refreshControl}
       >
         {children}
-      </ScrollView>
+      </FieldScroll>
       {footer ? <View style={styles.footer}>{footer}</View> : null}
     </View>
   );
@@ -40,7 +43,7 @@ export function TabScreen({ header, children, footer, gap = 24, refreshControl }
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
-  content: { flexGrow: 1, paddingHorizontal: spacing.screen, paddingBottom: spacing.l },
+  content: { paddingHorizontal: spacing.screen, paddingBottom: spacing.l },
   footer: {
     paddingTop: spacing.s,
     paddingBottom: spacing.m,

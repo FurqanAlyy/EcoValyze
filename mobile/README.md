@@ -23,7 +23,9 @@ accounts. Never use them, or passwords like them, on a real server.
 | `newest@example.com` | `Consumer1` | Two active submissions. The older offer has expired, so the newest is shown |
 | `statuses@example.com` | `Consumer1` | Ten submissions, one for each version of Submission details: under review, pickup without and with an agent, agent has started, revised offer approved, device verified, paid, declined, revised offer declined and cancelled |
 | `homeerror@example.com` | `Consumer1` | The first load of Home fails, then **Try again** works. Reload the app to repeat it |
-| `agent@example.com` | `Agent1234` | Logs in as a collection agent |
+| `agent@example.com` | `Agent1234` | Agent Bilal Ahmed with six pickups today, as in the design |
+| `agent2@example.com` | `Agent1234` | Agent Kamran Ali with the visits that have already started, from the consumer and statuses accounts |
+| `nadia@example.com` | `Consumer1` | The customer of Bilal's third pickup. Use it to see that both roles share one submission |
 | `unverified@example.com` | `Unverified1` | Goes to Verify email |
 
 | Special email | Where | What it does |
@@ -121,6 +123,41 @@ the bank account.
 | Saves | Everything works |
 | Profile offline | Returns a connection error |
 
+**Next agent load** applies to the next time an agent opens Pickups or Route.
+
+| Option | What it does |
+|---|---|
+| Agent online | Everything works |
+| Map fails | Route gets locations that cannot be drawn, so it shows a list. Used by Route only |
+| No pickups | An empty day, once |
+| All collected | Every pickup looks collected, once |
+| Agent offline | The next agent request, except the profile, returns a connection error |
+
+## Agent pickups and route
+
+- The six pickups are always for today in Pakistan. They belong to sample customers in
+  `src/api/mock/visits.ts`, whose emails are `farah`, `ali`, `nadia`, `omar`, `bushra` and `hassan`
+  at `example.com`. Some photos show another model of the same kind of device.
+- **All distances and times are estimates.** They are straight lines between approximate points,
+  multiplied by 1.3, at 16 km/h. The start of the day is made up. See `src/api/mock/locations.ts`.
+- The map is drawn by the app, without streets, so it needs no API key and works offline.
+  `src/components/RouteMap.tsx` can be replaced by a map library later. Never put its key in the
+  repository.
+- An address without a number has no location. The agent enters it after calling the customer.
+- No agent is assigned to a pickup that a customer books or moves, so it is on no agent's list.
+- Kamran also has the Galaxy A12 of `consumer@example.com`, which waits for the customer's answer.
+
+## Notes
+
+- Every sample date is worked out from today in Pakistan, in `src/api/mock`. The demo works on any
+  day, also on Sundays and just after midnight. If the app stays open past midnight, the samples
+  move to the new day, but what you changed keeps its date.
+- Customers cannot book a pickup on a Sunday, but the sample pickups for today are there on a Sunday
+  too, so that the agent's screens are never empty.
+- Only `src/hooks/useKeyboardSpace.ts` makes room for the keyboard, and only
+  `src/components/FieldScroll.tsx` scrolls to the active field. A new screen with an input uses
+  `FormScreen`, `TabScreen` or `BottomSheet`. Never add a `KeyboardAvoidingView`, because two of them
+  make room twice.
 - To answer the revised offer again, reload the app. Nothing is saved on the phone.
 - No agent is assigned to a pickup that you schedule or move. That will happen in the admin app.
 - **Call agent** and **Call support** open the dialler with made-up numbers. Do not make the calls.

@@ -22,6 +22,8 @@ export const lahoreAreas = [
   'Wapda Town',
 ] as const;
 
+export type Coordinates = { latitude: number; longitude: number };
+
 export type LahoreArea = (typeof lahoreAreas)[number];
 
 export function isLahoreArea(value: string): value is LahoreArea {

@@ -8,10 +8,13 @@ import { findSubmission, resetMockSubmissions } from '@/api/mock/submissions';
 import * as notificationsApi from '@/api/notifications';
 import * as offersApi from '@/api/offers';
 import { tokenStore } from '@/auth/tokenStore';
+import { formatWeekday, toIsoDate } from '@/utils/pakistanTime';
 
 const id = 'mock-submission-20418';
 const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
 const findHeading = (name: string) => screen.findByRole('header', { name });
+/** A day in Pakistan, counted from today. */
+const getDate = (days: number) => toIsoDate(new Date(Date.now() + days * 24 * 60 * 60 * 1000));
 const getSaved = () => findSubmission('mock-consumer', id, new Date());
 
 async function openHome(account = 'consumer') {
@@ -45,10 +48,10 @@ describe('Revised offer', () => {
     expect(screen.getByLabelText('Photo by the agent: a cracked back')).toBeOnTheScreen();
     expect(
       screen.getByText(
-        'The back cover is cracked near the camera. It was not visible in your photos. Bilal Ahmed took this photo at pickup.',
+        'The back cover is cracked near the camera. It was not visible in your photos. Kamran Ali took this photo at pickup.',
       ),
     ).toBeOnTheScreen();
-    for (const text of ['PKR 1,050', '1,250', '−200', 'Sat 2 Jan, 11 am–1 pm']) {
+    for (const text of ['PKR 1,050', '1,250', '−200', `${formatWeekday(getDate(0))}, 11 am–1 pm`]) {
       expect(screen.getByText(text)).toBeOnTheScreen();
     }
   });
@@ -142,8 +145,9 @@ describe('Revised offer', () => {
 describe('Notifications', () => {
   test('groups by day, and opening one marks it as read', async () => {
     await openNotifications();
-    expect(screen.getByRole('header', { name: 'Wed 30 Dec' })).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'Sat 12 Dec' })).toBeOnTheScreen();
+    for (const name of ['Today', formatWeekday(getDate(-3)), formatWeekday(getDate(-25))]) {
+      expect(screen.getByRole('header', { name })).toBeOnTheScreen();
+    }
     expect(screen.getAllByTestId('unread-mark')).toHaveLength(1);
     await press(/^Unread\. Revised offer: PKR 1,050/);
     await findHeading('Agent found a cracked back');
@@ -160,12 +164,13 @@ describe('Notifications', () => {
     jest.spyOn(notificationsApi, 'getNotifications').mockImplementation(async () => {
       const result = await real();
       return result.ok
-        ? { ok: true, data: { ...result.data, today: '2026-12-30' } }
+        ? { ok: true, data: { ...result.data, today: getDate(-3) } }
         : result;
     });
     await openNotifications();
     expect(screen.getByRole('header', { name: 'Today' })).toBeOnTheScreen();
-    expect(screen.queryByText('Wed 30 Dec')).toBeNull();
+    expect(screen.queryByText(formatWeekday(getDate(-3)))).toBeNull();
+    expect(screen.getByRole('header', { name: formatWeekday(getDate(0)) })).toBeOnTheScreen();
   });
 
   test('mark all as read clears the marks and the bell', async () => {

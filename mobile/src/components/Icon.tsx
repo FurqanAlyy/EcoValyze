@@ -74,6 +74,7 @@ const shapes = {
       <Path d="M4.75 20c.7-3.7 3.6-5.5 7.25-5.5s6.55 1.8 7.25 5.5" />
     </>
   ),
+  navigate: <Path d="M20 4 4 11l7 2 2 7z" />,
   route: (
     <>
       <Circle cx={6} cy={18} r={2.25} />

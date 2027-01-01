@@ -171,6 +171,15 @@ export function recordNotifications(
   }
 }
 
+/** On a new day, a sample gets new dates. What was read stays read. */
+export function renewSampleNotifications(submission: Submission): void {
+  const isOwn = (item: SavedNotification) => item.submissionId === submission.id;
+  const read = notifications.filter((item) => isOwn(item) && item.read).map(({ id }) => id);
+  notifications = notifications.filter((item) => !isOwn(item));
+  recordNotifications(submission, { isSample: true });
+  setRead(read);
+}
+
 /** Newest first. What was added later comes first when the times are equal. */
 export function findNotifications(
   accountId: string,

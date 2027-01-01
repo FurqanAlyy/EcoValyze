@@ -143,6 +143,9 @@ function AddressForm({ existing, isFirst }: { existing?: SavedAddress; isFirst: 
           placeholder="Home"
           autoCapitalize="sentences"
           maxLength={30}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => form.focus('address')}
         />
         <TextField
           {...form.field('address')}

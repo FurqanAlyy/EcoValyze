@@ -31,6 +31,12 @@ export type NextAnswer = 'works' | 'slow' | 'noConnection';
 /** `noConnection` applies to the next change in Profile or Payout details. */
 export type NextSave = 'works' | 'noConnection';
 
+/**
+ * For the next load of Pickups or Route. `mapFails` sends locations that cannot be drawn.
+ * `noConnection` applies to the next request by an agent, except the profile.
+ */
+export type NextAgent = 'works' | 'mapFails' | 'noPickups' | 'allCollected' | 'noConnection';
+
 /** Each choice is used once and then returns to its default. Outside development it is ignored. */
 function createOption<Value extends string>(defaultValue: Value) {
   let next = defaultValue;
@@ -87,3 +93,8 @@ const save = createOption<NextSave>('works');
 export const getNextSave = save.get;
 export const setNextSave = save.set;
 export const takeSaveProblem = save.takeIf;
+
+const agent = createOption<NextAgent>('works');
+export const getNextAgent = agent.get;
+export const setNextAgent = agent.set;
+export const takeAgentProblem = agent.takeIf;

@@ -50,6 +50,10 @@ test('in development, Profile opens Test options with every choice', async () =>
     'Slow answer',
     'Assistant offline',
     'Profile offline',
+    'Map fails',
+    'No pickups',
+    'All collected',
+    'Agent offline',
   ]) {
     expect(screen.getByRole('radio', { name })).toBeOnTheScreen();
   }

@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import {
+  getNextAgent,
   getNextAnswer,
   getNextAssessment,
   getNextOffer,
@@ -10,6 +11,7 @@ import {
   getNextSave,
   getNextUpdate,
   getNextUpload,
+  setNextAgent,
   setNextAnswer,
   setNextAssessment,
   setNextOffer,
@@ -17,6 +19,7 @@ import {
   setNextSave,
   setNextUpdate,
   setNextUpload,
+  type NextAgent,
   type NextAnswer,
   type NextAssessment,
   type NextOffer,
@@ -79,6 +82,14 @@ const saves: Option<NextSave>[] = [
   { value: 'noConnection', label: 'Profile offline' },
 ];
 
+const agents: Option<NextAgent>[] = [
+  { value: 'works', label: 'Agent online' },
+  { value: 'mapFails', label: 'Map fails' },
+  { value: 'noPickups', label: 'No pickups' },
+  { value: 'allCollected', label: 'All collected' },
+  { value: 'noConnection', label: 'Agent offline' },
+];
+
 export function TestOptionsScreen() {
   const [upload, setUpload] = useState(getNextUpload);
   const [assessment, setAssessment] = useState(getNextAssessment);
@@ -87,6 +98,7 @@ export function TestOptionsScreen() {
   const [update, setUpdate] = useState(getNextUpdate);
   const [answer, setAnswer] = useState(getNextAnswer);
   const [save, setSave] = useState(getNextSave);
+  const [agent, setAgent] = useState(getNextAgent);
   return (
     <FormScreen header={<ScreenHeader onBack={() => router.back()} />}>
       <ScreenTitle
@@ -161,6 +173,16 @@ export function TestOptionsScreen() {
         onChange={(next) => {
           setNextSave(next);
           setSave(next);
+        }}
+      />
+      <OptionSelector
+        label="Next agent load"
+        options={agents}
+        columns={2}
+        value={agent}
+        onChange={(next) => {
+          setNextAgent(next);
+          setAgent(next);
         }}
       />
     </FormScreen>

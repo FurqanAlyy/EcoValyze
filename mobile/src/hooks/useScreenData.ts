@@ -19,10 +19,11 @@ type ScreenContent<Data> =
 
 /**
  * Loads a screen when it opens and again each time the user returns to it. The request must be
- * the same function on every render.
+ * the same function on every render, and so must `onNotFound`.
  */
 export function useScreenData<Data>(
   request: () => Promise<Result<Data, 'invalidSession' | 'network' | 'notFound'>>,
+  onNotFound: () => void = goHome,
 ) {
   const { logOut } = useAuth();
   const { run } = useRequest();
@@ -34,14 +35,14 @@ export function useScreenData<Data>(
       run(request, async (result) => {
         if (result.ok) setContent({ status: 'ready', data: result.data, refreshFailed: false });
         else if (result.error === 'invalidSession') await logOut();
-        else if (result.error === 'notFound') goHome();
+        else if (result.error === 'notFound') onNotFound();
         else {
           setContent((current) =>
             current.status === 'ready' ? { ...current, refreshFailed: true } : { status: 'error' },
           );
         }
       }),
-    [run, request, logOut],
+    [run, request, logOut, onNotFound],
   );
 
   // Not useFocusEffect, for the reason given in useHome.

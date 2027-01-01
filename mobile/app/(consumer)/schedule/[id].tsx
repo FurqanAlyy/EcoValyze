@@ -83,6 +83,9 @@ export default function SchedulePickupScreen() {
             autoComplete="street-address"
             autoCapitalize="words"
             maxLength={120}
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => form.focus('phone')}
           />
           <SelectField
             label="Area"

@@ -1,5 +1,12 @@
-import { useState, type ComponentProps } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useRef, useState, type ComponentProps } from 'react';
+import {
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+  type TextInputProps,
+  type ViewInstance,
+} from 'react-native';
 
 import {
   colors,
@@ -15,7 +22,7 @@ import {
 
 import { AppText } from './AppText';
 import { FieldMessage } from './FieldMessage';
-import { useRevealField } from './FormScreen';
+import { useActiveField } from './FieldScroll';
 import { Icon, type IconName } from './Icon';
 
 export type TextFieldProps = Pick<
@@ -71,13 +78,14 @@ export function TextField({
   const [ownRevealed, setOwnRevealed] = useState(false);
   const revealed = sharedRevealed ?? ownRevealed;
   const setRevealed = onRevealedChange ?? setOwnRevealed;
-  const revealField = useRevealField();
+  const field = useRef<ViewInstance>(null);
+  const activeField = useActiveField(field);
   const isAgent = size === 'agent';
   const restingBorder = isAgent ? colors.textSecondary : colors.border;
   const toggleText = revealed ? 'Hide' : 'Show';
 
   return (
-    <View style={styles.field}>
+    <View ref={field} collapsable={false} style={styles.field}>
       <AppText
         variant={isAgent ? 'body' : 'caption'}
         weight={isAgent ? 'semibold' : 'regular'}
@@ -106,9 +114,12 @@ export function TextField({
           onChangeText={onChangeText}
           onFocus={() => {
             setFocused(true);
-            revealField();
+            activeField.onFocus();
           }}
-          onBlur={() => setFocused(false)}
+          onBlur={() => {
+            setFocused(false);
+            activeField.onBlur();
+          }}
           multiline={multiline}
           secureTextEntry={password && !revealed}
           placeholderTextColor={colors.textSecondary}

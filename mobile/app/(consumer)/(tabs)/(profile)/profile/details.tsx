@@ -74,6 +74,9 @@ function DetailsForm({ profile }: { profile: Profile }) {
         autoCapitalize="words"
         autoCorrect={false}
         maxLength={80}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => form.focus('phone')}
       />
       <TextField
         {...form.field('phone')}
