@@ -1,4 +1,5 @@
 // Development only. It does what the admin pages will do later, to try every state by hand.
+import { getDemoAdmin } from './demoAdmin';
 import { getLiveAuctions } from './demoAuctions';
 import { getDemoInvoices } from './demoPayments';
 import { endSessions, getBuyerBlock } from '@/api/mock/access';
@@ -12,6 +13,7 @@ export async function getDemoData() {
   const database = await readDatabase();
   const { accounts, companies, resets, holdsCardConfirmations = false } = database;
   return {
+    admin: getDemoAdmin(database),
     liveAuctions: getLiveAuctions(database),
     invoices: getDemoInvoices(database),
     holdsCardConfirmations,

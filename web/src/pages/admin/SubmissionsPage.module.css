@@ -1,0 +1,136 @@
+.photo {
+  composes: photo from '../recycler/AuctionsPage.module.css';
+}
+.quiet {
+  color: var(--text-secondary);
+}
+.unsure {
+  color: var(--warning);
+  font-weight: var(--medium);
+}
+.noMatch {
+  padding: var(--space-xl) 0;
+  color: var(--text-secondary);
+}
+.photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-m);
+}
+.photos.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-s);
+}
+.photos img {
+  display: block;
+  width: 100%;
+  height: 66px;
+  border-radius: var(--radius-sheet);
+  object-fit: cover;
+}
+.photos.four img {
+  height: 72px;
+}
+.photos figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+}
+.caption {
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  font-weight: var(--regular);
+  line-height: var(--line-caption);
+}
+.facts {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-l);
+}
+.fact {
+  display: flex;
+  flex-direction: column;
+}
+.fact:last-child {
+  text-align: right;
+}
+.strong {
+  font-weight: var(--semibold);
+  font-variant-numeric: tabular-nums;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.title {
+  padding: 0;
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+.damage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  height: 36px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.damage input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--text);
+}
+.damage span:last-child {
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.damage:has(:checked) span:last-child {
+  color: var(--text);
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-l);
+  padding: 3px 0;
+  font-variant-numeric: tabular-nums;
+}
+.offer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: -6px;
+}
+.offerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-l);
+}
+.amount {
+  font-size: var(--size-title);
+  font-weight: var(--semibold);
+  line-height: var(--line-title);
+  font-variant-numeric: tabular-nums;
+}
+.links {
+  display: flex;
+  justify-content: space-between;
+}
+.links > button {
+  height: 36px;
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+.quote {
+  overflow-wrap: anywhere;
+}

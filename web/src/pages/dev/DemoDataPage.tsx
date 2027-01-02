@@ -22,6 +22,7 @@ import { companyStatusLabels, documentLabels, type DocumentType } from '@/types/
 import { formatTime } from '@/utils/pakistanTime';
 import { companyStatusTones } from '@/utils/statusTones';
 
+import { AdminTools } from './AdminTools';
 import { AuctionTools } from './AuctionTools';
 import styles from './DemoDataPage.module.css';
 import { PaymentTools } from './PaymentTools';
@@ -61,6 +62,7 @@ export function DemoDataPage() {
         }
       />
       {note ? <Notice tone="success">{note}</Notice> : null}
+      <AdminTools state={data.admin} />
       <AuctionTools auctions={data.liveAuctions} />
       <PaymentTools invoices={data.invoices} holdsConfirmations={data.holdsCardConfirmations} />
       <section className={styles.section}>

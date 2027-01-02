@@ -6,11 +6,28 @@ import type {
   FileDetails,
   NotificationSettings,
 } from '@/types/company';
-import type { DeviceCategory, IsoDate, IsoDateTime, Pkr } from '@/types/submission';
+import type { VisitOutcome } from '@/types/adminPickup';
+import type { DamageId } from '@/types/adminSubmission';
+import type {
+  Assessment,
+  Declined,
+  DeviceCategory,
+  DeviceModel,
+  IsoDate,
+  IsoDateTime,
+  Offer,
+  Payment,
+  PhotoRequest,
+  PhotoType,
+  Pickup,
+  Pkr,
+  SubmissionStatus,
+} from '@/types/submission';
 
 import { getServerTime } from './clock';
 import type { PasswordHash } from './passwords';
 import type { SampleLotId } from './lots';
+import type { PhotoId } from './photos';
 import { createSampleData } from './seed';
 import { change, load, watchOtherTabs } from './storage';
 
@@ -22,6 +39,8 @@ export type StoredAccount = {
   role: 'admin' | 'recycler' | 'agent' | 'consumer';
   password: PasswordHash;
   suspended?: boolean;
+  /** An agent who has not accepted the invitation yet. */
+  invited?: boolean;
   /** Only for recyclers. */
   companyId?: string;
   jobTitle?: string;
@@ -113,6 +132,75 @@ export type StoredPurchase = {
   disposal?: { file: FileDetails; at: number };
 };
 
+/** Who did something, and when. It is saved with every action of an admin. */
+export type AdminStamp = { adminId: string; adminName: string; at: IsoDateTime };
+
+export type StoredPhoto = { type: PhotoType; image: PhotoId };
+
+/** What a person confirmed. Every one is kept, to compare them with what the AI suggested. */
+export type StoredReview = AdminStamp & {
+  model: DeviceModel;
+  damage: DamageId[];
+  suggestion?: Assessment['suggestion'];
+};
+
+/** As `Submission` in the mobile app, with what only an admin sees. */
+export type StoredSubmission = {
+  reference: string;
+  /** One higher after every change, whoever made it. */
+  version: number;
+  /** Only when the last change was made by an admin. */
+  lastAction?: AdminStamp;
+  customer: { id: string; name: string; phone: string };
+  device: { category: DeviceCategory; name: string };
+  photos: StoredPhoto[];
+  /** What the AI answered. Nothing changes it later. */
+  assessment?: Pick<Assessment, 'suggestion'> & { damage: DamageId[] };
+  status: SubmissionStatus;
+  createdAt: IsoDateTime;
+  reviewReason?: 'requested' | 'noPrice' | 'differentModel' | 'noValidPrice';
+  photoRequest?: PhotoRequest;
+  /** Every review. The last one counts, unless an agent found another model after it. */
+  reviews: StoredReview[];
+  offer?: Offer;
+  /** A new price after the visit of an agent. */
+  revisedOffer?: { amount: Pkr; decision: 'pending' | 'approved' | 'declined' };
+  pickup?: Pickup & { locationAskedAt?: IsoDateTime };
+  payment?: Payment & { by: AdminStamp };
+  declined?: Declined;
+  cancelled?: { at: IsoDateTime; reason?: string };
+  statusHistory: { status: SubmissionStatus; at: IsoDateTime }[];
+};
+
+/** A visit that ended without the device. The submission no longer has its pickup. */
+export type StoredVisit = {
+  id: string;
+  reference: string;
+  outcome: VisitOutcome;
+  /** As it was during the visit. */
+  pickup: Pickup;
+  agentName: string;
+  deviceName: string;
+  customerName: string;
+  closedAt: IsoDateTime;
+  note?: string;
+  agreedAmount?: Pkr;
+  /** Only for a different model. */
+  found?: { model: DeviceModel; photos: StoredPhoto[]; damage: DamageId[] };
+};
+
+export type StoredBankAccount = {
+  customerId: string;
+  accountTitle: string;
+  bankName: string;
+  /** Never in a list, an address or a log message. `api/payouts.ts` records who sees it. */
+  iban: string;
+  /** One higher when the customer replaces it. */
+  version: number;
+  /** When it was last replaced. Missing for the first one. */
+  changedAt?: IsoDateTime;
+};
+
 export type Database = {
   accounts: StoredAccount[];
   companies: StoredCompany[];
@@ -123,6 +211,17 @@ export type Database = {
   auctions: StoredAuction[];
   invoices: StoredInvoice[];
   purchases: StoredPurchase[];
+  submissions: StoredSubmission[];
+  visits: StoredVisit[];
+  bankAccounts: StoredBankAccount[];
+  /** Who saw which IBAN. */
+  ibanViews: (AdminStamp & { reference: string })[];
+  /** What admins did, for the history of a record. */
+  actions: (AdminStamp & { reference: string; title: string; caption?: string })[];
+  /** The devices at the warehouse that are not in a lot yet. */
+  stock: { reference: string; category: DeviceCategory; receivedAt: IsoDateTime }[];
+  /** Set on the demo page, to see why there is no price. */
+  rates?: 'outdated' | 'missing' | 'low';
   /** Set on the demo page, to see an invoice that waits for the card provider. */
   holdsCardConfirmations?: boolean;
 };
@@ -184,6 +283,12 @@ function isDatabase(saved: unknown): saved is Database {
     'auctions',
     'invoices',
     'purchases',
+    'submissions',
+    'visits',
+    'bankAccounts',
+    'ibanViews',
+    'actions',
+    'stock',
   ];
   return (
     typeof saved === 'object' &&

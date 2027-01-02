@@ -52,3 +52,8 @@ export const handoverTones: Record<HandoverStage, StatusTone> = {
   recycled: 'default',
   none: 'neutral',
 };
+
+/** On the day of the pickup a collected device is finished, as in the designs. */
+export function getPickupTone(status: SubmissionStatus): StatusTone {
+  return status === 'deviceVerified' ? 'success' : submissionStatusTones[status];
+}

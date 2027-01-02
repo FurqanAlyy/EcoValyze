@@ -1,0 +1,112 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-l);
+  font-variant-numeric: tabular-nums;
+}
+.title {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+.links {
+  display: flex;
+  gap: var(--space-l);
+}
+.nothing {
+  padding: var(--space-m) 0;
+  color: var(--text-secondary);
+}
+.rows {
+  border-bottom: 1px solid var(--border);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+  min-height: var(--row-height);
+  border-top: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.count {
+  flex: none;
+  width: 28px;
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+}
+.name {
+  flex: 0 1 300px;
+  font-weight: var(--medium);
+}
+.detail {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+}
+.overdue .count,
+.overdue .name {
+  color: var(--error);
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 48px;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
+}
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+.auction {
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+}
+.price {
+  font-size: var(--size-price);
+  font-weight: var(--semibold);
+  line-height: var(--line-price);
+  letter-spacing: -0.02em;
+}
+.quiet {
+  color: var(--text-secondary);
+}
+.strong {
+  font-weight: var(--semibold);
+}
+.warehouse {
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--border);
+}
+.missing {
+  color: var(--warning);
+  font-weight: var(--medium);
+}
+/* There is no room for two columns. */
+@media (max-width: 1359px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xxl);
+  }
+  .side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+  }
+  .warehouse {
+    padding-top: 0;
+    border-top: 0;
+  }
+}

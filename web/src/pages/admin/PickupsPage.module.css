@@ -1,0 +1,113 @@
+.picker {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-m);
+}
+.date {
+  flex: 0 0 180px;
+}
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
+}
+.day[aria-busy='true'] {
+  opacity: 0.5;
+}
+.table {
+  composes: table from '../../components/DataTable.module.css';
+}
+.table .visible {
+  overflow: visible;
+}
+.table .group {
+  height: 48px;
+  padding: 0;
+  color: var(--text);
+  font-size: var(--size-body);
+}
+.groupRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  line-height: var(--line-body);
+}
+.groupName {
+  font-weight: var(--semibold);
+}
+.groupInfo {
+  flex: 1;
+  color: var(--text-secondary);
+}
+.quiet {
+  color: var(--text-secondary);
+}
+.warning {
+  color: var(--warning);
+}
+.missing {
+  color: var(--warning);
+  font-weight: var(--medium);
+}
+.open {
+  composes: open from '../../components/DataTable.module.css';
+}
+.small {
+  height: var(--control-small);
+  padding: 0 32px 0 10px;
+}
+.smallChevron {
+  top: 8px;
+  right: 8px;
+}
+.fix {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-l);
+}
+.stops {
+  margin-top: calc(-1 * var(--space-xs));
+}
+.stop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.stopNumber {
+  flex: none;
+  width: 16px;
+  font-weight: var(--semibold);
+}
+.stopName {
+  flex: 1;
+  min-width: 0;
+}
+.caption {
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  line-height: var(--line-caption);
+}
+.map {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+.location {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-m);
+}
+.buttons {
+  display: flex;
+  gap: var(--space-m);
+}
+.title {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}

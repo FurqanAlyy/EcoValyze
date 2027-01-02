@@ -13,8 +13,9 @@ type SimpleTableProps = {
     /** Only screen readers hear it, such as above a button. */
     hideHeader?: boolean;
   }[];
-  /** The first cell of a row is its key, so it must be a unique text. */
+  /** The first cell of a row is its key, so it must be a unique text, or pass `rowKeys`. */
   rows: readonly (readonly [string, ...ReactNode[]])[];
+  rowKeys?: readonly string[];
   /** The last row, such as the totals. */
   footer?: readonly ReactNode[];
   /** Shows the text of the first cell in another way, such as a link. */
@@ -24,7 +25,7 @@ type SimpleTableProps = {
 };
 
 /** A short table without search or pages. */
-export function SimpleTable({ label, columns, rows, footer, renderFirst, rowHeight }: SimpleTableProps) {
+export function SimpleTable({ label, columns, rows, rowKeys, footer, renderFirst, rowHeight }: SimpleTableProps) {
   return (
     <table
       aria-label={label}
@@ -45,8 +46,8 @@ export function SimpleTable({ label, columns, rows, footer, renderFirst, rowHeig
         </tr>
       </thead>
       <tbody>
-        {rows.map((cells) => (
-          <tr key={cells[0]}>
+        {rows.map((cells, rowIndex) => (
+          <tr key={rowKeys?.[rowIndex] ?? cells[0]}>
             {cells.map((cell, index) => (
               <td
                 key={columns[index]?.header}

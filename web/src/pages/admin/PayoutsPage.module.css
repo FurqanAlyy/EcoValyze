@@ -1,0 +1,43 @@
+.amount {
+  font-weight: var(--semibold);
+}
+.noMatch {
+  padding: var(--space-xl) 0;
+  color: var(--text-secondary);
+}
+.total {
+  display: flex;
+  flex-direction: column;
+}
+.price {
+  font-size: var(--size-price);
+  font-weight: var(--semibold);
+  line-height: var(--line-price);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.quiet {
+  color: var(--text-secondary);
+}
+.account {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--space-l);
+}
+.caption {
+  margin-top: calc(-1 * var(--space-m));
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  line-height: var(--line-caption);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+.title {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}

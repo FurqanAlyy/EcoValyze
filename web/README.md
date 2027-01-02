@@ -1,6 +1,6 @@
 # EcoValyze web
 
-React app for admins and recyclers. Frontend only, with sample data. So far it has log in, password reset, company registration, verification status, and the whole recycler side: auctions, invoices and payment, purchases and the company profile. The admin pages are placeholders.
+React app for admins and recyclers. Frontend only, with sample data. So far it has log in, password reset, company registration, verification status, and the whole recycler side, and four admin pages: overview, submissions with manual review, pickups and payouts. The other admin pages are placeholders.
 
 ## Run
 
@@ -13,7 +13,7 @@ Then open http://localhost:5173.
 
 Two pages exist only in development:
 
-- `/dev/data`: reset the demo data, approve or reject a company, suspend an account and open reset links, because no email is sent. For live auctions: restart them, jump to the next price drop, let another company win, stop or close one. For payments: verify or refuse a transfer, hold or send the card provider's confirmation, make a payment overdue, extend the deadline, cancel a sale and release a lot. For a company: expire its environmental approval, and approve or refuse a replaced document
+- `/dev/data`: for the admin pages, add a submission that needs review, let an agent start or verify a device or find a different model, let another admin act first, change a customer's bank account, set the material rates, make a transfer overdue and clear everything that needs attention. Also reset the demo data, approve or reject a company, suspend an account and open reset links, because no email is sent. For live auctions: restart them, jump to the next price drop, let another company win, stop or close one. For payments: verify or refuse a transfer, hold or send the card provider's confirmation, make a payment overdue, extend the deadline, cancel a sale and release a lot. For a company: expire its environmental approval, and approve or refuse a replaced document
 - `/dev/components`: every component in every state
 
 ## Sample accounts
@@ -21,12 +21,15 @@ Two pages exist only in development:
 Every password is `Lahore2026`.
 
 - **Admin:** Hina Tariq, `hina.tariq@ecovalyze.example`
+- **Second admin:** Asad Mehdi, `asad.mehdi@ecovalyze.example`
 - **Approved recycler:** Kamran Sheikh, `kamran.sheikh@chenabmetal.example`
 - **Second approved recycler:** Shazia Latif, `shazia.latif@indusrecovery.example`
 - **Pending recycler:** Nadia Rehman, `nadia.rehman@sutlejalloys.example`
 - **Rejected recycler:** Faisal Ghani, `faisal.ghani@ravitraders.example`
 - **Suspended agent:** Naveed Akhtar, `naveed.akhtar@ecovalyze.example`
 - **Agent, mobile app only:** Bilal Ahmed, `bilal.ahmed@ecovalyze.example`
+- **Agent, mobile app only:** Adeel Raza, `adeel.raza@ecovalyze.example`
+- **Invited agent:** Sadia Akram, `sadia.akram@ecovalyze.example`
 - **Consumer, mobile app only:** Ayesha Khan, `ayesha.khan@example.com`
 
 To try errors: `offline@example.com` has no connection, and a file named `fail.pdf` does not upload.
@@ -51,6 +54,12 @@ To try errors: `offline@example.com` has no connection, and a file named `fail.p
 - **Printable pages:** downloads are pages to print or save as a PDF, marked "Sample" while the mock is in use. Their links use `rel="opener"`, because a new tab only gets the session that way.
 - **Files:** only the name, type and size are kept, so a sent receipt or disposal document cannot be opened again.
 - **Messages:** the notification settings are saved, but the mock sends no email or SMS.
+- **Admin APIs:** every one goes through `readAsAdmin` or `changeAsAdmin` in `api/mock/admin.ts`, which check the session and save who did it and when.
+- **Two admins at once:** every submission has a version. An action sends the version it saw, and is refused when that changed. The backend needs one atomic update that only matches that version, and a unique index on the payout reference.
+- **Prices:** `api/mock/rates.ts` has the rates and rules of the mobile app. The page never sends a price, only the one it showed, to compare.
+- **AI accuracy:** each review keeps what the AI suggested beside what the admin confirmed.
+- **IBAN:** only the answer of `showIban` has it, and every view or copy is saved first. Never put it in a list, an address or a log message. All sample IBANs start with `PK00 TEST` and cannot exist.
+- **Admin actions and the mobile app:** both apps have their own sample data until there is a backend, so an offer sent here does not appear in the mobile app.
 - **Live auctions:** when none is left, the mock opens new ones with new lot numbers. A sold lot is never sold again.
 - **Shared with mobile:** `utils/formatPkr`, `utils/pakistanTime`, `types/result`, `types/pickup`, `types/submission`, `utils/validation`, `utils/formatPhone` and `hooks/useRequest` must stay the same as in `mobile/`. A test compares them, so it needs the `mobile/` folder.
 - **Lists:** pass `useListParams` options that are made once, outside the component. It keeps the search, tab, filters, sort, page and open record in the address. Functions in `src/api` do the searching and paging. `DataTable` only shows the result.

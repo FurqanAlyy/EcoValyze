@@ -13,34 +13,34 @@ type MenuItem = {
 type MenuGroup = { title?: string; items: readonly MenuItem[] };
 
 export const adminMenu: readonly MenuGroup[] = [
-  { items: [{ label: 'Overview', icon: 'overview', path: '/admin/overview' }] },
+  { items: [{ label: 'Overview', icon: 'overview', path: addresses.adminOverview }] },
   {
     title: 'Operations',
     items: [
-      { label: 'Submissions', icon: 'submissions', path: '/admin/submissions' },
-      { label: 'Pickups', icon: 'pickups', path: '/admin/pickups' },
-      { label: 'Payouts', icon: 'payouts', path: '/admin/payouts' },
+      { label: 'Submissions', icon: 'submissions', path: addresses.submissions },
+      { label: 'Pickups', icon: 'pickups', path: addresses.pickups },
+      { label: 'Payouts', icon: 'payouts', path: addresses.payouts },
     ],
   },
   {
     title: 'Warehouse',
     items: [
-      { label: 'Inventory', icon: 'inventory', path: '/admin/inventory' },
+      { label: 'Inventory', icon: 'inventory', path: addresses.inventory },
       { label: 'Bulk lots', icon: 'lots', path: '/admin/lots' },
     ],
   },
   {
     title: 'Sales',
     items: [
-      { label: 'Auctions', icon: 'auctions', path: '/admin/auctions' },
-      { label: 'Recycler payments', icon: 'receipt', path: '/admin/payments' },
+      { label: 'Auctions', icon: 'auctions', path: addresses.adminAuctions },
+      { label: 'Recycler payments', icon: 'receipt', path: addresses.recyclerPayments },
     ],
   },
   {
     title: 'People',
     items: [
       { label: 'Users and agents', icon: 'users', path: '/admin/users' },
-      { label: 'Recyclers', icon: 'company', path: '/admin/recyclers' },
+      { label: 'Recyclers', icon: 'company', path: addresses.recyclers },
     ],
   },
   {

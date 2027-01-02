@@ -1,4 +1,4 @@
-import { useId, type TextareaHTMLAttributes } from 'react';
+import { useId, type Ref, type TextareaHTMLAttributes } from 'react';
 
 import { classNames } from '@/utils/classNames';
 
@@ -9,6 +9,7 @@ type TextAreaFieldProps = FieldTexts &
   Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className' | 'style' | 'id' | 'onChange'> & {
     value: string;
     onChange: (value: string) => void;
+    ref?: Ref<HTMLTextAreaElement>;
   };
 
 export function TextAreaField({

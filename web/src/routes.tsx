@@ -9,6 +9,10 @@ import {
 } from '@/auth/access';
 import { LoggedOutOnly, ProtectedLayout, StartPage } from '@/auth/guards';
 import { adminMenu } from '@/components/menus';
+import { OverviewPage } from '@/pages/admin/OverviewPage';
+import { PayoutsPage } from '@/pages/admin/PayoutsPage';
+import { PickupsPage } from '@/pages/admin/PickupsPage';
+import { SubmissionsPage } from '@/pages/admin/SubmissionsPage';
 import { LogInPage } from '@/pages/auth/LogInPage';
 import { NewPasswordPage } from '@/pages/auth/NewPasswordPage';
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
@@ -26,6 +30,13 @@ import { ContactStep } from '@/pages/register/ContactStep';
 import { DocumentsStep } from '@/pages/register/DocumentsStep';
 import { RegisterLayout } from '@/pages/register/RegisterLayout';
 import { SampleProviderPage } from '@/pages/SampleProviderPage';
+
+const builtAdminPages: readonly string[] = [
+  addresses.adminOverview,
+  addresses.submissions,
+  addresses.pickups,
+  addresses.payouts,
+];
 
 /** Real pages replace the placeholders, at the same addresses. */
 export const routes: RouteObject[] = [
@@ -51,8 +62,13 @@ export const routes: RouteObject[] = [
     element: <ProtectedLayout key="admin" role="admin" />,
     children: [
       { index: true, element: <StartPage /> },
+      { path: addresses.adminOverview, element: <OverviewPage /> },
+      { path: addresses.submissions, element: <SubmissionsPage /> },
+      { path: addresses.pickups, element: <PickupsPage /> },
+      { path: addresses.payouts, element: <PayoutsPage /> },
       ...adminMenu
         .flatMap(({ items }) => items)
+        .filter(({ path }) => !builtAdminPages.includes(path))
         .map(({ label, path }) => ({ path, element: <PlaceholderPage title={label} /> })),
       { path: '*', element: <NotFoundInLayout /> },
     ],

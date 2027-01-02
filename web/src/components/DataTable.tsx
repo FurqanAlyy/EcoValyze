@@ -21,6 +21,8 @@ export type Column<Row> = {
   header: string;
   /** A share of the table, such as "20%". */
   width: string;
+  /** On a narrow screen, where other columns are left out. */
+  smallWidth?: string;
   align?: 'right';
   /** The API can sort by it. The ID of the column is sent. */
   sortable?: boolean;
@@ -48,12 +50,13 @@ type DataTableProps<Row> = {
   /** Shows the reference in another way than a button that opens the panel. */
   renderId?: (row: Row) => ReactNode;
   /** Header and width of that first column. */
-  idColumn: { header: string; width: string; sortable?: boolean };
+  idColumn: { header: string; width: string; smallWidth?: string; sortable?: boolean };
   /** The search, filters and page, which are in the address. */
   list: ReturnType<typeof useListParams>;
   /** The rows from the API. The table never searches, sorts or counts them itself. */
   response: ReturnType<typeof useApiData<ListPage<Row>, string>>;
-  searchPlaceholder: string;
+  /** Without it there is no search. */
+  searchPlaceholder?: string;
   filters?: readonly TableFilter[];
   tabs?: { label: string; items: readonly Pick<Tab, 'id' | 'label'>[] };
   /** When nothing was added yet. */
@@ -85,6 +88,10 @@ export function DataTable<Row>({
   const { result, lastResult } = response;
   const loading = response.loading && !response.refreshing;
 
+  const fit = <Item extends { width: string; smallWidth?: string }>({
+    smallWidth,
+    ...item
+  }: Item) => ({ ...item, width: isWide ? item.width : (smallWidth ?? item.width) });
   const shownColumns = columns.filter(
     ({ hideWhen }) =>
       !(hideWhen === 'small' && !isWide) && !(hideWhen && isWide && openId !== null),
@@ -117,9 +124,9 @@ export function DataTable<Row>({
         <thead>
           <tr>
             {leadingColumn ? <HeaderCell {...leadingColumn} onSort={list.setSort} /> : null}
-            <HeaderCell {...idColumn} id="reference" sort={query.sort} onSort={list.setSort} />
+            <HeaderCell {...fit(idColumn)} id="reference" sort={query.sort} onSort={list.setSort} />
             {shownColumns.map((column) => (
-              <HeaderCell key={column.id} {...column} sort={query.sort} onSort={list.setSort} />
+              <HeaderCell key={column.id} {...fit(column)} sort={query.sort} onSort={list.setSort} />
             ))}
           </tr>
         </thead>
@@ -164,6 +171,7 @@ export function DataTable<Row>({
   const isLastPage = !visible || visible.page * visible.pageSize >= visible.total;
   return (
     <>
+      {searchPlaceholder ? (
       <div className={styles.toolbar}>
         <div className={styles.search}>
           <SearchField
@@ -183,6 +191,7 @@ export function DataTable<Row>({
           </div>
         ))}
       </div>
+      ) : null}
       <div className={styles.list}>
         {tabs ? (
           <Tabs

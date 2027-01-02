@@ -5,7 +5,7 @@ import type { HandoverStage } from '@/types/purchase';
 import type { Database, StoredInvoice, StoredPayment, StoredPurchase } from './database';
 
 /** The sample account of the designs. */
-export const bankAccount = { name: 'EcoValyze, Meezan Bank', iban: 'PK93 MEZN 0000 0012 3456 7890' };
+export const bankAccount = { name: 'EcoValyze, Meezan Bank', iban: 'PK00 TEST 0000 0012 3456 7890' };
 
 /** A card payment counts from the moment that the provider confirms it. */
 export function isVerified(payment: StoredPayment, now: number): boolean {

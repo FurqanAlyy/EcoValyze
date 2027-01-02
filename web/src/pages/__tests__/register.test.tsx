@@ -278,7 +278,7 @@ describe('submitting', () => {
     await press(app, 'Submit for review');
     await screen.findByText('We are checking your documents');
     expect(getNewCompanies()).toHaveLength(1);
-    expect(readSaved().accounts).toHaveLength(9);
+    expect(readSaved().accounts).toHaveLength(12);
   });
 
   test('an NTN that was taken meanwhile goes back to its field', async () => {

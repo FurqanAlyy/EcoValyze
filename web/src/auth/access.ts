@@ -8,6 +8,13 @@ export const addresses = {
   registerContact: '/register/contact',
   registerDocuments: '/register/documents',
   adminOverview: '/admin/overview',
+  submissions: '/admin/submissions',
+  pickups: '/admin/pickups',
+  payouts: '/admin/payouts',
+  inventory: '/admin/inventory',
+  adminAuctions: '/admin/auctions',
+  recyclerPayments: '/admin/payments',
+  recyclers: '/admin/recyclers',
   auctions: '/recycler/auctions',
   purchases: '/recycler/purchases',
   /** The addresses below these two are for one invoice or document. */

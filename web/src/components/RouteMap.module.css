@@ -1,0 +1,55 @@
+.map {
+  flex: none;
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-sheet);
+  background: var(--surface);
+}
+.line {
+  stroke: var(--text);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.past {
+  stroke: var(--line-strong);
+}
+.map circle {
+  stroke: var(--background);
+  stroke-width: 2;
+}
+.number {
+  fill: var(--on-primary);
+  font-size: var(--size-body);
+  font-weight: var(--semibold);
+  text-anchor: middle;
+}
+.area {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 4;
+  paint-order: stroke;
+  font-size: var(--size-caption);
+  font-weight: var(--semibold);
+  text-anchor: middle;
+}
+.later circle {
+  fill: var(--primary);
+}
+.marked circle {
+  fill: var(--accent);
+}
+.done circle {
+  fill: var(--background);
+  stroke: var(--text-secondary);
+}
+.done .number {
+  fill: var(--text);
+}
+.missing circle {
+  fill: var(--background);
+  stroke: var(--warning);
+  stroke-dasharray: 5 5;
+}
+.missing .number {
+  fill: var(--warning);
+}

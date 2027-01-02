@@ -4,4 +4,12 @@ export const messages = {
   emailInUse: 'This email already has an account. Log in or use another email.',
   uploadFailed: 'The connection was lost. Choose the file again.',
   tryAgain: 'Something changed while you were working. Check the page and try again.',
+  priceChanged: 'The rates or the choices changed, so the price is different now. Check it again.',
 } as const;
+
+/** Another person was first, so nothing was done. Without a name it was a customer or an agent. */
+export function describeHandled(by: string | undefined): string {
+  return by
+    ? `This was already handled by ${by}.`
+    : 'The customer or the agent changed this in the meantime. Check it again.';
+}

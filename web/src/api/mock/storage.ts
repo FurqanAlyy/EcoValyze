@@ -3,7 +3,7 @@
 const databaseName = 'ecovalyze.demo';
 const storeName = 'data';
 /** Change the number when the shape changes. The sample data is then made again. */
-const key = 'v3';
+const key = 'v4';
 const channelName = 'ecovalyze.demo.changes';
 
 let connection: Promise<IDBDatabase> | undefined;

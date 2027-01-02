@@ -14,6 +14,7 @@ import type {
 } from './database';
 import { atTime, getDay } from './dates';
 import { createNotifications } from './notifications';
+import { createSubmissions } from './seedSubmissions';
 
 export function createSampleData(now: Date): Database {
   const companies = createCompanies(now);
@@ -24,6 +25,7 @@ export function createSampleData(now: Date): Database {
     resets: [],
     uploads: [],
     ...createAuctions(now, companies),
+    ...createSubmissions(now),
   };
 }
 
@@ -39,6 +41,17 @@ function createAccounts(): StoredAccount[] {
       password: {
         salt: '2e798728c900f364f776cbf676fc4741',
         hash: '5450d1a710df50a4042e4dd2aab14a8e13dc476491d343d7ab436db5bd941e66',
+      },
+    },
+    {
+      id: 'admin-2',
+      fullName: 'Asad Mehdi',
+      email: 'asad.mehdi@ecovalyze.example',
+      phone: '03010000002',
+      role: 'admin',
+      password: {
+        salt: '89bb311c77ed6723175863de466d5fb5',
+        hash: 'c414cd731614622ae0836fd109c0ec0bb2bd2fb60639b8319317199020efc70c',
       },
     },
     {
@@ -115,6 +128,29 @@ function createAccounts(): StoredAccount[] {
         salt: '7461c84a10f46de8d58b070041db302f',
         hash: 'dbc7a8834a5b4e17fd9573af68ab6fcc2244793bf3149dac57ab4c8148ab5edb',
       },
+    },
+    {
+      id: 'agent-121',
+      fullName: 'Adeel Raza',
+      email: 'adeel.raza@ecovalyze.example',
+      phone: '03010000121',
+      role: 'agent',
+      password: {
+        salt: '2fe25aa16ef54f31ab183067af210293',
+        hash: '1b65313494c470affe27bcd3a2e5a8a85e050981c7bdba7b4f56533baa5f3c6a',
+      },
+    },
+    {
+      id: 'agent-124',
+      fullName: 'Sadia Akram',
+      email: 'sadia.akram@ecovalyze.example',
+      phone: '03010000124',
+      role: 'agent',
+      password: {
+        salt: 'a663a5ed48640fd887e52e4063f4e9d5',
+        hash: '5c91a8a4dd4a78c40da003d435f3b47ab4682184080447ac877b71cacb7f35de',
+      },
+      invited: true,
     },
     {
       id: 'customer-1207',

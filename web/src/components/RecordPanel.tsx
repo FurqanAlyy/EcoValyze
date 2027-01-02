@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { isValidElement, type ReactElement, type ReactNode } from 'react';
 
 import { useLiveData } from '@/hooks/useLiveData';
 import type { Result } from '@/types/result';
@@ -21,12 +21,13 @@ type RecordPanelProps<Data> = {
   /** What one record is called, such as "submission". */
   noun: string;
   onClose: () => void;
-  children: (data: Data, reload: () => void) => RecordContent;
+  /** What the panel shows. A form with buttons in the footer returns its own `SidePanel`. */
+  children: (data: Data, reload: () => void) => RecordContent | ReactElement;
 };
 
 /**
- * Loads the record in the address and shows it, and again when something changed. The address can also name one that is not
- * there.
+ * Loads the record in the address and shows it, and again when something changed. The address can
+ * also name one that is not there.
  */
 export function RecordPanel<Data>({
   recordId,
@@ -47,7 +48,9 @@ export function RecordPanel<Data>({
     );
   }
   if (result.ok) {
-    const { content, ...texts } = children(result.data, reload);
+    const shown = children(result.data, reload);
+    if (isValidElement(shown)) return shown;
+    const { content, ...texts } = shown;
     return (
       <SidePanel {...panel} {...texts}>
         {content}
