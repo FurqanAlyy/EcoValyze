@@ -1,6 +1,18 @@
 const maxBytes = 10 * 1024 * 1024;
 export const acceptedFiles = '.pdf,.jpg,.jpeg,.png';
 
+export const acceptedPhotos = '.jpg,.jpeg,.png';
+/** What a field takes. A condition or a seal can only be seen on a photo. */
+export type FileKind = 'document' | 'photo';
+const kindTexts: Record<FileKind, string> = {
+  document: 'Choose a PDF, JPG or PNG.',
+  photo: 'Choose a JPG or PNG photo.',
+};
+
+export function isPhoto({ name }: { name: string }): boolean {
+  return /\.(jpe?g|png)$/i.test(name);
+}
+
 /** The first bytes of each accepted type. */
 const signatures = {
   pdf: [0x25, 0x50, 0x44, 0x46, 0x2d],
@@ -12,8 +24,11 @@ const signatures = {
  * Checks the name, the size and the first bytes of a document, because a name can be wrong. Returns
  * the message to show, or undefined when it is fine.
  */
-export async function checkFile(file: File): Promise<string | undefined> {
-  const problem = checkNameAndSize(file);
+export async function checkFile(
+  file: File,
+  kind: FileKind = 'document',
+): Promise<string | undefined> {
+  const problem = checkNameAndSize(file, kind);
   if (problem) return problem;
   const extension = file.name.split('.').at(-1)?.toLowerCase();
   const signature = signatures[extension === 'pdf' || extension === 'png' ? extension : 'jpg'];
@@ -21,17 +36,20 @@ export async function checkFile(file: File): Promise<string | undefined> {
   const name = extension === 'pdf' ? 'PDF' : extension === 'png' ? 'PNG' : 'JPG';
   return signature.every((byte, index) => bytes[index] === byte)
     ? undefined
-    : `This is not a real ${name} file. Choose a PDF, JPG or PNG.`;
+    : `This is not a real ${name} file. ${kindTexts[kind]}`;
 }
 
-export function checkNameAndSize({ name, size }: Pick<File, 'name' | 'size'>): string | undefined {
-  if (!/\.(pdf|jpe?g|png)$/i.test(name)) {
+export function checkNameAndSize(
+  { name, size }: Pick<File, 'name' | 'size'>,
+  kind: FileKind = 'document',
+): string | undefined {
+  if (!isPhoto({ name }) && !(kind === 'document' && /\.pdf$/i.test(name))) {
     const dot = name.lastIndexOf('.');
     const what =
       dot > 0
         ? `${name.slice(dot).toLowerCase()} files are not accepted.`
         : 'This file type is not accepted.';
-    return `${what} Choose a PDF, JPG or PNG.`;
+    return `${what} ${kindTexts[kind]}`;
   }
   return size > maxBytes ? 'This file is over 10 MB. Choose a smaller one.' : undefined;
 }

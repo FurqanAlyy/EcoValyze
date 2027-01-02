@@ -13,10 +13,8 @@ import type {
 import type { Result } from '@/types/result';
 
 import { findCurrentCompany } from './mock/access';
-import { getCustody } from './mock/auctions';
 import { getServerTime } from './mock/clock';
 import { readDatabase, updateDatabase, type Database } from './mock/database';
-import { createDevices, sampleLots } from './mock/lots';
 import {
   findInvoice,
   getHandover,
@@ -27,6 +25,7 @@ import {
 } from './mock/payments';
 import { queryList } from './mock/queryList';
 import { fail, isOffline, mockDelay, succeed } from './mock/server';
+import { getAuctionedLot } from './mock/warehouse';
 
 type ReadError = 'notFound' | 'notAllowed' | 'network';
 
@@ -86,10 +85,10 @@ export async function getPurchase(lot: string): Promise<Result<PurchaseDetails, 
   if (!company) return fail('notAllowed');
   const found = findPurchase(database, company.id, lot);
   if (!found) return fail('notFound');
-  const { purchase, invoice, auction, devices } = found;
+  const { purchase, invoice, lot: contents } = found;
   const now = getServerTime();
   const row = toRow(found, now);
-  const { seal, receivedAt, sealedAt } = getCustody(auction);
+  const { seal, receivedAt, sealedAt } = contents.custody;
   const payment = toPaymentDetails(invoice, now);
   const nextChange = getNextInvoiceChange(invoice, now);
   const { collected, disposal } = purchase;
@@ -104,7 +103,7 @@ export async function getPurchase(lot: string): Promise<Result<PurchaseDetails, 
     cancelledAt: invoice.cancelledAt === undefined ? undefined : toIso(invoice.cancelledAt),
     collectedAt: collected && toIso(collected.at),
     disposal: disposal && { fileName: disposal.file.name, sentAt: toIso(disposal.at) },
-    devices,
+    devices: contents.devices,
     serverTime: toIso(now),
     nextChangeAt: nextChange === undefined ? undefined : toIso(nextChange),
   });
@@ -150,7 +149,7 @@ export async function getPrintable(
   if (!company) return fail('notAllowed');
   const found = findPurchase(database, company.id, lot);
   if (!found) return fail('notFound');
-  const { purchase, invoice, auction, devices, sample } = found;
+  const { purchase, invoice, lot: contents } = found;
   const now = getServerTime();
   const status = getInvoiceStatus(invoice, now);
   const { collected } = purchase;
@@ -160,10 +159,10 @@ export async function getPrintable(
     kind,
     lot,
     invoiceId: invoice.id,
-    category: sample.category,
-    deviceCount: devices.length,
-    weightKg: sample.weightKg,
-    seal: getCustody(auction).seal,
+    category: contents.category,
+    deviceCount: contents.devices.length,
+    weightKg: contents.weightKg,
+    seal: contents.custody.seal,
     amount: invoice.amount,
     buyer: invoice.buyer,
     issuedAt: toIso(invoice.issuedAt),
@@ -181,21 +180,20 @@ function findPurchase(database: Database, companyId: string, lot: string) {
   const invoice = findInvoice(database, companyId, (item) => item.lot === lot);
   const auction = database.auctions.find((item) => item.lot === lot);
   if (!purchase || !invoice || !auction) return undefined;
-  const sample = sampleLots[auction.sample];
-  return { purchase, invoice, auction, sample, devices: createDevices(lot, auction.sample) };
+  return { purchase, invoice, lot: getAuctionedLot(database, auction) };
 }
 
 function toRow(
-  { purchase, invoice, sample, devices }: NonNullable<ReturnType<typeof findPurchase>>,
+  { purchase, invoice, lot }: NonNullable<ReturnType<typeof findPurchase>>,
   now: number,
 ): PurchaseRow {
   return {
     lot: purchase.lot,
     invoiceId: invoice.id,
-    category: sample.category,
-    photo: sample.photo,
-    deviceCount: devices.length,
-    weightKg: sample.weightKg,
+    category: lot.category,
+    photo: lot.photo,
+    deviceCount: lot.devices.length,
+    weightKg: lot.weightKg,
     price: purchase.price,
     payment: getInvoiceStatus(invoice, now),
     handover: getHandover(invoice, purchase, now),

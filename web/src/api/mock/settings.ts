@@ -8,8 +8,19 @@ export const settings = {
   stopsPerWindow: 3,
   /** A payout shows a warning when the bank account changed in the last days. */
   accountWarningDays: 7,
-  /** How many smartphones fill a lot. */
-  smartphonesPerLot: 50,
-  /** A reason that the customer sees is at least this long. */
+  /** A lot is ready with this many devices, or this many full days after it opened. */
+  lotSize: 50,
+  lotDays: 30,
+  /** The measured weight of a lot can differ this much from its devices without a note. */
+  sealDifferencePercent: 3,
+  /** How many photos of a seal are kept. */
+  sealPhotos: 4,
+  /** What one device can weigh, in grams. Anything else is a mistake. */
+  deviceWeights: {
+    smartphone: { min: 80, max: 500 },
+    tablet: { min: 200, max: 1200 },
+    laptop: { min: 700, max: 5000 },
+  },
+  /** A reason for a customer, or for opening a seal, is at least this long. */
   reasonLength: 10,
 } as const;

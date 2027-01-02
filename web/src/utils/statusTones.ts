@@ -1,5 +1,6 @@
 import type { CompanyStatus, DocumentStatus } from '@/types/company';
 import type { InvoiceStatus } from '@/types/invoice';
+import type { LotStage } from '@/types/lot';
 import type { HandoverStage } from '@/types/purchase';
 import type { SubmissionStatus } from '@/types/submission';
 
@@ -51,6 +52,16 @@ export const handoverTones: Record<HandoverStage, StatusTone> = {
   collected: 'default',
   recycled: 'default',
   none: 'neutral',
+};
+
+export const lotStageTones: Record<LotStage, StatusTone> = {
+  open: 'default',
+  ready: 'warning',
+  sealed: 'success',
+  scheduled: 'default',
+  live: 'default',
+  sold: 'default',
+  handedOver: 'neutral',
 };
 
 /** On the day of the pickup a collected device is finished, as in the designs. */

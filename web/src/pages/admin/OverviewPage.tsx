@@ -1,5 +1,5 @@
 import { getOverview } from '@/api/overview';
-import { addresses } from '@/auth/access';
+import { addresses, getDeviceAddress, getLotAddress } from '@/auth/access';
 import { PageLayout } from '@/components/AppLayout';
 import { ButtonLink } from '@/components/Button';
 import { Countdown } from '@/components/Countdown';
@@ -93,6 +93,7 @@ function getAttentionRows({
   recyclers,
   payouts,
   transfers,
+  flagged,
   today,
 }: LoadedOverview): AttentionRow[] {
   const rows: AttentionRow[] = [
@@ -140,6 +141,20 @@ function getAttentionRows({
       detail: describePayment(transfers),
       link: transfers.count === 1 ? 'Verify transfer' : 'Verify transfers',
       to: `${addresses.recyclerPayments}?status=verifying`,
+    },
+    {
+      id: 'flagged',
+      count: flagged.count,
+      title: flagged.count === 1 ? 'Device in another condition' : 'Devices in another condition',
+      detail:
+        flagged.count === 1
+          ? `${flagged.tag}, ${flagged.deviceName}, differs from the agent’s record`
+          : 'They differ from the agent’s record',
+      link: 'Check',
+      to:
+        flagged.count === 1 && flagged.tag
+          ? getDeviceAddress(flagged.tag)
+          : `${addresses.inventory}?condition=differs`,
     },
   ];
   return rows.filter(({ count }) => count > 0);
@@ -249,13 +264,13 @@ function AuctionPart({ auction, today, clock }: AuctionPartProps) {
   );
 }
 
-function Warehouse({ smartphones, lotSize }: Overview['warehouse']) {
-  const missing = Math.max(0, lotSize - smartphones);
+function Warehouse({ lot, smartphones, lotSize }: Overview['warehouse']) {
+  const missing = lotSize - smartphones;
   return (
     <section className={classNames(styles.part, styles.warehouse)}>
       <h2 className={styles.title}>Warehouse</h2>
       <div className={styles.sectionHeader}>
-        <TextLink to={`${addresses.inventory}?category=smartphone`}>
+        <TextLink to={lot ? getLotAddress(lot) : addresses.lots}>
           Smartphones for the next lot
         </TextLink>
         <span className={styles.strong}>
@@ -268,9 +283,7 @@ function Warehouse({ smartphones, lotSize }: Overview['warehouse']) {
         max={lotSize}
       />
       <span className={styles.quiet}>
-        {missing > 0
-          ? `${missing} more ${missing === 1 ? 'smartphone fills' : 'smartphones fill'} this lot.`
-          : 'There are enough smartphones for a lot.'}
+        {missing} more {missing === 1 ? 'smartphone fills' : 'smartphones fill'} this lot.
       </span>
     </section>
   );

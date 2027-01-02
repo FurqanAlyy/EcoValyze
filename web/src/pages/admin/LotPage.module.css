@@ -1,0 +1,70 @@
+.columns {
+  display: grid;
+  grid-template-columns: 336px minmax(0, 1fr);
+  gap: 64px;
+}
+.facts,
+.total,
+.section,
+.measures {
+  display: flex;
+  flex-direction: column;
+}
+.facts {
+  gap: var(--space-xl);
+}
+.total {
+  gap: var(--space-m);
+}
+.section {
+  gap: var(--space-s);
+}
+.measures {
+  gap: 14px;
+}
+.measure {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+.measure strong {
+  font-weight: var(--semibold);
+}
+.measure > :last-child {
+  grid-column: 1 / -1;
+}
+.devices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  min-width: 0;
+}
+.price {
+  font-size: var(--size-price);
+  font-weight: var(--semibold);
+  line-height: var(--line-price);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.quiet {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.title {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+/* There is no room for the table beside the facts. */
+@media (max-width: 1359px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xxl);
+  }
+}

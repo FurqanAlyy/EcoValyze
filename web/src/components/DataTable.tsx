@@ -57,6 +57,8 @@ type DataTableProps<Row> = {
   response: ReturnType<typeof useApiData<ListPage<Row>, string>>;
   /** Without it there is no search. */
   searchPlaceholder?: string;
+  /** A heading at the left of the search, when the table is a part of its page. */
+  title?: string;
   filters?: readonly TableFilter[];
   tabs?: { label: string; items: readonly Pick<Tab, 'id' | 'label'>[] };
   /** When nothing was added yet. */
@@ -76,6 +78,7 @@ export function DataTable<Row>({
   list,
   response,
   searchPlaceholder,
+  title,
   filters = [],
   tabs,
   emptyTitle,
@@ -172,7 +175,8 @@ export function DataTable<Row>({
   return (
     <>
       {searchPlaceholder ? (
-      <div className={styles.toolbar}>
+      <div className={classNames(styles.toolbar, title && styles.titled)}>
+        {title ? <h2 className={styles.title}>{title}</h2> : null}
         <div className={styles.search}>
           <SearchField
             value={query.search}

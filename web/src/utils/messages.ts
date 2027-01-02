@@ -4,6 +4,7 @@ export const messages = {
   emailInUse: 'This email already has an account. Log in or use another email.',
   uploadFailed: 'The connection was lost. Choose the file again.',
   tryAgain: 'Something changed while you were working. Check the page and try again.',
+  lotChanged: 'This lot changed in the meantime. Check it again.',
   priceChanged: 'The rates or the choices changed, so the price is different now. Check it again.',
 } as const;
 

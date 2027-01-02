@@ -3,6 +3,8 @@ import type { Pkr } from '@/types/submission';
 
 import type { Database, StoredAuction, StoredCompany } from './database';
 import { atTime, getDay } from './dates';
+import { addSampleLot } from './seedWarehouse';
+import { findLot, getNextLotName, getSeal } from './warehouse';
 
 const minute = 60 * 1000;
 
@@ -78,18 +80,6 @@ export function toBuyer(company: StoredCompany | undefined) {
   return { name, address: `${address}, ${city}`, ntn };
 }
 
-/** Who had the lot before it was sold. */
-export function getCustody({ lot, sealedOn }: StoredAuction) {
-  const sealedDay = new Date(atTime(sealedOn, '12:00'));
-  return {
-    collectedFrom: getDay(sealedDay, -17),
-    collectedTo: getDay(sealedDay, -1),
-    receivedAt: atTime(getDay(sealedDay, -1), '18:20'),
-    sealedAt: atTime(sealedOn, '16:10'),
-    seal: `S-${String(400 + Number(lot.slice(4))).padStart(4, '0')}`,
-  };
-}
-
 export const liveSamples = ['phones50A', 'laptops20A', 'phones40B'] as const;
 type LiveSample = (typeof liveSamples)[number];
 const livePlans: Record<
@@ -102,13 +92,17 @@ const livePlans: Record<
 };
 
 /** Starts on a whole minute, so the times of the drops are exact. */
-export function createLiveAuction(sample: LiveSample, number: number, start: number): StoredAuction {
+export function createLiveAuction(
+  sample: LiveSample,
+  { lot, seal }: Pick<StoredAuction, 'lot' | 'seal'>,
+  start: number,
+): StoredAuction {
   const { prices, every, open } = livePlans[sample];
   const startsAt = Math.floor(start / minute) * minute;
   return {
-    lot: `LOT-${String(number).padStart(4, '0')}`,
-    sample,
-    sealedOn: getDay(new Date(startsAt), -2),
+    lot,
+    seal,
+    demo: sample,
     startsAt,
     closesAt: startsAt + open * minute,
     interval: every * minute,
@@ -120,15 +114,34 @@ export function hasLiveAuction({ auctions }: Database, now: number): boolean {
   return auctions.some((auction) => getPhase(auction, now) === 'live');
 }
 
-/** LOT-0018 is in the admin designs, and is not auctioned yet. */
-const lastDesignNumber = 18;
-
-/** So there is always one live, at any hour. New numbers, so a sold lot is never sold again. */
+/**
+ * So there is always one live, at any hour. A lot that nobody bought starts again. For a sold one
+ * there is a new lot with new devices, so a sold lot is never sold again.
+ */
 export function openNewAuctions(database: Database, now: number): void {
   if (hasLiveAuction(database, now)) return;
-  const numbers = database.auctions.map(({ lot }) => Number(lot.slice(4)));
-  const last = Math.max(lastDesignNumber, ...numbers);
-  database.auctions.push(
-    ...liveSamples.map((sample, index) => createLiveAuction(sample, last + 1 + index, now)),
-  );
+  liveSamples.forEach((sample) => {
+    const unsold = database.auctions.findIndex(
+      (auction) => auction.demo === sample && canStartAgain(database, auction),
+    );
+    const old = database.auctions[unsold];
+    if (old) {
+      database.auctions[unsold] = createLiveAuction(sample, old, now);
+      return;
+    }
+    const number = Number(getNextLotName(database).slice(4));
+    const { lot, seals } = addSampleLot(database, {
+      number,
+      sample,
+      sealedOn: new Date(now - 2 * 24 * 60 * minute),
+    });
+    const seal = seals[0]?.number ?? '';
+    database.auctions.push(createLiveAuction(sample, { lot, seal }, now));
+  });
+}
+
+/** Not sold, and the seal of that auction is still on the lot. */
+function canStartAgain(database: Database, { lot: name, seal, sale }: StoredAuction): boolean {
+  const lot = findLot(database, name);
+  return !sale && lot !== undefined && getSeal(lot)?.number === seal;
 }

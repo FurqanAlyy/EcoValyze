@@ -185,7 +185,7 @@ export function createSubmissions(
   now: Date,
 ): Pick<
   Database,
-  'submissions' | 'visits' | 'bankAccounts' | 'ibanViews' | 'actions' | 'stock'
+  'submissions' | 'visits' | 'bankAccounts' | 'ibanViews' | 'actions'
 > {
   const submissions = samples.map((sample) => createSubmission(sample, now));
   const customers = new Map(submissions.map(({ customer }) => [customer.name, customer]));
@@ -214,11 +214,6 @@ export function createSubmissions(
     }),
     ibanViews: [],
     actions: [],
-    stock: Array.from({ length: 34 }, (_, index) => ({
-      reference: `EV-${20290 + index * 2}`,
-      category: 'smartphone',
-      receivedAt: atTime(getDay(now, -12 + Math.floor(index / 4)), '18:20'),
-    })),
   };
 }
 
@@ -400,6 +395,8 @@ function createSubmission(sample: Sample, now: Date): StoredSubmission {
           ? { amount: 420, decision: 'declined' }
           : undefined,
     pickup,
+    // As in the design. The others are as they were declared.
+    agentCondition: number === 20416 ? 'notWorking' : undefined,
     payment:
       payment && paidAt && offer
         ? {

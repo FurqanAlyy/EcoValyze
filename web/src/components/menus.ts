@@ -26,7 +26,7 @@ export const adminMenu: readonly MenuGroup[] = [
     title: 'Warehouse',
     items: [
       { label: 'Inventory', icon: 'inventory', path: addresses.inventory },
-      { label: 'Bulk lots', icon: 'lots', path: '/admin/lots' },
+      { label: 'Bulk lots', icon: 'lots', path: addresses.lots },
     ],
   },
   {

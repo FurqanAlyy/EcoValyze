@@ -7,13 +7,13 @@ import type {
   NotificationSettings,
 } from '@/types/company';
 import type { VisitOutcome } from '@/types/adminPickup';
+import type { DeviceCondition } from '@/types/auction';
 import type { DamageId } from '@/types/adminSubmission';
 import type {
   Assessment,
   Declined,
   DeviceCategory,
   DeviceModel,
-  IsoDate,
   IsoDateTime,
   Offer,
   Payment,
@@ -26,7 +26,7 @@ import type {
 
 import { getServerTime } from './clock';
 import type { PasswordHash } from './passwords';
-import type { SampleLotId } from './lots';
+import type { LotPhotoId } from './lots';
 import type { PhotoId } from './photos';
 import { createSampleData } from './seed';
 import { change, load, watchOtherTabs } from './storage';
@@ -67,9 +67,10 @@ export type StoredCompany = {
 /** Times are in milliseconds, for working out the price. */
 export type StoredAuction = {
   lot: string;
-  /** Which sample lot has its devices, weight and photos. */
-  sample: SampleLotId;
-  sealedOn: IsoDate;
+  /** The number of the seal on the lot. Its devices, weight and dates come from the lot. */
+  seal: string;
+  /** One of the three that are always there. */
+  demo?: 'phones50A' | 'laptops20A' | 'phones40B';
   startsAt: number;
   closesAt: number;
   startingPrice: Pkr;
@@ -166,6 +167,8 @@ export type StoredSubmission = {
   /** A new price after the visit of an agent. */
   revisedOffer?: { amount: Pkr; decision: 'pending' | 'approved' | 'declined' };
   pickup?: Pickup & { locationAskedAt?: IsoDateTime };
+  /** What the agent found. Missing when it is the same as what was declared. */
+  agentCondition?: DeviceCondition;
   payment?: Payment & { by: AdminStamp };
   declined?: Declined;
   cancelled?: { at: IsoDateTime; reason?: string };
@@ -187,6 +190,58 @@ export type StoredVisit = {
   agreedAmount?: Pkr;
   /** Only for a different model. */
   found?: { model: DeviceModel; photos: StoredPhoto[]; damage: DamageId[] };
+};
+
+export type StoredLot = {
+  lot: string;
+  category: DeviceCategory;
+  /** When its first device was received. */
+  openedAt: IsoDateTime;
+  version: number;
+  lastAction?: AdminStamp;
+  /** The sample photo that recyclers see. */
+  photo: LotPhotoId;
+  /** Each one is kept. The lot is sealed when the last one was not opened. */
+  seals: StoredSeal[];
+};
+
+export type StoredSeal = AdminStamp & {
+  number: string;
+  weightGrams: number;
+  expectedGrams: number;
+  photos: FileDetails[];
+  note?: string;
+  opened?: AdminStamp & { reason: string };
+};
+
+export type StoredDevice = {
+  tag: string;
+  reference: string;
+  lot: string;
+  category: DeviceCategory;
+  model: string;
+  /** What the warehouse confirmed. */
+  condition: DeviceCondition;
+  weightGrams: number;
+  /** What was paid. For a device with a submission, that one has the price and the payment. */
+  price: Pkr;
+  collectedAt: IsoDateTime;
+  received: AdminStamp;
+  requestId?: string;
+  flag?: {
+    agentCondition: DeviceCondition;
+    note: string;
+    photo: FileDetails;
+    checked?: AdminStamp;
+  };
+};
+
+export type StoredCustody = {
+  tag: string;
+  at: IsoDateTime;
+  title: string;
+  by?: string;
+  note?: string;
 };
 
 export type StoredBankAccount = {
@@ -218,8 +273,13 @@ export type Database = {
   ibanViews: (AdminStamp & { reference: string })[];
   /** What admins did, for the history of a record. */
   actions: (AdminStamp & { reference: string; title: string; caption?: string })[];
-  /** The devices at the warehouse that are not in a lot yet. */
-  stock: { reference: string; category: DeviceCategory; receivedAt: IsoDateTime }[];
+  lots: StoredLot[];
+  /** Every device that was ever received. None is removed, so a device is always in one lot. */
+  devices: StoredDevice[];
+  /** Who had a device, and when. Only `addCustody` writes it, and nothing changes or removes it. */
+  custody: StoredCustody[];
+  /** Counts up with every device, so a tag is never used again. */
+  nextTag: number;
   /** Set on the demo page, to see why there is no price. */
   rates?: 'outdated' | 'missing' | 'low';
   /** Set on the demo page, to see an invoice that waits for the card provider. */
@@ -288,7 +348,9 @@ function isDatabase(saved: unknown): saved is Database {
     'bankAccounts',
     'ibanViews',
     'actions',
-    'stock',
+    'lots',
+    'devices',
+    'custody',
   ];
   return (
     typeof saved === 'object' &&

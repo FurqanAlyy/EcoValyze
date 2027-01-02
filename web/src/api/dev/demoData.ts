@@ -2,6 +2,7 @@
 import { getDemoAdmin } from './demoAdmin';
 import { getLiveAuctions } from './demoAuctions';
 import { getDemoInvoices } from './demoPayments';
+import { getDemoWarehouse } from './demoWarehouse';
 import { endSessions, getBuyerBlock } from '@/api/mock/access';
 import { readDatabase, resetDatabase, updateDatabase } from '@/api/mock/database';
 import { getDay } from '@/api/mock/dates';
@@ -14,6 +15,7 @@ export async function getDemoData() {
   const { accounts, companies, resets, holdsCardConfirmations = false } = database;
   return {
     admin: getDemoAdmin(database),
+    warehouse: getDemoWarehouse(database),
     liveAuctions: getLiveAuctions(database),
     invoices: getDemoInvoices(database),
     holdsCardConfirmations,

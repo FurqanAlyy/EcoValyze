@@ -126,3 +126,20 @@
   border-bottom: 0;
   font-weight: var(--semibold);
 }
+/* The heading at the left, and the search at the right. */
+.toolbar.titled {
+  justify-content: space-between;
+}
+.titled .search {
+  flex: 0 1 280px;
+}
+.title {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+/* The last column. Its text goes on a second line when it does not fit. */
+.table .spaced {
+  padding-left: var(--space-l);
+  white-space: normal;
+}

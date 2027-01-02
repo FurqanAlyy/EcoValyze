@@ -70,12 +70,15 @@ export function findUnchanged(
     : toHandled(submission);
 }
 
-export function toHandled({ lastAction }: StoredSubmission): Handled {
+/** Submissions and lots have both of these. */
+type Versioned = { lastAction?: AdminStamp };
+
+export function toHandled({ lastAction }: Versioned): Handled {
   return { ok: false, error: 'handled', by: lastAction?.adminName };
 }
 
 export function toLastAction(
-  { lastAction }: StoredSubmission,
+  { lastAction }: Versioned,
   { adminId }: AdminStamp,
 ): LastAction | undefined {
   if (!lastAction) return undefined;

@@ -179,6 +179,9 @@ export function clearAttention(): Promise<void> {
     const stamp = stampNow();
     findReviews(database).forEach((review) => offerAsOther(database, review, stamp));
     findPayouts(database).forEach((payout) => payAsOther(database, payout, stamp));
+    database.devices.forEach(({ flag }) => {
+      if (flag && !flag.checked) flag.checked = stamp;
+    });
     database.companies.forEach((company) => {
       if (company.status !== 'pending') return;
       company.status = 'approved';

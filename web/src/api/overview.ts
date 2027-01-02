@@ -9,7 +9,6 @@ import { toIsoDate } from '@/utils/pakistanTime';
 import { readAsAdmin } from './mock/admin';
 import { getNextChange, getPhase, getPrices } from './mock/auctions';
 import type { Database } from './mock/database';
-import { createDevices, sampleLots } from './mock/lots';
 import { getInvoiceStatus, getNextInvoiceChange, toIso } from './mock/payments';
 import { findPickups, windowOrder } from './mock/pickupDay';
 import { succeed } from './mock/server';
@@ -23,13 +22,14 @@ import {
   isCollected,
   toTime,
 } from './mock/submissions';
+import { findDevices, findOpenLot, getAuctionedLot, getNextMidnight } from './mock/warehouse';
 
 const shownPickups = 6;
 
 /** Only for admins. Every number is counted from the data at this moment. */
 export function getOverview(): Promise<Result<Overview & ServerMoment, AdminError>> {
   return readAsAdmin(({ database, now }) => {
-    const { auctions, companies, invoices, stock } = database;
+    const { auctions, companies, invoices, devices } = database;
     const today = toIsoDate(new Date(now));
     const reviews = findReviews(database);
     const payouts = findPayouts(database);
@@ -37,7 +37,11 @@ export function getOverview(): Promise<Result<Overview & ServerMoment, AdminErro
       .filter(({ status }) => status === 'pending')
       .sort((a, b) => toTime(a.submittedAt) - toTime(b.submittedAt));
     const pickups = findPickups(database, today);
+    const openLot = findOpenLot(database, 'smartphone', now);
+    const flagged = devices.filter(({ flag }) => flag && !flag.checked);
     const changes = [
+      // A lot can be ready then.
+      getNextMidnight(now),
       ...auctions.map((auction) => getNextChange(auction, now)),
       ...invoices.map((invoice) => getNextInvoiceChange(invoice, now)),
     ].filter((at) => at !== undefined);
@@ -58,6 +62,7 @@ export function getOverview(): Promise<Result<Overview & ServerMoment, AdminErro
       },
       transfers: summarize(database, 'verifying', now),
       overdue: summarize(database, 'overdue', now),
+      flagged: { count: flagged.length, tag: flagged[0]?.tag, deviceName: flagged[0]?.model },
       pickups: {
         total: pickups.length,
         collected: pickups.filter(({ status }) => isCollected(status)).length,
@@ -79,8 +84,9 @@ export function getOverview(): Promise<Result<Overview & ServerMoment, AdminErro
       },
       auction: findAuction(database, now),
       warehouse: {
-        smartphones: stock.filter(({ category }) => category === 'smartphone').length,
-        lotSize: settings.smartphonesPerLot,
+        lot: openLot?.lot,
+        smartphones: openLot ? findDevices(database, openLot.lot).length : 0,
+        lotSize: settings.lotSize,
       },
       today,
       serverTime: toIso(now),
@@ -105,7 +111,8 @@ function summarize(
 }
 
 /** The live one that closes first, otherwise the next one that starts. */
-function findAuction({ auctions }: Database, now: number): Overview['auction'] {
+function findAuction(database: Database, now: number): Overview['auction'] {
+  const { auctions } = database;
   const live = auctions
     .filter((auction) => getPhase(auction, now) === 'live')
     .sort((a, b) => a.closesAt - b.closesAt);
@@ -114,10 +121,11 @@ function findAuction({ auctions }: Database, now: number): Overview['auction'] {
     .sort((a, b) => a.startsAt - b.startsAt);
   const auction = live[0] ?? upcoming[0];
   if (!auction) return undefined;
+  const contents = getAuctionedLot(database, auction);
   const lot = {
     lot: auction.lot,
-    deviceCount: createDevices(auction.lot, auction.sample).length,
-    category: sampleLots[auction.sample].category,
+    deviceCount: contents.devices.length,
+    category: contents.category,
   };
   if (live.length === 0) {
     return {

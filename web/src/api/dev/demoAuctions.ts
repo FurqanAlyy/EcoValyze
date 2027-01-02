@@ -9,6 +9,8 @@ import {
 import { getServerTime } from '@/api/mock/clock';
 import { updateDatabase, type Database, type StoredAuction } from '@/api/mock/database';
 import { getDay } from '@/api/mock/dates';
+import { toDemoLot } from '@/api/mock/seedWarehouse';
+import { findLot } from '@/api/mock/warehouse';
 import type { Pkr } from '@/types/submission';
 
 /** Margalla Recycling. It has no account, so for every recycler it is another company. */
@@ -30,17 +32,22 @@ export function getLiveAuctions({ auctions }: Database): LiveAuction[] {
 /** LOT-0012 to LOT-0014 start as in the designs, and their sales are removed. */
 export function restartLiveAuctions(): Promise<void> {
   return updateDatabase((database) => {
-    const isLive = ({ lot }: { lot: string }) => {
-      const number = Number(lot.slice(4));
-      return (number >= 12 && number <= 14) || number > 18;
-    };
+    const names = liveSamples.map((_, index) => toDemoLot(12 + index));
+    const isOther = ({ lot }: { lot: string }) => names.every((item) => item.lot !== lot);
     const start = getServerTime() - 32 * minute;
+    names.forEach(({ lot, seal }) => {
+      const stored = findLot(database, lot);
+      // Also when it was opened or sealed again.
+      if (stored) {
+        stored.seals = stored.seals.slice(0, 1).map((item) => ({ ...item, number: seal, opened: undefined }));
+      }
+    });
     database.auctions = [
-      ...liveSamples.map((sample, index) => createLiveAuction(sample, 12 + index, start)),
-      ...database.auctions.filter((auction) => !isLive(auction)),
+      ...liveSamples.map((sample, index) => createLiveAuction(sample, toDemoLot(12 + index), start)),
+      ...database.auctions.filter(isOther),
     ];
-    database.invoices = database.invoices.filter((invoice) => !isLive(invoice));
-    database.purchases = database.purchases.filter((purchase) => !isLive(purchase));
+    database.invoices = database.invoices.filter(isOther);
+    database.purchases = database.purchases.filter(isOther);
   });
 }
 

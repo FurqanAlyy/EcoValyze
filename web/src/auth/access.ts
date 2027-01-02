@@ -12,7 +12,9 @@ export const addresses = {
   pickups: '/admin/pickups',
   payouts: '/admin/payouts',
   inventory: '/admin/inventory',
+  lots: '/admin/lots',
   adminAuctions: '/admin/auctions',
+  newAuction: '/admin/auctions/new',
   recyclerPayments: '/admin/payments',
   recyclers: '/admin/recyclers',
   auctions: '/recycler/auctions',
@@ -25,6 +27,10 @@ export const addresses = {
   sampleProvider: '/sample-provider',
 } as const;
 
+export const getLotAddress = (lot: string) => `${addresses.lots}/${lot}`;
+export const getNewAuctionAddress = (lot: string) => `${addresses.newAuction}?lot=${lot}`;
+/** Opens the record of a device beside the list. */
+export const getDeviceAddress = (tag: string) => `${addresses.inventory}?open=${tag}`;
 export const getAuctionAddress = (lot: string) => `${addresses.auctions}/${lot}`;
 export const getInvoiceAddress = (id: string) => `${addresses.invoices}/${id}`;
 /** Opens the record of a lot beside the list. */

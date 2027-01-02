@@ -9,12 +9,23 @@ import phones1 from './photos/phones1.jpg';
 import phones2 from './photos/phones2.jpg';
 import phones3 from './photos/phones3.jpg';
 
+const photos = { phones1, phones2, phones3, laptops1, laptops2, carton };
+export type LotPhotoId = keyof typeof photos;
+/** The main photo of a lot. The database keeps only its name. */
+export const getLotPhoto = (id: LotPhotoId): string => photos[id];
+/** For a lot that was filled in the app. */
+export const defaultPhotos: Record<DeviceCategory, LotPhotoId> = {
+  smartphone: 'phones1',
+  laptop: 'laptops1',
+  tablet: 'carton',
+};
+
 /** How many power on without damage, power on with damage, and do not power on. */
 type Model = [name: string, noDamage: number, damaged: number, notWorking: number];
 type SampleLot = {
   category: DeviceCategory;
   weightKg: number;
-  photo: string;
+  photo: LotPhotoId;
   models: readonly Model[];
 };
 
@@ -50,13 +61,13 @@ const laptops24 = createLaptops([[2, 4, 2], [1, 4, 2], [1, 2, 2], [1, 2, 1]]);
 // prettier-ignore
 const laptops16 = createLaptops([[1, 3, 2], [1, 2, 1], [1, 2, 1], [0, 1, 1]]);
 
-const createPhoneLot = (weightKg: number, photo: string, models = phones50): SampleLot => ({
+const createPhoneLot = (weightKg: number, photo: LotPhotoId, models = phones50): SampleLot => ({
   category: 'smartphone',
   weightKg,
   photo,
   models,
 });
-const createLaptopLot = (weightKg: number, photo: string, models: Model[]): SampleLot => ({
+const createLaptopLot = (weightKg: number, photo: LotPhotoId, models: Model[]): SampleLot => ({
   category: 'laptop',
   weightKg,
   photo,
@@ -64,20 +75,20 @@ const createLaptopLot = (weightKg: number, photo: string, models: Model[]): Samp
 });
 
 export const sampleLots = {
-  phones50A: createPhoneLot(9.2, phones1),
-  laptops20A: createLaptopLot(38.4, laptops1, laptops20),
-  phones40B: createPhoneLot(7.4, phones2, phones40),
-  phones50C: createPhoneLot(9.5, phones3),
-  laptops18: createLaptopLot(33.8, laptops2, laptops18),
-  phones50D: createPhoneLot(9.3, phones2),
-  phones50E: createPhoneLot(9.6, phones2),
-  laptops12: createLaptopLot(22.1, laptops2, laptops12),
-  laptops20B: createLaptopLot(36.8, laptops1, laptops20),
-  phones50F: createPhoneLot(9.1, phones3),
-  laptops24: createLaptopLot(45, laptops2, laptops24),
-  phones50G: createPhoneLot(9.4, phones1),
-  laptops16: createLaptopLot(29.6, laptops2, laptops16),
-  phones40C: createPhoneLot(7.5, phones3, phones40),
+  phones50A: createPhoneLot(9.2, 'phones1'),
+  laptops20A: createLaptopLot(38.4, 'laptops1', laptops20),
+  phones40B: createPhoneLot(7.4, 'phones2', phones40),
+  phones50C: createPhoneLot(9.5, 'phones3'),
+  laptops18: createLaptopLot(33.8, 'laptops2', laptops18),
+  phones50D: createPhoneLot(9.3, 'phones2'),
+  phones50E: createPhoneLot(9.6, 'phones2'),
+  laptops12: createLaptopLot(22.1, 'laptops2', laptops12),
+  laptops20B: createLaptopLot(36.8, 'laptops1', laptops20),
+  phones50F: createPhoneLot(9.1, 'phones3'),
+  laptops24: createLaptopLot(45, 'laptops2', laptops24),
+  phones50G: createPhoneLot(9.4, 'phones1'),
+  laptops16: createLaptopLot(29.6, 'laptops2', laptops16),
+  phones40C: createPhoneLot(7.5, 'phones3', phones40),
 } satisfies Record<string, SampleLot>;
 export type SampleLotId = keyof typeof sampleLots;
 
@@ -97,17 +108,13 @@ export const lotPhotos: Record<'smartphone' | 'laptop' | 'tablet', LotPhoto[]> =
   tablet: [cartonPhoto],
 };
 
-/** Every device of a lot. The table of contents is counted from the same list. */
-export function createDevices(lot: string, sample: SampleLotId): LotDevice[] {
+/** The devices of a sample lot. Mixed, but always in the same way. */
+export function createContents(sample: SampleLotId): Pick<LotDevice, 'model' | 'condition'>[] {
   const devices = sampleLots[sample].models.flatMap(([model, ...counts]) =>
     deviceConditions.flatMap((condition, index) =>
       Array.from({ length: counts[index] ?? 0 }, () => ({ model, condition })),
     ),
   );
-  const first = 19_001 + Number(lot.slice(4)) * 90;
-  // Mixed, but always in the same way. No lot has a multiple of 7 devices.
-  return devices.flatMap((_, index) => {
-    const device = devices[(index * 7) % devices.length];
-    return device ? [{ reference: `EV-${first + index + Math.floor(index / 2)}`, ...device }] : [];
-  });
+  // No lot has a multiple of 7 devices, so each is there once.
+  return devices.flatMap((_, index) => devices[(index * 7) % devices.length] ?? []);
 }

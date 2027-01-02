@@ -30,7 +30,10 @@ export type Overview = {
     | { stage: 'live'; liveCount: number; price: Pkr; next?: { price: Pkr; at: IsoDateTime }; closesAt: IsoDateTime }
     | { stage: 'next'; price: Pkr; startsAt: IsoDateTime }
   );
-  warehouse: { smartphones: number; lotSize: number };
+  /** Devices whose condition differs from the agent's record. The first one when there is only one. */
+  flagged: { count: number; tag?: string; deviceName?: string };
+  /** The open lot for smartphones. Without `lot` the next smartphone starts a new one. */
+  warehouse: { lot?: string; smartphones: number; lotSize: number };
   today: IsoDate;
 };
 

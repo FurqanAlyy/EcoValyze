@@ -3,12 +3,16 @@ import type { RouteObject } from 'react-router';
 import {
   addresses,
   getAuctionAddress,
+  getLotAddress,
   getInvoiceAddress,
   getPrintAddress,
   getProviderAddress,
 } from '@/auth/access';
 import { LoggedOutOnly, ProtectedLayout, StartPage } from '@/auth/guards';
 import { adminMenu } from '@/components/menus';
+import { InventoryPage } from '@/pages/admin/InventoryPage';
+import { LotPage } from '@/pages/admin/LotPage';
+import { LotsPage } from '@/pages/admin/LotsPage';
 import { OverviewPage } from '@/pages/admin/OverviewPage';
 import { PayoutsPage } from '@/pages/admin/PayoutsPage';
 import { PickupsPage } from '@/pages/admin/PickupsPage';
@@ -36,6 +40,8 @@ const builtAdminPages: readonly string[] = [
   addresses.submissions,
   addresses.pickups,
   addresses.payouts,
+  addresses.inventory,
+  addresses.lots,
 ];
 
 /** Real pages replace the placeholders, at the same addresses. */
@@ -66,6 +72,10 @@ export const routes: RouteObject[] = [
       { path: addresses.submissions, element: <SubmissionsPage /> },
       { path: addresses.pickups, element: <PickupsPage /> },
       { path: addresses.payouts, element: <PayoutsPage /> },
+      { path: addresses.inventory, element: <InventoryPage /> },
+      { path: addresses.lots, element: <LotsPage /> },
+      { path: getLotAddress(':lot'), element: <LotPage /> },
+      { path: addresses.newAuction, element: <PlaceholderPage title="Create auction" /> },
       ...adminMenu
         .flatMap(({ items }) => items)
         .filter(({ path }) => !builtAdminPages.includes(path))

@@ -26,6 +26,7 @@ import { AdminTools } from './AdminTools';
 import { AuctionTools } from './AuctionTools';
 import styles from './DemoDataPage.module.css';
 import { PaymentTools } from './PaymentTools';
+import { WarehouseTools } from './WarehouseTools';
 
 /** Does what the admin pages will do later. Other tabs follow at once. */
 export function DemoDataPage() {
@@ -63,6 +64,7 @@ export function DemoDataPage() {
       />
       {note ? <Notice tone="success">{note}</Notice> : null}
       <AdminTools state={data.admin} />
+      <WarehouseTools {...data.warehouse} />
       <AuctionTools auctions={data.liveAuctions} />
       <PaymentTools invoices={data.invoices} holdsConfirmations={data.holdsCardConfirmations} />
       <section className={styles.section}>

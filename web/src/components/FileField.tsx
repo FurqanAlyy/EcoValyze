@@ -1,6 +1,7 @@
 import { useId, type Ref } from 'react';
 
 import type { UploadState } from '@/hooks/useUploads';
+import type { FileKind } from '@/utils/files';
 
 import styles from './Field.module.css';
 import { FileButton } from './FileButton';
@@ -11,6 +12,8 @@ type FileFieldProps = {
   /** Such as "Receipt". */
   label: string;
   state: UploadState;
+  /** Give `useUploads` the same one. */
+  kind?: FileKind;
   /** From the form, such as when the file is missing. */
   error?: string;
   onChoose: (file: File) => void;
@@ -19,7 +22,11 @@ type FileFieldProps = {
 };
 
 /** One file between the other fields of a form. `useUploads` checks and sends it. */
-export function FileField({ label, state, error, onChoose, onCancel, ref }: FileFieldProps) {
+export function FileField({
+  label,
+  state,
+  kind = 'document',
+  error, onChoose, onCancel, ref }: FileFieldProps) {
   const id = useId();
   const { status, problem } = state;
   const message = problem?.message ?? error;
@@ -34,6 +41,7 @@ export function FileField({ label, state, error, onChoose, onCancel, ref }: File
             ref={ref}
             label={status === 'uploaded' ? 'Replace' : 'Choose file'}
             document={label}
+            kind={kind}
             onChoose={onChoose}
           />
         )}
@@ -51,7 +59,7 @@ export function FileField({ label, state, error, onChoose, onCancel, ref }: File
         </span>
       ) : (
         <span className={styles.hint}>
-          {status === 'uploading' ? `Uploading, ${state.percent}%` : 'PDF, JPG or PNG, up to 10 MB'}
+          {status === 'uploading' ? `Uploading, ${state.percent}%` : `${kind === 'photo' ? 'JPG' : 'PDF, JPG'} or PNG, up to 10 MB`}
         </span>
       )}
     </div>

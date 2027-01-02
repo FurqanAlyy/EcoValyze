@@ -11,6 +11,13 @@ export const categoryOptions = (['smartphone', 'laptop', 'tablet'] as const).map
   label: categoryLabels[value],
 }));
 
+/** One of them, such as "smartphone". */
+export const categoryNouns: Record<DeviceCategory, string> = {
+  smartphone: 'smartphone',
+  laptop: 'laptop',
+  tablet: 'tablet',
+};
+
 /** Such as "50 smartphones, 9.2 kg". */
 export function describeLot(lot: {
   category: DeviceCategory;

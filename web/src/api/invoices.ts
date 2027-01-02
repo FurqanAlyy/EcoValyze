@@ -9,7 +9,6 @@ import { normalizeReference } from '@/utils/transferReference';
 import { findCurrentAccount, findCurrentCompany } from './mock/access';
 import { getServerTime } from './mock/clock';
 import { readDatabase, updateDatabase, type Database, type StoredInvoice } from './mock/database';
-import { createDevices, sampleLots } from './mock/lots';
 import {
   bankAccount,
   closeCardPages,
@@ -21,6 +20,7 @@ import {
   toPaymentDetails,
 } from './mock/payments';
 import { fail, isOffline, mockDelay, succeed } from './mock/server';
+import { getAuctionedLot } from './mock/warehouse';
 
 /** Another company's invoice is also `notFound`, so nobody learns that it exists. */
 type ReadError = 'notFound' | 'notAllowed' | 'network';
@@ -42,7 +42,7 @@ export async function getInvoice(id: string): Promise<Result<InvoiceDetails, Rea
 
   const now = getServerTime();
   const { lot, amount, buyer, issuedAt, dueAt, firstDueAt, cancelledAt, payments } = invoice;
-  const { category, weightKg } = sampleLots[auction.sample];
+  const { category, weightKg, devices } = getAuctionedLot(database, auction);
   const last = payments.at(-1);
   const nextChange = getNextInvoiceChange(invoice, now);
   return succeed({
@@ -50,7 +50,7 @@ export async function getInvoice(id: string): Promise<Result<InvoiceDetails, Rea
     lot,
     category,
     weightKg,
-    deviceCount: createDevices(lot, auction.sample).length,
+    deviceCount: devices.length,
     companyName: buyer.name,
     contactEmail: account.email,
     amount,

@@ -1,0 +1,20 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.title {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+.empty {
+  padding: var(--space-m) 0;
+  color: var(--text-secondary);
+}
+.measure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: var(--space-l);
+}

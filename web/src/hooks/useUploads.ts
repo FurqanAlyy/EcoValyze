@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { uploadDocument } from '@/api/uploads';
 import type { DocumentType } from '@/types/company';
-import { checkFile } from '@/utils/files';
+import { checkFile, type FileKind } from '@/utils/files';
 import { messages } from '@/utils/messages';
 
 type ChosenFile = { name: string; size: number };
@@ -17,7 +17,7 @@ export type UploadState = { problem?: ChosenFile & { message: string } } & (
 const empty: UploadState = { status: 'empty' };
 
 /** Uploads one file for each document. A new file for the same document replaces the earlier one. */
-export function useUploads<Key extends string = DocumentType>() {
+export function useUploads<Key extends string = DocumentType>(kind: FileKind = 'document') {
   const [states, setStates] = useState<Partial<Record<Key, UploadState>>>({});
   const running = useRef<Partial<Record<Key, AbortController>>>({});
   /** What to go back to when a replacement is cancelled, refused or lost. */
@@ -51,7 +51,7 @@ export function useUploads<Key extends string = DocumentType>() {
       set(type, { ...(uploaded.current[type] ?? empty), problem: { ...chosen, message } });
     };
 
-    const problem = await checkFile(file);
+    const problem = await checkFile(file, kind);
     if (!isCurrent()) return undefined;
     if (problem) {
       stop(problem);
@@ -74,7 +74,7 @@ export function useUploads<Key extends string = DocumentType>() {
     delete running.current[type];
     set(type, done);
     return uploadId;
-  }, [set]);
+  }, [set, kind]);
 
   /** Forgets every file, such as when the server no longer has them. */
   const clear = useCallback(() => {

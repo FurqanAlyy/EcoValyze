@@ -1,6 +1,6 @@
 # EcoValyze web
 
-React app for admins and recyclers. Frontend only, with sample data. So far it has log in, password reset, company registration, verification status, and the whole recycler side, and four admin pages: overview, submissions with manual review, pickups and payouts. The other admin pages are placeholders.
+React app for admins and recyclers. Frontend only, with sample data. So far it has log in, password reset, company registration, verification status, and the whole recycler side, and these admin pages: overview, submissions with manual review, pickups, payouts, inventory with receiving devices, and bulk lots with weighing and sealing. The other admin pages are placeholders.
 
 ## Run
 
@@ -13,7 +13,7 @@ Then open http://localhost:5173.
 
 Two pages exist only in development:
 
-- `/dev/data`: for the admin pages, add a submission that needs review, let an agent start or verify a device or find a different model, let another admin act first, change a customer's bank account, set the material rates, make a transfer overdue and clear everything that needs attention. Also reset the demo data, approve or reject a company, suspend an account and open reset links, because no email is sent. For live auctions: restart them, jump to the next price drop, let another company win, stop or close one. For payments: verify or refuse a transfer, hold or send the card provider's confirmation, make a payment overdue, extend the deadline, cancel a sale and release a lot. For a company: expire its environmental approval, and approve or refuse a replaced document
+- `/dev/data`: for the admin pages, add a submission that needs review, let an agent start or verify a device or find a different model, let another admin act first, change a customer's bank account, set the material rates, make a transfer overdue and clear everything that needs attention. Also reset the demo data, approve or reject a company, suspend an account and open reset links, because no email is sent. For the warehouse: choose a lot without a seal, fill it to 49 or 50 devices, move it to day 29 or 30, and start an auction for a sealed lot. For live auctions: restart them, jump to the next price drop, let another company win, stop or close one. For payments: verify or refuse a transfer, hold or send the card provider's confirmation, make a payment overdue, extend the deadline, cancel a sale and release a lot. For a company: expire its environmental approval, and approve or refuse a replaced document
 - `/dev/components`: every component in every state
 
 ## Sample accounts
@@ -60,7 +60,13 @@ To try errors: `offline@example.com` has no connection, and a file named `fail.p
 - **AI accuracy:** each review keeps what the AI suggested beside what the admin confirmed.
 - **IBAN:** only the answer of `showIban` has it, and every view or copy is saved first. Never put it in a list, an address or a log message. All sample IBANs start with `PK00 TEST` and cannot exist.
 - **Admin actions and the mobile app:** both apps have their own sample data until there is a backend, so an offer sent here does not appear in the mobile app.
-- **Live auctions:** when none is left, the mock opens new ones with new lot numbers. A sold lot is never sold again.
+- **Warehouse rules:** they are all in `api/mock/warehouse.ts`, and the numbers in `api/mock/settings.ts`: 50 devices, 30 days, a 3% weight difference and the weight limits of each kind of device. The state of a lot is never saved. It follows from its devices, days, seal and auction.
+- **Receiving a device:** the checks, the tag, the lot and the history are one change. The backend needs one transaction, a counter for the tags, and unique indexes on the tag, the reference and the request ID.
+- **Days of a lot:** full days since it opened, counted from midnight in Pakistan. Day 30 is ready. A ready lot takes no more devices.
+- **Custody history:** only `addCustody` writes it, and nothing edits or deletes an entry. A correction is a new entry.
+- **Seals:** a seal number can be used once, also after that seal was opened. The backend needs a unique index on it.
+- **Lots and recyclers:** auctions use the same lots and devices. `getAuctionedLot` is the only way from a lot to a recycler, and it leaves out customers, what they were paid, and the warehouse staff.
+- **Live auctions:** when none is left, the mock starts an unsold sample lot again, or opens new lots with new devices. A sold lot is never sold again.
 - **Shared with mobile:** `utils/formatPkr`, `utils/pakistanTime`, `types/result`, `types/pickup`, `types/submission`, `utils/validation`, `utils/formatPhone` and `hooks/useRequest` must stay the same as in `mobile/`. A test compares them, so it needs the `mobile/` folder.
 - **Lists:** pass `useListParams` options that are made once, outside the component. It keeps the search, tab, filters, sort, page and open record in the address. Functions in `src/api` do the searching and paging. `DataTable` only shows the result.
 - **Status colours** are all in `utils/statusTones.ts`. `StatusLabel` always shows the text.

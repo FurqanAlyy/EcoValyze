@@ -134,7 +134,7 @@ describe('overview', () => {
     changeInOtherTab((database) => {
       find('EV-20420', database).offer = find('EV-20418', database).offer;
       find('EV-20416', database).status = 'paid';
-      database.stock.pop();
+      database.devices = database.devices.filter(({ tag }) => tag !== 'WH-01280');
     });
     expect(await screen.findByText('33 of 50')).toBeVisible();
     expect(getRow('Devices for manual review').getByText('2')).toBeVisible();

@@ -10,6 +10,8 @@ type SimpleTableProps = {
     header: string;
     width: string;
     align?: 'right' | 'center';
+    /** More room before it, such as after a column of numbers. */
+    spaced?: boolean;
     /** Only screen readers hear it, such as above a button. */
     hideHeader?: boolean;
   }[];
@@ -33,12 +35,12 @@ export function SimpleTable({ label, columns, rows, rowKeys, footer, renderFirst
     >
       <thead>
         <tr>
-          {columns.map(({ header, width, align, hideHeader }) => (
+          {columns.map(({ header, width, align, spaced, hideHeader }) => (
             <th
               key={header}
               scope="col"
               style={{ width }}
-              className={classNames(align && styles[align])}
+              className={classNames(align && styles[align], spaced && styles.spaced)}
             >
               {hideHeader ? <span className="visually-hidden">{header}</span> : header}
             </th>
@@ -52,7 +54,10 @@ export function SimpleTable({ label, columns, rows, rowKeys, footer, renderFirst
               <td
                 key={columns[index]?.header}
                 // For text that is cut off.
-                className={getAlignment(columns[index]?.align)}
+                className={classNames(
+                  getAlignment(columns[index]?.align),
+                  columns[index]?.spaced && styles.spaced,
+                )}
                 title={typeof cell === 'string' ? cell : undefined}
               >
                 {index === 0 && renderFirst ? renderFirst(cells[0]) : cell}

@@ -15,10 +15,11 @@ import type {
 import { atTime, getDay } from './dates';
 import { createNotifications } from './notifications';
 import { createSubmissions } from './seedSubmissions';
+import { fillWarehouse, toDemoLot, toSealNumber } from './seedWarehouse';
 
 export function createSampleData(now: Date): Database {
   const companies = createCompanies(now);
-  return {
+  const database: Database = {
     accounts: createAccounts(),
     companies,
     sessions: [],
@@ -26,7 +27,13 @@ export function createSampleData(now: Date): Database {
     uploads: [],
     ...createAuctions(now, companies),
     ...createSubmissions(now),
+    lots: [],
+    devices: [],
+    custody: [],
+    nextTag: 1,
   };
+  fillWarehouse(database, now);
+  return database;
 }
 
 /** Every sample password is in web/README.md. Only the salted hash is here. */
@@ -282,15 +289,12 @@ function createAuctions(
 
   const plan = (
     number: number,
-    sample: StoredAuction['sample'],
     startsAt: number,
     [startingPrice, drop, minimum]: [number, number, number],
     [intervalMinutes, openMinutes]: [number, number],
-    sealedDaysAgo: number,
   ): StoredAuction => ({
     lot: `LOT-${String(number).padStart(4, '0')}`,
-    sample,
-    sealedOn: getDay(now, -sealedDaysAgo),
+    seal: toSealNumber(number),
     startsAt,
     closesAt: startsAt + openMinutes * minute,
     startingPrice,
@@ -300,21 +304,21 @@ function createAuctions(
   });
 
   const upcoming = [
-    plan(15, 'phones50C', startOn(2, '11:00'), [102000, 2000, 72000], [5, 90], 1),
-    plan(16, 'laptops18', startOn(2, '14:00'), [150000, 4000, 104000], [10, 120], 1),
-    plan(17, 'phones50D', startOn(4, '11:00'), [101000, 2000, 70000], [5, 90], 1),
+    plan(15, startOn(2, '11:00'), [102000, 2000, 72000], [5, 90]),
+    plan(16, startOn(2, '14:00'), [150000, 4000, 104000], [10, 120]),
+    plan(17, startOn(4, '11:00'), [101000, 2000, 70000], [5, 90]),
   ];
   const indus = 'REC-0008';
   const chenab = 'REC-0011';
   const closed = [
-    sell(plan(11, 'phones50E', startOn(-3, '11:00'), [104000, 2000, 76000], [5, 90], 5), indus, 4),
-    plan(10, 'laptops12', startOn(-5, '11:00'), [96000, 4000, 72000], [10, 90], 7),
-    sell(plan(9, 'laptops20B', startOn(-10, '11:00'), [174000, 4000, 118000], [10, 180], 12), chenab, 4),
-    sell(plan(8, 'phones50F', startOn(-14, '11:00'), [98000, 2000, 68000], [5, 90], 16), chenab, 6),
-    sell(plan(7, 'laptops24', startOn(-17, '11:00'), [205000, 3000, 142000], [5, 120], 19), indus, 6),
-    sell(plan(6, 'phones50G', startOn(-19, '11:00'), [101000, 2000, 70000], [5, 90], 21), chenab, 5),
-    sell(plan(4, 'laptops16', startOn(-29, '11:00'), [138000, 4000, 92000], [10, 120], 31), chenab, 3),
-    sell(plan(2, 'phones40C', startOn(-39, '11:00'), [86000, 3000, 58000], [5, 90], 42), chenab, 4),
+    sell(plan(11, startOn(-3, '11:00'), [104000, 2000, 76000], [5, 90]), indus, 4),
+    plan(10, startOn(-5, '11:00'), [96000, 4000, 72000], [10, 90]),
+    sell(plan(9, startOn(-10, '11:00'), [174000, 4000, 118000], [10, 180]), chenab, 4),
+    sell(plan(8, startOn(-14, '11:00'), [98000, 2000, 68000], [5, 90]), chenab, 6),
+    sell(plan(7, startOn(-17, '11:00'), [205000, 3000, 142000], [5, 120]), indus, 6),
+    sell(plan(6, startOn(-19, '11:00'), [101000, 2000, 70000], [5, 90]), chenab, 5),
+    sell(plan(4, startOn(-29, '11:00'), [138000, 4000, 92000], [10, 120]), chenab, 3),
+    sell(plan(2, startOn(-39, '11:00'), [86000, 3000, 58000], [5, 90]), chenab, 4),
   ];
   const sold = closed.flatMap(({ lot, sale }) => (sale ? [{ lot, ...sale }] : []));
   // LOT-0011 is still being checked.
@@ -354,7 +358,7 @@ function createAuctions(
     auctions: [
       ...liveSamples.map((sample, index) =>
         // As in the designs, they have been live for about 32 minutes.
-        createLiveAuction(sample, 12 + index, now.getTime() - 32 * minute),
+        createLiveAuction(sample, toDemoLot(12 + index), now.getTime() - 32 * minute),
       ),
       ...upcoming,
       ...closed,

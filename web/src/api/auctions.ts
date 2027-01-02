@@ -2,7 +2,6 @@
 // Every answer is built field by field, so the minimum price can never be in one.
 import { tokenStore } from '@/auth/tokenStore';
 import {
-  deviceConditions,
   type AuctionDetails,
   type AuctionRow,
   type AuctionStage,
@@ -18,7 +17,6 @@ import type { Pkr } from '@/types/submission';
 
 import { findCurrentCompany, getBuyerBlock } from './mock/access';
 import {
-  getCustody,
   getNextChange,
   getPhase,
   getPrices,
@@ -28,10 +26,10 @@ import {
 } from './mock/auctions';
 import { getServerTime } from './mock/clock';
 import { readDatabase, updateDatabase, type Database, type StoredAuction } from './mock/database';
-import { createDevices, lotPhotos, sampleLots } from './mock/lots';
 import { bankAccount, getInvoiceStatus } from './mock/payments';
 import { queryList } from './mock/queryList';
 import { fail, isOffline, mockDelay, succeed } from './mock/server';
+import { countConditions, getAuctionedLot } from './mock/warehouse';
 
 /** A lower price, or none of these, means that nothing was sold. */
 export type AcceptError =
@@ -86,8 +84,7 @@ export async function getAuction(
   if (!auction) return fail('notFound');
   const now = getServerTime();
   const nextChange = getNextChange(auction, now);
-  const { category, weightKg } = sampleLots[auction.sample];
-  const devices = createDevices(auction.lot, auction.sample);
+  const { category, weightKg, devices, photos, custody } = getAuctionedLot(database, auction);
   return succeed({
     lot: auction.lot,
     category,
@@ -99,8 +96,8 @@ export async function getAuction(
     state: toState(database, auction, company.id, now),
     buyer: { companyName: company.name, blockedBy: getBuyerBlock(database, company) },
     contents: countContents(devices),
-    photos: lotPhotos[category],
-    custody: getCustody(auction),
+    photos,
+    custody,
     serverTime: toIso(now),
     nextChangeAt: nextChange === undefined ? undefined : toIso(nextChange),
   });
@@ -115,7 +112,7 @@ export async function getLotDevices(
   const database = await readDatabase();
   if (!findCurrentCompany(database)) return fail('notAllowed');
   const auction = findAuction(database, lot);
-  return auction ? succeed(createDevices(auction.lot, auction.sample)) : fail('notFound');
+  return auction ? succeed(getAuctionedLot(database, auction).devices) : fail('notFound');
 }
 
 /**
@@ -186,10 +183,9 @@ function toRow(
   companyId: string,
   now: number,
 ): AuctionRow {
-  const { lot, sample, startingPrice, startsAt, closesAt, sale } = auction;
-  const { category, weightKg, photo } = sampleLots[sample];
-  const deviceCount = createDevices(lot, sample).length;
-  const summary = { lot, category, weightKg, photo, deviceCount };
+  const { lot, startingPrice, startsAt, closesAt, sale } = auction;
+  const { category, weightKg, photo, devices } = getAuctionedLot(database, auction);
+  const summary = { lot, category, weightKg, photo, deviceCount: devices.length };
   const phase = getPhase(auction, now);
   if (phase === 'upcoming') {
     return { ...summary, stage: 'upcoming', startingPrice, startsAt: toIso(startsAt) };
@@ -266,11 +262,7 @@ function countContents(devices: readonly LotDevice[]): AuctionDetails['contents'
     .sort((a, b) => b.length - a.length);
   const count = (model: string, list: readonly LotDevice[]) => ({
     model,
-    counts: {
-      noDamage: list.filter(({ condition }) => condition === deviceConditions[0]).length,
-      damaged: list.filter(({ condition }) => condition === deviceConditions[1]).length,
-      notWorking: list.filter(({ condition }) => condition === deviceConditions[2]).length,
-    },
+    counts: countConditions(list),
   });
   const others = models.slice(4).flat();
   return [
