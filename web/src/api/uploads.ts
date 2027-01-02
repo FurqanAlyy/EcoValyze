@@ -26,7 +26,7 @@ export async function uploadDocument(
   if (signal.aborted) return fail('cancelled');
   const uploadId = crypto.randomUUID();
   const { name, type, size } = file;
-  updateDatabase((database) => {
+  await updateDatabase((database) => {
     database.uploads.push({ id: uploadId, file: { name, type, size } });
     // Uploads of forms that were never sent do not pile up.
     database.uploads = database.uploads.slice(-50);

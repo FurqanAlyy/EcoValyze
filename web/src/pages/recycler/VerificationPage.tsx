@@ -20,8 +20,10 @@ import {
   type Company,
   type CompanyDocument,
 } from '@/types/company';
+import { blockMessages } from '@/utils/blockMessages';
 import { messages } from '@/utils/messages';
-import { formatDay, formatTime, formatWeekday, toIsoDate } from '@/utils/pakistanTime';
+import { formatMoment } from '@/utils/moments';
+import { formatDay } from '@/utils/pakistanTime';
 import { companyStatusTones, documentStatusTones } from '@/utils/statusTones';
 
 import styles from './VerificationPage.module.css';
@@ -91,7 +93,7 @@ function Verification({ company }: { company: Company }) {
             rows={[
               ['Browse live, upcoming and closed auctions', 'Available'],
               ['See lot contents, photos and custody records', 'Available'],
-              ['Accept a price', getAccess(company)],
+              ['Accept a price', getBuyingAccess(company)],
               ['Pay invoices and collect lots', getAccess(company)],
             ]}
           />
@@ -101,8 +103,18 @@ function Verification({ company }: { company: Company }) {
   );
 }
 
-function getAccess({ canBuy }: Company): ReactNode {
-  return canBuy ? 'Available' : <span className={styles.later}>After approval</span>;
+function getAccess({ status }: Company): ReactNode {
+  return status === 'approved' ? 'Available' : later('After approval');
+}
+
+function getBuyingAccess(company: Company): ReactNode {
+  if (company.blockedBy === 'approvalExpired') return later('After a new approval');
+  if (company.blockedBy === 'paymentOverdue') return later('After your payment');
+  return getAccess(company);
+}
+
+function later(text: string): ReactNode {
+  return <span className={styles.later}>{text}</span>;
 }
 
 function CompanyState({ company }: { company: Company }) {
@@ -123,7 +135,8 @@ function CompanyState({ company }: { company: Company }) {
       <>
         <StateHeading company={company} title="Your company is approved" />
         <p>
-          {decidedAt ? `Approved ${formatMoment(decidedAt)}. ` : null}You can accept prices now.
+          {decidedAt ? `Approved ${formatMoment(decidedAt)}. ` : null}
+          {company.blockedBy ? blockMessages[company.blockedBy].text : 'You can accept prices now.'}
         </p>
         {browse}
       </>
@@ -224,9 +237,4 @@ function RejectedDocuments({ rejected }: { rejected: readonly CompanyDocument[] 
       {error ? <Notice tone="error">{error}</Notice> : null}
     </>
   );
-}
-
-/** Such as "Thu 31 Dec, 4:20 pm". */
-function formatMoment(value: string): string {
-  return `${formatWeekday(toIsoDate(new Date(value)))}, ${formatTime(value)}`;
 }

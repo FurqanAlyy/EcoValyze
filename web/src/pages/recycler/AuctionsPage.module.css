@@ -9,3 +9,25 @@
 .text {
   flex: 1;
 }
+.photo {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-thumbnail);
+  object-fit: cover;
+}
+.price {
+  font-weight: var(--semibold);
+}
+.mine {
+  font-weight: var(--medium);
+}
+.quiet {
+  color: var(--text-secondary);
+}
+.link {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}

@@ -6,6 +6,7 @@ module.exports = class extends TestEnvironment {
     await super.setup();
     // jsdom has no `crypto.subtle`, which hashes the passwords.
     Object.defineProperty(this.global, 'crypto', { value: crypto });
+    Object.defineProperty(this.global.navigator, 'locks', { value: createLocks() });
     Object.assign(this.global, {
       AbortController,
       AbortSignal,
@@ -17,3 +18,18 @@ module.exports = class extends TestEnvironment {
     });
   }
 };
+
+/** The part of the browser's locks that the mock database uses: one holder at a time, in order. */
+function createLocks() {
+  const queues = new Map();
+  return {
+    request(name, callback) {
+      const turn = (queues.get(name) ?? Promise.resolve()).then(() => callback());
+      queues.set(
+        name,
+        turn.catch(() => undefined),
+      );
+      return turn;
+    },
+  };
+}

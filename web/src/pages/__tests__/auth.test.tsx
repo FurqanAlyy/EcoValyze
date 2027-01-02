@@ -1,10 +1,10 @@
 import { act, screen, waitFor } from '@testing-library/react';
 
-import { readDatabase } from '@/api/mock/database';
 import { getReturnAddress } from '@/auth/access';
 import type { User } from '@/types/auth';
 
 import { changeInOtherTab, logInAs, openApp, openAs, people, samplePassword } from '../../../test/app';
+import { readSaved, setSaved } from '../../../test/storage';
 
 jest.mock('@/api/mock/server', () => ({
   ...jest.requireActual<object>('@/api/mock/server'),
@@ -37,7 +37,7 @@ describe('log in', () => {
     await logInAs(user, email);
     expect(await screen.findByText(message)).toBeVisible();
     expect(getAddress()).toBe('/login');
-    expect(readDatabase().sessions).toEqual([]);
+    expect(readSaved().sessions).toEqual([]);
   });
 
   test('an unknown email gets the same message', async () => {
@@ -67,7 +67,7 @@ describe('log in', () => {
 
   test('no readable password is saved', async () => {
     await openAs(people.admin);
-    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain(samplePassword);
+    expect(JSON.stringify([readSaved(), { ...sessionStorage }])).not.toContain(samplePassword);
   });
 });
 
@@ -123,10 +123,10 @@ describe('protected pages', () => {
   test('another tab has its own session', async () => {
     const { unmount } = await openAs(people.admin);
     unmount();
-    // A new tab shares local storage, but not session storage.
+    // A new tab shares the database, but not session storage.
     sessionStorage.clear();
     await openAs(people.approved);
-    expect(readDatabase().sessions).toHaveLength(2);
+    expect(readSaved().sessions).toHaveLength(2);
   });
 
   test('log out ends the session, and Back shows no protected page', async () => {
@@ -139,13 +139,13 @@ describe('protected pages', () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
     expect(getAddress()).toBe('/login');
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(readDatabase().sessions).toEqual([]);
+    expect(readSaved().sessions).toEqual([]);
     await act(() => router.navigate(-1));
     await logInPage();
     expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
     // An old token does not work either.
     sessionStorage.setItem('ecovalyze.session', token);
-    await act(async () => window.dispatchEvent(new StorageEvent('storage', { key: null })));
+    changeInOtherTab(() => undefined);
     expect(await screen.findByText('You were logged out. Log in again.')).toBeVisible();
   });
 
@@ -159,8 +159,7 @@ describe('protected pages', () => {
   });
 
   test('damaged saved data is replaced', async () => {
-    readDatabase();
-    localStorage.setItem(localStorage.key(0)!, '{"accounts":');
+    setSaved({ accounts: 'damaged' });
     await openAs(people.admin);
     expect(await screen.findByRole('heading', { name: 'Overview' })).toBeVisible();
   });
@@ -199,7 +198,7 @@ describe('password reset', () => {
     const { unmount } = await requestLink(people.approved);
     await screen.findByText(/reset link is on its way/);
     unmount();
-    const address = `/reset-password/${readDatabase().resets[0]?.token}`;
+    const address = `/reset-password/${readSaved().resets[0]?.token}`;
 
     const { user, router } = openApp(address);
     await user.type(await screen.findByLabelText('New password'), 'short');
@@ -213,7 +212,7 @@ describe('password reset', () => {
     }
     await user.click(screen.getByRole('button', { name: 'Save new password' }));
     expect(await screen.findByText('Password changed')).toBeVisible();
-    expect(readDatabase().sessions).toEqual([]);
+    expect(readSaved().sessions).toEqual([]);
 
     await user.click(screen.getByRole('link', { name: 'Log in' }));
     await logInAs(user, people.approved);
@@ -229,7 +228,7 @@ describe('password reset', () => {
     const { unmount } = await requestLink(people.admin);
     await screen.findByText(/reset link is on its way/);
     unmount();
-    const { user } = openApp(`/reset-password/${readDatabase().resets[0]?.token}`);
+    const { user } = openApp(`/reset-password/${readSaved().resets[0]?.token}`);
     await user.type(await screen.findByLabelText('New password'), 'Ravi2027x');
     await user.type(screen.getByLabelText('Confirm new password'), 'Ravi2027x');
     const now = Date.now();

@@ -5,9 +5,12 @@ export default {
   moduleNameMapper: {
     '\\.module\\.css$': '<rootDir>/test/cssModule.cjs',
     '\\.css$': '<rootDir>/test/emptyModule.cjs',
+    // jsdom has no IndexedDB.
+    '^\\./storage$': '<rootDir>/test/storage.ts',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   transform: {
+    '\\.jpg$': '<rootDir>/test/fileName.cjs',
     '\\.(m?js|tsx?)$': [
       '@swc/jest',
       {

@@ -15,6 +15,8 @@ type SidePanelProps = {
   subtitle?: string;
   onClose: () => void;
   children: ReactNode;
+  /** Covers the page on a wide screen too, where there is no table beside it. */
+  alwaysCovers?: boolean;
   /** The buttons at the bottom. */
   footer?: ReactNode;
 };
@@ -23,8 +25,17 @@ type SidePanelProps = {
  * One record beside its table. On a wide screen Tab can leave it and reach the table. On a narrow
  * one it covers the table and keeps the focus. Escape closes it on both.
  */
-export function SidePanel({ recordId, title, subtitle, onClose, children, footer }: SidePanelProps) {
-  const isBeside = useMediaQuery(`(min-width: ${panelBesideWidth}px)`);
+export function SidePanel({
+  recordId,
+  title,
+  subtitle,
+  onClose,
+  alwaysCovers = false,
+  children,
+  footer,
+}: SidePanelProps) {
+  const isWide = useMediaQuery(`(min-width: ${panelBesideWidth}px)`);
+  const isBeside = isWide && !alwaysCovers;
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useOverlay(panel, {

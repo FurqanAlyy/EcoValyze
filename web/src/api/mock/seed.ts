@@ -2,7 +2,14 @@
 import type { CompanyDocument, DocumentStatus, DocumentType } from '@/types/company';
 import { formatDate } from '@/utils/pakistanTime';
 
-import type { Database, StoredAccount, StoredCompany } from './database';
+import { createLiveAuction, getDueTime, liveSamples } from './auctions';
+import type {
+  Database,
+  StoredAccount,
+  StoredAuction,
+  StoredCompany,
+  StoredInvoice,
+} from './database';
 import { atTime, getDay } from './dates';
 
 export function createSampleData(now: Date): Database {
@@ -12,6 +19,7 @@ export function createSampleData(now: Date): Database {
     sessions: [],
     resets: [],
     uploads: [],
+    ...createAuctions(now),
   };
 }
 
@@ -41,6 +49,19 @@ function createAccounts(): StoredAccount[] {
       },
       companyId: 'REC-0011',
       jobTitle: 'Purchasing manager',
+    },
+    {
+      id: 'recycler-8',
+      fullName: 'Shazia Latif',
+      email: 'shazia.latif@indusrecovery.example',
+      phone: '03000000008',
+      role: 'recycler',
+      password: {
+        salt: '11f64f12269507faf88f48d61b8e2ed7',
+        hash: '5693131f108d0a0cf248ad22cacbd89f51a4e66277e6d908ef467a063a5b6745',
+      },
+      companyId: 'REC-0008',
+      jobTitle: 'Operations manager',
     },
     {
       id: 'recycler-19',
@@ -105,12 +126,19 @@ function createAccounts(): StoredAccount[] {
   ];
 }
 
+const allApproved = {
+  registration: 'approved',
+  ntn: 'approved',
+  environmental: 'approved',
+} as const;
+
 function createCompanies(now: Date): StoredCompany[] {
   const at = (days: number, time: string) => atTime(getDay(now, days), time);
   const createDocuments = (
     prefix: string,
     uploadedAt: string,
     statuses: Record<DocumentType, DocumentStatus>,
+    expiresOn?: string,
   ): CompanyDocument[] => [
     {
       type: 'registration',
@@ -129,6 +157,7 @@ function createCompanies(now: Date): StoredCompany[] {
       file: { name: `${prefix}environmental.pdf`, type: 'application/pdf', size: 2_310_000 },
       uploadedAt,
       status: statuses.environmental,
+      expiresOn,
       ...(statuses.environmental === 'rejected' && {
         reason: `It expired on ${formatDate(at(-33, '12:00'))}. Upload the approval that is valid today.`,
       }),
@@ -147,11 +176,21 @@ function createCompanies(now: Date): StoredCompany[] {
       status: 'approved',
       submittedAt: at(-54, '11:30'),
       decidedAt: at(-52, '10:05'),
-      documents: createDocuments('chenab-', at(-54, '11:20'), {
-        registration: 'approved',
-        ntn: 'approved',
-        environmental: 'approved',
-      }),
+      documents: createDocuments('chenab-', at(-54, '11:20'), allApproved, getDay(now, 16)),
+    },
+    {
+      id: 'REC-0008',
+      name: 'Indus Recovery',
+      registrationNumber: '0076340',
+      ntn: '3811905-2',
+      address: 'Plot 9, Kot Lakhpat Industrial Area',
+      city: 'Lahore',
+      phone: '04200000000',
+      buys: ['smartphone', 'laptop'],
+      status: 'approved',
+      submittedAt: at(-61, '10:40'),
+      decidedAt: at(-59, '15:25'),
+      documents: createDocuments('indus-', at(-61, '10:30'), allApproved, getDay(now, 179)),
     },
     {
       id: 'REC-0019',
@@ -189,4 +228,79 @@ function createCompanies(now: Date): StoredCompany[] {
       }),
     },
   ];
+}
+
+const minute = 60 * 1000;
+
+/** The live, upcoming and closed auctions of the designs, and what was bought in them. */
+function createAuctions(now: Date): Pick<Database, 'auctions' | 'invoices' | 'purchases'> {
+  const startOn = (days: number, time: string) => new Date(atTime(getDay(now, days), time)).getTime();
+
+  const plan = (
+    number: number,
+    sample: StoredAuction['sample'],
+    startsAt: number,
+    [startingPrice, drop, minimum]: [number, number, number],
+    [intervalMinutes, openMinutes]: [number, number],
+    sealedDaysAgo: number,
+  ): StoredAuction => ({
+    lot: `LOT-${String(number).padStart(4, '0')}`,
+    sample,
+    sealedOn: getDay(now, -sealedDaysAgo),
+    startsAt,
+    closesAt: startsAt + openMinutes * minute,
+    startingPrice,
+    drop,
+    interval: intervalMinutes * minute,
+    minimum,
+  });
+
+  const upcoming = [
+    plan(15, 'phones50C', startOn(2, '11:00'), [102000, 2000, 72000], [5, 90], 1),
+    plan(16, 'laptops18', startOn(2, '14:00'), [150000, 4000, 104000], [10, 120], 1),
+    plan(17, 'phones50D', startOn(4, '11:00'), [101000, 2000, 70000], [5, 90], 1),
+  ];
+  const indus = 'REC-0008';
+  const chenab = 'REC-0011';
+  const closed = [
+    sell(plan(11, 'phones50E', startOn(-3, '11:00'), [104000, 2000, 74000], [5, 90], 5), indus, 4),
+    plan(10, 'laptops12', startOn(-5, '11:00'), [96000, 4000, 72000], [10, 90], 7),
+    sell(plan(9, 'laptops20B', startOn(-10, '11:00'), [174000, 4000, 118000], [10, 180], 12), chenab, 4),
+    sell(plan(8, 'phones50F', startOn(-14, '11:00'), [98000, 2000, 68000], [5, 90], 16), chenab, 6),
+    sell(plan(7, 'laptops24', startOn(-17, '11:00'), [205000, 3000, 142000], [5, 120], 19), indus, 6),
+    sell(plan(6, 'phones50G', startOn(-19, '11:00'), [101000, 2000, 70000], [5, 90], 21), chenab, 5),
+  ];
+  const sold = closed.flatMap(({ lot, sale }) => (sale ? [{ lot, ...sale }] : []));
+  return {
+    auctions: [
+      ...liveSamples.map((sample, index) =>
+        // As in the designs, they have been live for about 32 minutes.
+        createLiveAuction(sample, 12 + index, now.getTime() - 32 * minute),
+      ),
+      ...upcoming,
+      ...closed,
+    ],
+    invoices: sold.map(({ lot, companyId, price, at }): StoredInvoice => ({
+      id: lot.replace('LOT', 'INV'),
+      lot,
+      companyId,
+      amount: price,
+      issuedAt: at,
+      dueAt: getDueTime(at),
+      status: lot === 'LOT-0011' ? 'verifying' : 'paid',
+    })),
+    purchases: sold.map(({ lot, companyId, price, at }) => ({
+      lot,
+      companyId,
+      price,
+      boughtAt: at,
+    })),
+  };
+}
+
+/** Sold two minutes after that many drops. */
+function sell(auction: StoredAuction, companyId: string, drops: number): StoredAuction {
+  const { startsAt, interval, startingPrice, drop } = auction;
+  const at = startsAt + drops * interval + 2 * minute;
+  return { ...auction, sale: { companyId, price: startingPrice - drops * drop, at } };
 }

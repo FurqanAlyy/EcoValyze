@@ -2,14 +2,17 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 
-import { readDatabase, type Database } from '@/api/mock/database';
+import type { Database } from '@/api/mock/database';
 import { AuthProvider } from '@/auth/AuthProvider';
 import { routes } from '@/routes';
+
+import { readSaved, saveInOtherTab } from './storage';
 
 /** The emails of the sample accounts. They all have the same password. */
 export const people = {
   admin: 'hina.tariq@ecovalyze.example',
   approved: 'kamran.sheikh@chenabmetal.example',
+  otherApproved: 'shazia.latif@indusrecovery.example',
   pending: 'nadia.rehman@sutlejalloys.example',
   rejected: 'faisal.ghani@ravitraders.example',
   suspended: 'naveed.akhtar@ecovalyze.example',
@@ -55,16 +58,11 @@ export async function openAs(email: string, address = '/') {
   return app;
 }
 
-/** What another tab does: it changes the same storage, and this tab only gets the browser event. */
+/** What another tab does: it changes the same data, and this tab is only told that something changed. */
 export function changeInOtherTab(change: (database: Database) => void): void {
-  const database = readDatabase();
+  const database = readSaved();
   change(database);
-  const key = localStorage.key(0);
-  if (!key) throw new Error('There is no saved database.');
-  localStorage.setItem(key, JSON.stringify(database));
-  act(() => {
-    window.dispatchEvent(new StorageEvent('storage', { key }));
-  });
+  act(() => saveInOtherTab(database));
 }
 
 export const files = {

@@ -1,10 +1,11 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 
-import { canBuy } from '@/api/mock/access';
+import { getBuyerBlock } from '@/api/mock/access';
 import { readDatabase } from '@/api/mock/database';
 import { decide } from '@/api/dev/demoData';
 
 import { changeInOtherTab, files, openApp, openAs, people } from '../../../test/app';
+import { readSaved } from '../../../test/storage';
 
 jest.mock('@/api/mock/server', () => ({
   ...jest.requireActual<object>('@/api/mock/server'),
@@ -13,7 +14,7 @@ jest.mock('@/api/mock/server', () => ({
 
 const getRow = (document: string) =>
   screen.getByRole('cell', { name: document }).closest('tr') as HTMLElement;
-const getCompany = (id: string) => readDatabase().companies.find((company) => company.id === id);
+const getCompany = (id: string) => readSaved().companies.find((company) => company.id === id);
 
 test('a pending company can browse, but not accept or pay', async () => {
   const { user } = await openAs(people.pending);
@@ -26,13 +27,12 @@ test('a pending company can browse, but not accept or pay', async () => {
   expect(await screen.findByRole('heading', { name: 'Verification status' })).toBeVisible();
 });
 
-test('only an approved company can buy', () => {
-  expect(['REC-0011', 'REC-0019', 'REC-0016'].map((id) => canBuy(getCompany(id)))).toEqual([
-    true,
-    false,
-    false,
-  ]);
-  expect(canBuy(undefined)).toBe(false);
+test('only an approved company can buy', async () => {
+  const database = await readDatabase();
+  const blocks = ['REC-0011', 'REC-0019', 'REC-0016'].map((id) =>
+    getBuyerBlock(database, database.companies.find((company) => company.id === id)!),
+  );
+  expect(blocks).toEqual([undefined, 'pending', 'rejected']);
 });
 
 test('the page follows a decision in another tab', async () => {
@@ -77,7 +77,7 @@ test('a rejected company replaces only the rejected document', async () => {
 test('with two rejected documents it is pending after the last one', async () => {
   const { user } = await openAs(people.pending);
   await screen.findByText('We are checking your documents');
-  act(() => decide('REC-0019', { ntn: 'We cannot read it.', environmental: 'It expired.' }));
+  await act(() => decide('REC-0019', { ntn: 'We cannot read it.', environmental: 'It expired.' }));
   expect(await screen.findByText('2 documents were not accepted')).toBeVisible();
   const ntn = within(screen.getByRole('region', { name: 'NTN certificate' }));
   expect(ntn.getByText('We cannot read it.')).toBeVisible();

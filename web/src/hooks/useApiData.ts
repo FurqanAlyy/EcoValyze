@@ -35,6 +35,8 @@ export function useApiData<Data, Failure extends string>(request: Request<Data, 
     /** The last answer, also while a newer one is loading. */
     lastResult: answer?.result,
     loading: !isCurrent,
+    /** The same request is sent again. What is shown is still right, so the page need not dim. */
+    refreshing: !isCurrent && answer?.request === request,
     reload: useCallback(() => setAttempt((count) => count + 1), []),
   };
 }

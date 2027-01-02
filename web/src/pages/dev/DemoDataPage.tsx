@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
 
+import { setApprovalExpired, setPaymentOverdue } from '@/api/dev/demoAuctions';
 import {
   decide,
   expireResetLinks,
   getDemoData,
   resetDemoData,
   setSuspended,
+  type DemoData,
 } from '@/api/dev/demoData';
 import { subscribeToUpdates } from '@/api/updates';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { PageHeader } from '@/components/PageHeader';
+import { LoadingState } from '@/components/States';
 import { StatusLabel } from '@/components/StatusLabel';
 import { TextField } from '@/components/TextField';
 import { TextLink } from '@/components/TextLink';
@@ -18,13 +21,25 @@ import { companyStatusLabels, documentLabels, type DocumentType } from '@/types/
 import { formatTime } from '@/utils/pakistanTime';
 import { companyStatusTones } from '@/utils/statusTones';
 
+import { AuctionTools } from './AuctionTools';
 import styles from './DemoDataPage.module.css';
 
 /** Does what the admin pages will do later. Other tabs follow at once. */
 export function DemoDataPage() {
-  const [data, setData] = useState(getDemoData);
+  const [data, setData] = useState<DemoData>();
   const [note, setNote] = useState<string>();
-  useEffect(() => subscribeToUpdates(() => setData(getDemoData())), []);
+  useEffect(() => {
+    const read = () => void getDemoData().then(setData);
+    read();
+    // The live prices change by themselves.
+    const timer = setInterval(read, 2000);
+    const stop = subscribeToUpdates(read);
+    return () => {
+      clearInterval(timer);
+      stop();
+    };
+  }, []);
+  if (!data) return <LoadingState label="Loading the demo data" />;
   return (
     <main className={styles.page}>
       <PageHeader
@@ -34,8 +49,9 @@ export function DemoDataPage() {
           <Button
             variant="danger"
             onClick={() => {
-              resetDemoData();
-              setNote('The sample data is back. Everyone was logged out.');
+              void resetDemoData().then(() =>
+                setNote('The sample data is back. Everyone was logged out.'),
+              );
             }}
           >
             Reset demo data
@@ -43,6 +59,7 @@ export function DemoDataPage() {
         }
       />
       {note ? <Notice tone="success">{note}</Notice> : null}
+      <AuctionTools auctions={data.liveAuctions} />
       <section className={styles.section}>
         <h2 className={styles.title}>Companies</h2>
         {data.companies.map((company) => (
@@ -58,7 +75,7 @@ export function DemoDataPage() {
               {email}, works until {formatTime(expiresAt)}
             </span>
             <TextLink to={address}>Open the link</TextLink>
-            <Button variant="secondary" size="small" onClick={expireResetLinks}>
+            <Button variant="secondary" size="small" onClick={() => void expireResetLinks()}>
               Make it expire
             </Button>
           </div>
@@ -79,7 +96,7 @@ export function DemoDataPage() {
               variant="secondary"
               size="small"
               aria-label={`${suspended ? 'Make active' : 'Suspend'}, ${fullName}`}
-              onClick={() => setSuspended(id, !suspended)}
+              onClick={() => void setSuspended(id, !suspended)}
             >
               {suspended ? 'Make active' : 'Suspend'}
             </Button>
@@ -90,10 +107,12 @@ export function DemoDataPage() {
   );
 }
 
-type DemoCompany = ReturnType<typeof getDemoData>['companies'][number];
+type DemoCompany = DemoData['companies'][number];
 
 function CompanyDecision({ company }: { company: DemoCompany }) {
-  const { id, name, status, documents } = company;
+  const { id, name, status, documents, block, hasInvoice } = company;
+  const isExpired = block === 'approvalExpired';
+  const isOverdue = block === 'paymentOverdue';
   const [reasons, setReasons] = useState<Partial<Record<DocumentType, string>>>({});
   const written = Object.fromEntries(
     Object.entries(reasons)
@@ -108,7 +127,7 @@ function CompanyDecision({ company }: { company: DemoCompany }) {
           {name}, {id}
         </h3>
         <StatusLabel label={companyStatusLabels[status]} tone={companyStatusTones[status]} />
-        <Button variant="secondary" size="small" onClick={() => decide(id, {})}>
+        <Button variant="secondary" size="small" onClick={() => void decide(id, {})}>
           Approve
         </Button>
         <Button
@@ -116,13 +135,34 @@ function CompanyDecision({ company }: { company: DemoCompany }) {
           size="small"
           disabled={!canReject}
           onClick={() => {
-            decide(id, written);
+            void decide(id, written);
             setReasons({});
           }}
         >
           Reject
         </Button>
       </div>
+      {status === 'approved' ? (
+        <div className={styles.row}>
+          <Button
+            variant="secondary"
+            size="small"
+            aria-label={`${isExpired ? 'Renew approval' : 'Expire approval'}, ${name}`}
+            onClick={() => void setApprovalExpired(id, !isExpired)}
+          >
+            {isExpired ? 'Renew approval' : 'Expire approval'}
+          </Button>
+          <Button
+            variant="secondary"
+            size="small"
+            disabled={!hasInvoice}
+            aria-label={`${isOverdue ? 'Mark as paid' : 'Make a payment overdue'}, ${name}`}
+            onClick={() => void setPaymentOverdue(id, !isOverdue)}
+          >
+            {isOverdue ? 'Mark as paid' : 'Make a payment overdue'}
+          </Button>
+        </div>
+      ) : null}
       <div className={styles.row}>
         {documents.map(({ type }) => (
           <div key={type} className={styles.fill}>

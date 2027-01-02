@@ -6,6 +6,7 @@ import { Button, ButtonLink } from '@/components/Button';
 import { CheckboxGroup } from '@/components/CheckboxGroup';
 import { TextField } from '@/components/TextField';
 import { useForm } from '@/hooks/useForm';
+import { categoryOptions } from '@/utils/categories';
 import { messages } from '@/utils/messages';
 
 import { getTakenErrors, validateCompany } from './answers';
@@ -21,12 +22,6 @@ const aside = {
     ['Environmental approval', 'It must still be valid'],
   ],
 } as const;
-
-const categories = [
-  { value: 'smartphone', label: 'Smartphones' },
-  { value: 'laptop', label: 'Laptops' },
-  { value: 'tablet', label: 'Tablets' },
-] as const;
 
 export function CompanyStep() {
   const { company, setCompany, errors, setErrors, reached, setReached } = useRegistration();
@@ -98,7 +93,7 @@ export function CompanyStep() {
           autoComplete="tel"
         />
       </div>
-      <CheckboxGroup {...form.field('buys')} label="What do you buy?" options={categories} />
+      <CheckboxGroup {...form.field('buys')} label="What do you buy?" options={categoryOptions} />
     </StepPage>
   );
 }

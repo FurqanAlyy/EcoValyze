@@ -64,6 +64,13 @@ export function useListParams({ tabs = [], filters = {} }: ListParamsOptions) {
     setSearch: (search: string) => change({ q: search.trim(), page: undefined }),
     setTab: (tab: string) => change({ tab: tab === tabs[0] ? undefined : tab, page: undefined }),
     setFilter: (id: string, value: string) => change({ [id]: value, page: undefined }),
+    /** Removes the search and every filter, and stays on the tab. */
+    clear: () =>
+      change({
+        q: undefined,
+        page: undefined,
+        ...Object.fromEntries(Object.keys(filters).map((id) => [id, undefined])),
+      }),
     setSort: (sort: Sort) =>
       change({ sort: `${sort.direction === 'desc' ? '-' : ''}${sort.column}`, page: undefined }),
     setPage: (page: number) => change({ page: page > 1 ? String(page) : undefined }),

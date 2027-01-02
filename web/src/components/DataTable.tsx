@@ -43,24 +43,32 @@ type DataTableProps<Row> = {
   columns: readonly Column<Row>[];
   /** The reference of a row. The first column opens the row with it. */
   getId: (row: Row) => string;
+  /** A column before the reference, such as a photo. */
+  leadingColumn?: Column<Row>;
+  /** Shows the reference in another way than a button that opens the panel. */
+  renderId?: (row: Row) => ReactNode;
   /** Header and width of that first column. */
   idColumn: { header: string; width: string; sortable?: boolean };
   /** The search, filters and page, which are in the address. */
   list: ReturnType<typeof useListParams>;
   /** The rows from the API. The table never searches, sorts or counts them itself. */
-  response: ReturnType<typeof useApiData<ListPage<Row>, never>>;
+  response: ReturnType<typeof useApiData<ListPage<Row>, string>>;
   searchPlaceholder: string;
   filters?: readonly TableFilter[];
   tabs?: { label: string; items: readonly Pick<Tab, 'id' | 'label'>[] };
   /** When nothing was added yet. */
   emptyTitle: string;
   emptyText?: string;
+  /** Instead of the short text when a search or filter finds nothing. */
+  noMatch?: ReactNode;
 };
 
 export function DataTable<Row>({
   noun,
   columns,
   getId,
+  leadingColumn,
+  renderId,
   idColumn,
   list,
   response,
@@ -69,11 +77,13 @@ export function DataTable<Row>({
   tabs,
   emptyTitle,
   emptyText,
+  noMatch,
 }: DataTableProps<Row>) {
   const contentId = useId();
   const isWide = useMediaQuery(`(min-width: ${panelBesideWidth}px)`);
   const { query, openId } = list;
-  const { loading, result, lastResult } = response;
+  const { result, lastResult } = response;
+  const loading = response.loading && !response.refreshing;
 
   const shownColumns = columns.filter(
     ({ hideWhen }) =>
@@ -86,11 +96,15 @@ export function DataTable<Row>({
     Object.keys(query.filters).length > 0 ||
     (tabs !== undefined && query.tab !== tabs.items[0]?.id);
 
+  // While it tries again by itself, the error stays.
+  const shownError = result ? !result.ok : response.refreshing && lastResult?.ok === false;
+
   function renderContent() {
-    if (result && !result.ok) return <ErrorState onRetry={response.reload} />;
+    if (shownError) return <ErrorState onRetry={response.reload} />;
     if (!page) return <LoadingState label={`Loading ${noun}`} />;
     if (page.total === 0) {
       if (!isNarrowed) return <EmptyState title={emptyTitle} text={emptyText} />;
+      if (noMatch) return noMatch;
       const other = [filters.length > 0 && 'filter', tabs && 'tab'].filter(Boolean).join(' or ');
       return (
         <p className={styles.noMatch}>
@@ -102,6 +116,7 @@ export function DataTable<Row>({
       <table aria-label={noun} aria-busy={loading || undefined} className={styles.table}>
         <thead>
           <tr>
+            {leadingColumn ? <HeaderCell {...leadingColumn} onSort={list.setSort} /> : null}
             <HeaderCell {...idColumn} id="reference" sort={query.sort} onSort={list.setSort} />
             {shownColumns.map((column) => (
               <HeaderCell key={column.id} {...column} sort={query.sort} onSort={list.setSort} />
@@ -113,17 +128,22 @@ export function DataTable<Row>({
             const id = getId(row);
             return (
               <tr key={id}>
+                {leadingColumn ? <td>{leadingColumn.render(row)}</td> : null}
                 <td>
-                  <button
-                    type="button"
-                    id={getOpenerId(id)}
-                    aria-label={`Open ${id}`}
-                    aria-expanded={id === openId}
-                    onClick={() => list.open(id)}
-                    className={styles.open}
-                  >
-                    {id}
-                  </button>
+                  {renderId ? (
+                    renderId(row)
+                  ) : (
+                    <button
+                      type="button"
+                      id={getOpenerId(id)}
+                      aria-label={`Open ${id}`}
+                      aria-expanded={id === openId}
+                      onClick={() => list.open(id)}
+                      className={styles.open}
+                    >
+                      {id}
+                    </button>
+                  )}
                 </td>
                 {shownColumns.map((column) => (
                   <td key={column.id} className={classNames(column.align && styles.right)}>
@@ -138,7 +158,7 @@ export function DataTable<Row>({
     );
   }
 
-  const visible = result && !result.ok ? undefined : page;
+  const visible = shownError ? undefined : page;
   const first = visible ? (visible.page - 1) * visible.pageSize + 1 : 0;
   const isFirstPage = !visible || visible.page <= 1;
   const isLastPage = !visible || visible.page * visible.pageSize >= visible.total;

@@ -108,3 +108,11 @@
   display: flex;
   gap: var(--space-s);
 }
+/* A photo and the link beside it. */
+.table td:has(> img) + td {
+  overflow: visible;
+}
+.footer td {
+  border-bottom: 0;
+  font-weight: var(--semibold);
+}

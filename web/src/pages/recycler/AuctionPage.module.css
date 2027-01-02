@@ -1,0 +1,108 @@
+.closing {
+  padding-top: 6px;
+  font-weight: var(--medium);
+  font-variant-numeric: tabular-nums;
+}
+.top {
+  display: grid;
+  grid-template-columns: 336px minmax(0, 1fr);
+  gap: 64px;
+  padding: var(--space-s) 0 28px;
+  border-bottom: 1px solid var(--border);
+}
+.lot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px;
+  padding-top: var(--space-s);
+}
+/* Otherwise the tables and the chart have too little room. */
+@media (max-width: 1327px) {
+  .top,
+  .lot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .state {
+    max-width: 480px;
+  }
+}
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  font-variant-numeric: tabular-nums;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+}
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.heading:focus {
+  outline: none;
+}
+.title {
+  font-size: var(--size-title);
+  font-weight: var(--semibold);
+  line-height: var(--line-title);
+}
+.quiet {
+  color: var(--text-secondary);
+}
+.price {
+  font-size: var(--size-price);
+  font-weight: var(--semibold);
+  line-height: var(--line-price);
+  letter-spacing: -0.02em;
+}
+.countdown {
+  font-weight: var(--semibold);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.payment {
+  gap: var(--space-m);
+}
+.sectionTitle {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-l);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+}
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+.photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-m);
+  margin-top: var(--space-s);
+}
+.photos img {
+  display: block;
+  width: 100%;
+  height: 88px;
+  border-radius: var(--radius-sheet);
+  object-fit: cover;
+}

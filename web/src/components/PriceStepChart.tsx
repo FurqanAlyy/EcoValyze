@@ -1,11 +1,10 @@
+import type { PriceStep } from '@/types/auction';
 import type { IsoDateTime, Pkr } from '@/types/submission';
 import { classNames } from '@/utils/classNames';
 import { formatAmount, formatPkr } from '@/utils/formatPkr';
 import { formatTime } from '@/utils/pakistanTime';
 
 import styles from './PriceStepChart.module.css';
-
-export type PriceStep = { price: Pkr; at: IsoDateTime };
 
 type PriceStepChartProps = {
   /** The starting price, then each drop. For a recycler, no step after the next price. */

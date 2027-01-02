@@ -1,10 +1,13 @@
-// Mock only. One small database in local storage, so a refresh keeps changes and all tabs share it.
+// Mock only. One small database in the browser, so a refresh keeps changes and all tabs share it.
 // It never holds a readable password or the content of a file.
 import type { CompanyDocument, CompanyStatus, FileDetails } from '@/types/company';
-import type { DeviceCategory, IsoDateTime } from '@/types/submission';
+import type { DeviceCategory, IsoDate, IsoDateTime, Pkr } from '@/types/submission';
 
+import { getServerTime } from './clock';
 import type { PasswordHash } from './passwords';
+import type { SampleLotId } from './lots';
 import { createSampleData } from './seed';
+import { change, load, watchOtherTabs } from './storage';
 
 export type StoredAccount = {
   id: string;
@@ -36,6 +39,36 @@ export type StoredCompany = {
   registrationId?: string;
 };
 
+/** Times are in milliseconds, for working out the price. */
+export type StoredAuction = {
+  lot: string;
+  /** Which sample lot has its devices, weight and photos. */
+  sample: SampleLotId;
+  sealedOn: IsoDate;
+  startsAt: number;
+  closesAt: number;
+  startingPrice: Pkr;
+  drop: Pkr;
+  /** The time between two drops. */
+  interval: number;
+  /** Secret. It must never be in an answer to a recycler. */
+  minimum: Pkr;
+  sale?: { companyId: string; price: Pkr; at: number };
+  stopped?: { reason: string; at: number };
+};
+
+export type StoredInvoice = {
+  id: string;
+  lot: string;
+  companyId: string;
+  amount: Pkr;
+  issuedAt: number;
+  dueAt: number;
+  status: 'due' | 'verifying' | 'paid';
+};
+
+export type StoredPurchase = { lot: string; companyId: string; price: Pkr; boughtAt: number };
+
 export type Database = {
   accounts: StoredAccount[];
   companies: StoredCompany[];
@@ -43,59 +76,71 @@ export type Database = {
   resets: { token: string; accountId: string; expiresAt: number }[];
   /** Uploaded, but not yet part of a company. */
   uploads: { id: string; file: FileDetails }[];
+  auctions: StoredAuction[];
+  invoices: StoredInvoice[];
+  purchases: StoredPurchase[];
 };
 
-/** Change the number when the shape changes. Saved data of an older version is then replaced. */
-const key = 'ecovalyze.demo.v1';
+const lockName = 'ecovalyze.demo';
 const listeners = new Set<() => void>();
 
-export function readDatabase(): Database {
-  const saved = parse(localStorage.getItem(key));
-  if (saved) return saved;
-  const sample = createSampleData(new Date());
-  localStorage.setItem(key, JSON.stringify(sample));
-  return sample;
+export async function readDatabase(): Promise<Database> {
+  const saved = await load();
+  return isDatabase(saved) ? saved : updateDatabase((database) => database);
 }
 
 /**
- * Reads, changes and saves without waiting in between, so two requests cannot overwrite each other.
- * Everything that takes time, such as hashing a password, comes before it.
+ * Every change goes through here. The browser lock and one transaction let one tab at a time read,
+ * change and save, so two tabs can never both sell a lot or overwrite each other. Everything that
+ * takes time, such as hashing a password, comes before it.
+ *
+ * The backend needs the same: accepting a price must be one atomic update in the database, such as
+ * MongoDB's `findOneAndUpdate` that only matches an auction without a sale.
  */
-export function updateDatabase<Answer>(change: (database: Database) => Answer): Answer {
-  const database = readDatabase();
-  const answer = change(database);
-  localStorage.setItem(key, JSON.stringify(database));
+export async function updateDatabase<Answer>(
+  update: (database: Database) => Answer,
+): Promise<Answer> {
+  const answer = (await navigator.locks.request(lockName, () =>
+    change((saved) => {
+      const next = isDatabase(saved) ? saved : createSampleData(new Date(getServerTime()));
+      return { next, answer: update(next) };
+    }),
+  )) as Answer;
   listeners.forEach((listener) => listener());
   return answer;
 }
 
-export function resetDatabase(): void {
-  localStorage.removeItem(key);
-  updateDatabase(() => undefined);
+export function resetDatabase(): Promise<void> {
+  return updateDatabase((database) => {
+    Object.assign(database, createSampleData(new Date(getServerTime())));
+  });
 }
 
 /** Calls the listener after a change in this tab or another one. */
 export function watchDatabase(listener: () => void): () => void {
-  const onStorage = (event: StorageEvent) => {
-    // The key is null when all storage was cleared.
-    if (event.key === key || event.key === null) listener();
-  };
   listeners.add(listener);
-  window.addEventListener('storage', onStorage);
+  const stop = watchOtherTabs(listener);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener('storage', onStorage);
+    stop();
   };
 }
 
-/** Undefined for data that is missing or damaged. */
-function parse(saved: string | null): Database | undefined {
-  if (!saved) return undefined;
-  try {
-    const data = JSON.parse(saved) as Partial<Record<keyof Database, unknown>> | null;
-    const lists: (keyof Database)[] = ['accounts', 'companies', 'sessions', 'resets', 'uploads'];
-    return data && lists.every((list) => Array.isArray(data[list])) ? (data as Database) : undefined;
-  } catch {
-    return undefined;
-  }
+/** False for data that is missing or damaged. It is then replaced with the sample data. */
+function isDatabase(saved: unknown): saved is Database {
+  const lists: (keyof Database)[] = [
+    'accounts',
+    'companies',
+    'sessions',
+    'resets',
+    'uploads',
+    'auctions',
+    'invoices',
+    'purchases',
+  ];
+  return (
+    typeof saved === 'object' &&
+    saved !== null &&
+    lists.every((list) => Array.isArray((saved as Partial<Database>)[list]))
+  );
 }

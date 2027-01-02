@@ -30,19 +30,19 @@ const resetLinkLifetime = 30 * 60 * 1000;
 export async function logIn({ email, password }: LogInInput): Promise<Result<Session, LogInError>> {
   await mockDelay();
   if (normalizeEmail(email) === offlineEmail) return fail('network');
-  const account = findByEmail(readDatabase(), email);
+  const account = findByEmail(await readDatabase(), email);
   if (!account || !(await isPassword(password, account.password))) {
     return fail('invalidCredentials');
   }
   if (account.suspended) return fail('suspended');
-  const session = updateDatabase((database) => createSession(database, account));
+  const session = await updateDatabase((database) => createSession(database, account));
   return session ? succeed(session) : fail('mobileOnly');
 }
 
 /** The user of this tab's session, with the latest company status. */
 export async function restoreSession(): Promise<Result<User, 'invalidSession' | 'network'>> {
   await mockDelay(0);
-  const database = readDatabase();
+  const database = await readDatabase();
   const account = findCurrentAccount(database);
   const user = account && toUser(database, account);
   return user ? succeed(user) : fail('invalidSession');
@@ -50,7 +50,7 @@ export async function restoreSession(): Promise<Result<User, 'invalidSession' | 
 
 /** Ends the session on the server too, so an old token stops working. */
 export async function logOut(token: string): Promise<Result<null, 'network'>> {
-  updateDatabase((database) => {
+  await updateDatabase((database) => {
     database.sessions = database.sessions.filter((session) => session.token !== token);
   });
   return succeed(null);
@@ -60,7 +60,7 @@ export async function logOut(token: string): Promise<Result<null, 'network'>> {
 export async function requestPasswordReset(email: string): Promise<Result<null, 'network'>> {
   await mockDelay();
   if (normalizeEmail(email) === offlineEmail) return fail('network');
-  updateDatabase((database) => {
+  await updateDatabase((database) => {
     const account = findByEmail(database, email);
     if (!account) return;
     // Only the newest link works. Without email, it is shown on the development page.
@@ -79,7 +79,7 @@ export async function checkResetLink(
   resetToken: string,
 ): Promise<Result<{ email: string }, ResetLinkError>> {
   await mockDelay();
-  const account = findByResetToken(readDatabase(), resetToken);
+  const account = findByResetToken(await readDatabase(), resetToken);
   return account ? succeed({ email: account.email }) : fail('linkExpired');
 }
 

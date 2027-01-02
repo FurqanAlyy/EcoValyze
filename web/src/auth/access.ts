@@ -9,10 +9,16 @@ export const addresses = {
   registerDocuments: '/register/documents',
   adminOverview: '/admin/overview',
   auctions: '/recycler/auctions',
+  /** The addresses below this one are for one lot. */
   purchases: '/recycler/purchases',
   company: '/recycler/company',
   verification: '/recycler/verification',
 } as const;
+
+export const getAuctionAddress = (lot: string) => `${addresses.auctions}/${lot}`;
+/** Both are placeholders until the payment pages are built. */
+export const getTransferAddress = (lot: string) => `${addresses.purchases}/${lot}/transfer`;
+export const getCardAddress = (lot: string) => `${addresses.purchases}/${lot}/card`;
 
 export function getStartPage({ role, company }: User): string {
   if (role === 'admin') return addresses.adminOverview;

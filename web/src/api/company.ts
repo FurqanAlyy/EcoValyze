@@ -2,14 +2,14 @@
 import type { Company, DocumentType } from '@/types/company';
 import type { Result } from '@/types/result';
 
-import { canBuy, findCurrentAccount, findCurrentCompany } from './mock/access';
+import { findCurrentAccount, findCurrentCompany, getBuyerBlock } from './mock/access';
 import { readDatabase, updateDatabase, type Database } from './mock/database';
 import { fail, mockDelay, succeed } from './mock/server';
 
 /** The company of the logged in recycler. */
 export async function getMyCompany(): Promise<Result<Company, 'notAllowed' | 'network'>> {
   await mockDelay(0);
-  const company = toCompany(readDatabase());
+  const company = toCompany(await readDatabase());
   return company ? succeed(company) : fail('notAllowed');
 }
 
@@ -57,6 +57,6 @@ function toCompany(database: Database): Company | undefined {
     submittedAt,
     decidedAt,
     documents,
-    canBuy: canBuy(company),
+    blockedBy: getBuyerBlock(database, company),
   };
 }

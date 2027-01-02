@@ -20,6 +20,8 @@ type ConfirmDialogProps = {
   error?: string;
   /** While it is sent, the dialog stays open. */
   loading?: boolean;
+  /** Such as while the connection is lost. */
+  confirmDisabled?: boolean;
   onConfirm: () => void;
   onClose: () => void;
 };
@@ -34,6 +36,7 @@ export function ConfirmDialog({
   cancelLabel = 'Go back',
   error,
   loading = false,
+  confirmDisabled = false,
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
@@ -66,7 +69,7 @@ export function ConfirmDialog({
           <Button variant="secondary" onClick={onClose} disabled={loading}>
             {cancelLabel}
           </Button>
-          <Button onClick={onConfirm} loading={loading}>
+          <Button onClick={onConfirm} loading={loading} aria-disabled={confirmDisabled}>
             {confirmLabel}
           </Button>
         </div>

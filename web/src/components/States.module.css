@@ -5,6 +5,13 @@
   gap: var(--space-m);
   padding: var(--space-xl) 0;
 }
+/* As in the designs, the one with an icon is in the middle. */
+.centered {
+  align-items: center;
+  gap: 20px;
+  padding: 96px 0;
+  text-align: center;
+}
 .title {
   font-size: var(--size-section);
   font-weight: var(--semibold);
@@ -18,5 +25,9 @@
   align-items: center;
   gap: var(--space-m);
   padding: var(--space-xl) 0;
+  color: var(--text-secondary);
+}
+.icon {
+  display: flex;
   color: var(--text-secondary);
 }

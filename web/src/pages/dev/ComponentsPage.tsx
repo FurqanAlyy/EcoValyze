@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 
+import type { PriceStep } from '@/types/auction';
 import type { AnswerMode } from '@/api/dev/samples';
 import { atTime, getDay } from '@/api/mock/dates';
 import { AppLayout, PageLayout } from '@/components/AppLayout';
@@ -11,7 +12,7 @@ import { FileUpload } from '@/components/FileUpload';
 import { Logo } from '@/components/Logo';
 import { Notice, NoticeBox } from '@/components/Notice';
 import { PageHeader } from '@/components/PageHeader';
-import { PriceStepChart, type PriceStep } from '@/components/PriceStepChart';
+import { PriceStepChart } from '@/components/PriceStepChart';
 import { ProgressBar } from '@/components/ProgressBar';
 import { RadioGroup } from '@/components/RadioGroup';
 import { SelectField } from '@/components/SelectField';

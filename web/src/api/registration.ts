@@ -25,7 +25,7 @@ export async function findTaken(values: UniqueValues): Promise<Result<UniqueFiel
   if (values.email !== undefined && normalizeEmail(values.email) === offlineEmail) {
     return fail('network');
   }
-  return succeed(getTaken(readDatabase(), values));
+  return succeed(getTaken(await readDatabase(), values));
 }
 
 /**

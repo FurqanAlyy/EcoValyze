@@ -1,7 +1,10 @@
 // Mock only. Who makes a request, and what they may do. It comes only from the session token.
 import { tokenStore } from '@/auth/tokenStore';
 import type { Session, User } from '@/types/auth';
+import type { BuyerBlock } from '@/types/auction';
+import { toIsoDate } from '@/utils/pakistanTime';
 
+import { getServerTime } from './clock';
 import type { Database, StoredAccount, StoredCompany } from './database';
 
 /** Calls with this email fail as if there were no connection, the same as in the mobile app. */
@@ -15,23 +18,39 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-export function findCurrentAccount(database: Database): StoredAccount | undefined {
-  const token = tokenStore.read();
+/** Pass the token that came with the request when something was waited for since. */
+export function findCurrentAccount(
+  database: Database,
+  token = tokenStore.read(),
+): StoredAccount | undefined {
   const session = database.sessions.find((item) => item.token === token);
   const account = database.accounts.find(({ id }) => id === session?.accountId);
   return account?.suspended ? undefined : account;
 }
 
-export function findCurrentCompany(database: Database): StoredCompany | undefined {
-  const account = findCurrentAccount(database);
+export function findCurrentCompany(
+  database: Database,
+  token = tokenStore.read(),
+): StoredCompany | undefined {
+  const account = findCurrentAccount(database, token);
   return account?.role === 'recycler'
     ? database.companies.find(({ id }) => id === account.companyId)
     : undefined;
 }
 
-/** Every mock function that accepts a price, pays or collects a lot must check this first. */
-export function canBuy(company: StoredCompany | undefined): boolean {
-  return company?.status === 'approved';
+/** Why a company cannot accept a price. Every mock function that accepts one must check this. */
+export function getBuyerBlock(database: Database, company: StoredCompany): BuyerBlock | undefined {
+  if (company.status !== 'approved') return company.status;
+  const now = getServerTime();
+  const approval = company.documents.find(({ type }) => type === 'environmental');
+  // It is still valid on its last day.
+  if (approval?.expiresOn && approval.expiresOn < toIsoDate(new Date(now))) {
+    return 'approvalExpired';
+  }
+  const isOverdue = database.invoices.some(
+    ({ companyId, status, dueAt }) => companyId === company.id && status === 'due' && dueAt <= now,
+  );
+  return isOverdue ? 'paymentOverdue' : undefined;
 }
 
 /** Undefined for consumers and agents, who have no access to the web app. */

@@ -1,12 +1,23 @@
 // Development only. It does what the admin pages will do later, to try every state by hand.
-import { endSessions } from '@/api/mock/access';
+import { getLiveAuctions } from './demoAuctions';
+import { endSessions, getBuyerBlock } from '@/api/mock/access';
 import { readDatabase, resetDatabase, updateDatabase } from '@/api/mock/database';
+import { getDay } from '@/api/mock/dates';
 import type { DocumentType } from '@/types/company';
 
-export function getDemoData() {
-  const { accounts, companies, resets } = readDatabase();
+export type DemoData = Awaited<ReturnType<typeof getDemoData>>;
+
+export async function getDemoData() {
+  const database = await readDatabase();
+  const { accounts, companies, resets, invoices } = database;
   return {
-    companies: companies.map(({ id, name, status, documents }) => ({ id, name, status, documents })),
+    liveAuctions: getLiveAuctions(database),
+    companies: companies.map((company) => {
+      const { id, name, status, documents } = company;
+      const block = status === 'approved' ? getBuyerBlock(database, company) : undefined;
+      const hasInvoice = invoices.some(({ companyId }) => companyId === id);
+      return { id, name, status, documents, block, hasInvoice };
+    }),
     accounts: accounts.map(({ id, fullName, email, role, suspended = false }) => ({
       id,
       fullName,
@@ -25,23 +36,30 @@ export function getDemoData() {
 export const resetDemoData = resetDatabase;
 
 /** Rejects the documents that have a reason and approves the others. */
-export function decide(companyId: string, reasons: Partial<Record<DocumentType, string>>): void {
-  updateDatabase(({ companies }) => {
+export function decide(
+  companyId: string,
+  reasons: Partial<Record<DocumentType, string>>,
+): Promise<void> {
+  return updateDatabase(({ companies }) => {
     const company = companies.find(({ id }) => id === companyId);
     if (!company) return;
     company.documents = company.documents.map(({ reason: _old, ...document }) => {
       const reason = reasons[document.type];
       return reason
         ? { ...document, status: 'rejected', reason }
-        : { ...document, status: 'approved' };
+        : {
+            ...document,
+            status: 'approved',
+            ...(document.type === 'environmental' && { expiresOn: getDay(new Date(), 365) }),
+          };
     });
     company.status = Object.keys(reasons).length > 0 ? 'rejected' : 'approved';
     company.decidedAt = new Date().toISOString();
   });
 }
 
-export function setSuspended(accountId: string, suspended: boolean): void {
-  updateDatabase((database) => {
+export function setSuspended(accountId: string, suspended: boolean): Promise<void> {
+  return updateDatabase((database) => {
     const account = database.accounts.find(({ id }) => id === accountId);
     if (!account) return;
     account.suspended = suspended;
@@ -49,6 +67,6 @@ export function setSuspended(accountId: string, suspended: boolean): void {
   });
 }
 
-export function expireResetLinks(): void {
-  updateDatabase(({ resets }) => resets.forEach((reset) => (reset.expiresAt = 0)));
+export function expireResetLinks(): Promise<void> {
+  return updateDatabase(({ resets }) => resets.forEach((reset) => (reset.expiresAt = 0)));
 }

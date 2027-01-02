@@ -1,4 +1,5 @@
-import type { DeviceCategory, IsoDateTime } from './submission';
+import type { BuyerBlock } from './auction';
+import type { DeviceCategory, IsoDate, IsoDateTime } from './submission';
 
 export type CompanyStatus = 'pending' | 'approved' | 'rejected';
 export const companyStatusLabels: Record<CompanyStatus, string> = {
@@ -30,6 +31,8 @@ export type CompanyDocument = {
   file: FileDetails;
   uploadedAt: IsoDateTime;
   status: DocumentStatus;
+  /** The last day it is valid. Only for an approved environmental approval. */
+  expiresOn?: IsoDate;
   /** Written by the admin. Only for a rejected document. */
   reason?: string;
 };
@@ -41,8 +44,8 @@ export type Company = {
   submittedAt: IsoDateTime;
   decidedAt?: IsoDateTime;
   documents: CompanyDocument[];
-  /** Whether it may accept a price, pay and collect. The server decides and checks it again. */
-  canBuy: boolean;
+  /** Why it cannot accept a price now. The server decides and checks it again. */
+  blockedBy?: BuyerBlock;
 };
 
 export type RegistrationInput = {

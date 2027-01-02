@@ -1,10 +1,10 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 
-import { readDatabase } from '@/api/mock/database';
 import * as registration from '@/api/registration';
 import * as server from '@/api/mock/server';
 
 import { changeInOtherTab, files, openApp, people } from '../../../test/app';
+import { readSaved } from '../../../test/storage';
 
 jest.mock('@/api/mock/server', () => ({
   ...jest.requireActual<object>('@/api/mock/server'),
@@ -75,7 +75,7 @@ async function uploadAll(app: App) {
 }
 
 const getNewCompanies = () =>
-  readDatabase().companies.filter(({ ntn }) => ntn === '5050505-7');
+  readSaved().companies.filter(({ ntn }) => ntn === '5050505-7');
 
 test('registers a company and shows its verification status', async () => {
   const app = openApp('/login');
@@ -94,7 +94,7 @@ test('registers a company and shows its verification status', async () => {
   expect(company?.documents.map(({ file }) => file)).toEqual(
     documents.map(() => ({ name: 'document.pdf', type: 'application/pdf', size: 15 })),
   );
-  const saved = JSON.stringify({ ...localStorage, ...sessionStorage });
+  const saved = JSON.stringify([readSaved(), { ...sessionStorage }]);
   expect(saved).not.toContain(password);
   expect(saved).not.toContain('%PDF');
 });
@@ -205,7 +205,7 @@ describe('documents', () => {
       await app.user.upload(getInput('NTN certificate'), file);
       await waitFor(() => expect(section.getByRole('alert')).toHaveTextContent(message));
     }
-    expect(readDatabase().uploads).toEqual([]);
+    expect(readSaved().uploads).toEqual([]);
     await app.user.upload(getInput('NTN certificate'), files.pdf());
     expect(await section.findByText('Uploaded')).toBeVisible();
     expect(section.queryByRole('alert')).toBeNull();
@@ -236,7 +236,7 @@ describe('documents', () => {
     await app.user.click(section.getByRole('button', { name: /^Cancel upload/ }));
     await act(async () => next());
     expect(section.getByText('No file chosen')).toBeVisible();
-    expect(readDatabase().uploads).toEqual([]);
+    expect(readSaved().uploads).toEqual([]);
   });
 
   test('says which documents are missing', async () => {
@@ -278,7 +278,7 @@ describe('submitting', () => {
     await press(app, 'Submit for review');
     await screen.findByText('We are checking your documents');
     expect(getNewCompanies()).toHaveLength(1);
-    expect(readDatabase().accounts).toHaveLength(8);
+    expect(readSaved().accounts).toHaveLength(9);
   });
 
   test('an NTN that was taken meanwhile goes back to its field', async () => {
