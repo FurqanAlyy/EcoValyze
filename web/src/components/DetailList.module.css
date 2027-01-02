@@ -1,0 +1,27 @@
+.list {
+  border-top: 1px solid var(--border);
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.roomy .row {
+  padding: 10px 0;
+}
+.label {
+  flex: none;
+  max-width: 50%;
+  color: var(--text-secondary);
+}
+.value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.strong {
+  font-weight: var(--semibold);
+}

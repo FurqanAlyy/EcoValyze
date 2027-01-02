@@ -1,0 +1,6 @@
+.page {
+  padding: var(--space-xxl);
+}
+.page > :first-child {
+  margin-bottom: var(--space-xxl);
+}

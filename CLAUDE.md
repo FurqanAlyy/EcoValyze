@@ -40,9 +40,12 @@ Keep these in one theme file per app. Never hardcode them in screens.
 
 - Font: Hanken Grotesk 400, 500, 600
 - Mobile type: price 40, title 26, section 17, body 16, caption 13
+- Web type: price 40, title 26, section 17, body 15, caption 13
 - Radius: 10 for buttons and inputs, 14 for photos and sheets
 - Spacing: 8px grid, 20px mobile side margin, 32px web content margin
 - Mobile primary button height 52, touch targets at least 44
+- Web buttons and inputs 44 high, menu items and small buttons 36
+- Web is designed for 1440px and must work from 1024px. From 1360px the side panel sits beside the table, below that it covers it.
 
 If a design file differs from this table, follow the design file and tell me.
 
@@ -52,7 +55,7 @@ If a design file differs from this table, follow the design file and tell me.
 - Screens never import mock data directly. They call functions in `src/api`, which return promises. The mock versions will later be replaced by real HTTP calls without changing screens.
 - Every screen that loads data handles loading, error and empty states.
 - Money is a whole number of PKR. Format it in one shared function: `PKR 1,250`.
-- Statuses are defined once as a type with their labels: Submitted, Under review, Offer accepted, Pickup scheduled, Device verified, Paid, Declined.
+- Statuses are defined once as a type with their labels: Submitted, Under review, Offer accepted, Pickup scheduled, Device verified, Paid, Declined, Cancelled.
 - Validate forms on the first submit and show errors below the field. After that, update the errors as the user corrects them. This overrides designs that validate while typing.
 - Accessibility labels on icon-only buttons. Never use colour alone to show status.
 - Ask before adding a dependency, and explain why it is needed.

@@ -51,6 +51,76 @@
       "is_interactive": true
     },
     {
+      "file": "ReviewPhotos.dc.html",
+      "x": 7600,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3d Ask for new photos",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ReviewPhotosConfirm.dc.html",
+      "x": 9120,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3e Confirm new photos",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ReviewDecline.dc.html",
+      "x": 10640,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3f Cannot make an offer",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ReviewDeclineConfirm.dc.html",
+      "x": 12160,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3g Confirm decline",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ReviewDifferent.dc.html",
+      "x": 13680,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3h Agent found a different model",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "OverviewOverdue.dc.html",
+      "x": 15200,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "2b Overview, overdue payment",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AccountAdmin.dc.html",
+      "x": 16720,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "2c Admin account menu",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
       "file": "Auction.dc.html",
       "x": 0,
       "y": 1020,
@@ -87,6 +157,16 @@
       "w": 1440,
       "h": 900,
       "title": "4d Another company accepted first",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AuctionChanged.dc.html",
+      "x": 6080,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "4e Price dropped while confirming",
       "expand": "fill",
       "is_interactive": true
     },
@@ -241,6 +321,16 @@
       "is_interactive": true
     },
     {
+      "file": "AccountRecycler.dc.html",
+      "x": 6080,
+      "y": 5100,
+      "w": 1440,
+      "h": 900,
+      "title": "8e Recycler account menu",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
       "file": "Invoice.dc.html",
       "x": 0,
       "y": 6120,
@@ -311,6 +401,36 @@
       "is_interactive": true
     },
     {
+      "file": "InvoiceOverdue.dc.html",
+      "x": 4560,
+      "y": 7140,
+      "w": 1440,
+      "h": 900,
+      "title": "9h Overdue",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "InvoiceExtended.dc.html",
+      "x": 6080,
+      "y": 7140,
+      "w": 1440,
+      "h": 900,
+      "title": "9i Deadline extended",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "InvoiceCancelled.dc.html",
+      "x": 7600,
+      "y": 7140,
+      "w": 1440,
+      "h": 900,
+      "title": "9j Sale cancelled",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
       "file": "Purchases.dc.html",
       "x": 0,
       "y": 8160,
@@ -327,6 +447,46 @@
       "w": 1440,
       "h": 900,
       "title": "10b Purchase record",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DisposalUpload.dc.html",
+      "x": 3040,
+      "y": 8160,
+      "w": 1440,
+      "h": 900,
+      "title": "10c Upload disposal document",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DisposalUploading.dc.html",
+      "x": 4560,
+      "y": 8160,
+      "w": 1440,
+      "h": 900,
+      "title": "10d Uploading",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DisposalUploaded.dc.html",
+      "x": 6080,
+      "y": 8160,
+      "w": 1440,
+      "h": 900,
+      "title": "10e Uploaded",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DisposalWrongType.dc.html",
+      "x": 7600,
+      "y": 8160,
+      "w": 1440,
+      "h": 900,
+      "title": "10f Wrong file type",
       "expand": "fill",
       "is_interactive": true
     },
@@ -417,6 +577,16 @@
       "w": 1440,
       "h": 900,
       "title": "13d Confirm payment",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PayoutIban.dc.html",
+      "x": 6080,
+      "y": 11220,
+      "w": 1440,
+      "h": 900,
+      "title": "13e IBAN shown",
       "expand": "fill",
       "is_interactive": true
     },
@@ -541,6 +711,46 @@
       "is_interactive": true
     },
     {
+      "file": "AdminLive.dc.html",
+      "x": 6080,
+      "y": 14280,
+      "w": 1440,
+      "h": 900,
+      "title": "16e Live auction, admin",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminLiveStop.dc.html",
+      "x": 7600,
+      "y": 14280,
+      "w": 1440,
+      "h": 900,
+      "title": "16f Reason for stopping",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminLiveStopConfirm.dc.html",
+      "x": 9120,
+      "y": 14280,
+      "w": 1440,
+      "h": 900,
+      "title": "16g Confirm stop",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AdminLiveStopped.dc.html",
+      "x": 10640,
+      "y": 14280,
+      "w": 1440,
+      "h": 900,
+      "title": "16h Auction stopped",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
       "file": "RecyclerPayments.dc.html",
       "x": 0,
       "y": 15300,
@@ -607,6 +817,36 @@
       "w": 1440,
       "h": 900,
       "title": "17g Confirm release",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PaymentOverdue.dc.html",
+      "x": 4560,
+      "y": 16320,
+      "w": 1440,
+      "h": 900,
+      "title": "17h Overdue payment",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DeadlineExtend.dc.html",
+      "x": 6080,
+      "y": 16320,
+      "w": 1440,
+      "h": 900,
+      "title": "17i Confirm new deadline",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "SaleCancel.dc.html",
+      "x": 7600,
+      "y": 16320,
+      "w": 1440,
+      "h": 900,
+      "title": "17j Confirm cancelled sale",
       "expand": "fill",
       "is_interactive": true
     },
@@ -787,6 +1027,36 @@
       "w": 1440,
       "h": 900,
       "title": "21d Change history",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RatesDeductions.dc.html",
+      "x": 6080,
+      "y": 20400,
+      "w": 1440,
+      "h": 900,
+      "title": "21e Condition deductions",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RatesDeductionsEdit.dc.html",
+      "x": 7600,
+      "y": 20400,
+      "w": 1440,
+      "h": 900,
+      "title": "21f Edit deductions",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RatesRules.dc.html",
+      "x": 9120,
+      "y": 20400,
+      "w": 1440,
+      "h": 900,
+      "title": "21g Rules",
       "expand": "fill",
       "is_interactive": true
     }

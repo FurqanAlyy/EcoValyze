@@ -1,0 +1,62 @@
+.chart {
+  position: relative;
+  height: 200px;
+  font-size: var(--size-caption);
+  line-height: var(--line-caption);
+  font-variant-numeric: tabular-nums;
+}
+.tall {
+  height: 272px;
+}
+.lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+.lines path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.base {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.past {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.hold {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+.current {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.ahead {
+  stroke: var(--text-secondary);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.label {
+  position: absolute;
+  white-space: nowrap;
+}
+.inset {
+  padding-left: 6px;
+}
+.strong {
+  font-weight: var(--semibold);
+}
+.muted {
+  color: var(--text-secondary);
+}
+.adminLine {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed var(--line-strong);
+}

@@ -1,0 +1,20 @@
+import type { SubmissionStatus } from '@/types/submission';
+
+/** How a status looks. `StatusLabel` always shows the text too, so colour is never the only signal. */
+export type StatusTone = 'default' | 'neutral' | 'success' | 'warning' | 'error';
+
+/**
+ * The colours of every status in the web app are in this file. The statuses of lots, auctions and
+ * payments are added here with their pages. As in the designs, amber needs attention, green is
+ * finished, and grey ended without a sale. They differ from the colours in the mobile app.
+ */
+export const submissionStatusTones: Record<SubmissionStatus, StatusTone> = {
+  submitted: 'default',
+  underReview: 'warning',
+  offerAccepted: 'default',
+  pickupScheduled: 'default',
+  deviceVerified: 'default',
+  paid: 'success',
+  declined: 'neutral',
+  cancelled: 'neutral',
+};

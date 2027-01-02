@@ -1,0 +1,112 @@
+.sidebar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: var(--sidebar-width);
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--space-xl) var(--space-m) var(--space-m);
+  border-right: 1px solid var(--border);
+}
+.logo {
+  padding: 0 var(--space-m) 10px;
+}
+.groupTitle {
+  padding: 0 var(--space-m) 2px;
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  font-weight: var(--regular);
+  line-height: var(--line-caption);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  height: var(--control-small);
+  padding: 0 var(--space-m);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  text-decoration: none;
+}
+.item[aria-current='page'] {
+  color: var(--accent);
+  font-weight: var(--semibold);
+}
+.item:focus-visible {
+  outline-offset: -2px;
+}
+.account {
+  position: relative;
+  margin-top: auto;
+}
+.accountButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  width: 100%;
+  padding: var(--space-m) var(--space-m) var(--space-xs);
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  text-align: left;
+}
+.initials {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: var(--size-caption);
+  font-weight: var(--semibold);
+}
+.names {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.name {
+  font-weight: var(--medium);
+  line-height: 20px;
+}
+.role {
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  line-height: 18px;
+}
+.arrows {
+  display: flex;
+  color: var(--text-secondary);
+}
+.menu {
+  position: absolute;
+  right: 0;
+  bottom: 64px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--space-m) 6px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sheet);
+  background: var(--background);
+}
+.menu .names {
+  padding: 0 var(--space-m);
+}
+.logOut {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  height: 44px;
+  padding: 0 var(--space-m);
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  font-weight: var(--medium);
+}

@@ -1,0 +1,15 @@
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+}
+.small {
+  flex: none;
+  margin-left: -4px;
+}
+.large {
+  flex: none;
+  margin: 0 2px 0 -5px;
+}

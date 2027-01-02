@@ -1,0 +1,55 @@
+/* Every colour, size and space of the web app. Components use only these. */
+:root {
+  /* The same as mobile/src/theme. */
+  --background: #ffffff;
+  --surface: #f4f5f6;
+  --border: #e3e5e8;
+  --text: #17191c;
+  --text-secondary: #5c6269;
+  --primary: #17191c;
+  --on-primary: #ffffff;
+  --accent: #9a4f24;
+  --success: #2f6b4f;
+  --warning: #8a6100;
+  --error: #a8322a;
+  --overlay: rgb(23 25 28 / 0.48);
+  /* In the web designs only: underlines in tables, dashed lines and steps to come. */
+  --line-strong: #b4b9bf;
+
+  --font: 'Hanken Grotesk', system-ui, sans-serif;
+  --regular: 400;
+  --medium: 500;
+  --semibold: 600;
+
+  /* Font size, then line height. */
+  --size-price: 40px;
+  --line-price: 48px;
+  --size-title: 26px;
+  --line-title: 32px;
+  --size-section: 17px;
+  --line-section: 24px;
+  --size-body: 15px;
+  --line-body: 24px;
+  --size-caption: 13px;
+  --line-caption: 20px;
+
+  --space-xxs: 2px;
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+
+  --radius-control: 10px;
+  --radius-sheet: 14px;
+  --radius-thumbnail: 8px;
+
+  --control-height: 44px;
+  --control-small: 36px;
+  --row-height: 52px;
+  --sidebar-width: 240px;
+  --panel-width: 480px;
+  --dialog-width: 440px;
+  --smallest-width: 1024px;
+}

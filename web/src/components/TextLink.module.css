@@ -1,0 +1,17 @@
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: var(--medium);
+  text-align: left;
+}
+.underlined {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--text-secondary);
+  text-underline-offset: 4px;
+}
+.accent {
+  color: var(--accent);
+  text-decoration: none;
+}

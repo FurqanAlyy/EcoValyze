@@ -1,0 +1,27 @@
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-xl);
+}
+.texts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  min-width: 0;
+}
+.title {
+  font-size: var(--size-title);
+  font-weight: var(--semibold);
+  line-height: var(--line-title);
+  letter-spacing: -0.01em;
+}
+.description {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  flex: none;
+  display: flex;
+  gap: var(--space-m);
+}

@@ -1,0 +1,8 @@
+.track {
+  height: 4px;
+  background: var(--border);
+}
+.fill {
+  height: 100%;
+  background: var(--accent);
+}

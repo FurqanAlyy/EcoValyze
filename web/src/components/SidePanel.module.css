@@ -1,0 +1,75 @@
+.beside {
+  flex: none;
+  width: var(--panel-width);
+  height: 100%;
+}
+.covering {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  background: var(--overlay);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: var(--panel-width);
+  height: 100%;
+  border-left: 1px solid var(--border);
+  border-radius: var(--radius-sheet) 0 0 var(--radius-sheet);
+  background: var(--background);
+}
+/* The focus is on the panel only until the first Tab, and the panel itself shows where it is. */
+.panel:focus {
+  outline: none;
+}
+.header {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-l);
+  padding: 20px var(--space-xl) var(--space-m);
+}
+.title {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+  font-variant-numeric: tabular-nums;
+}
+.subtitle {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -8px -12px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+}
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /* The space at the top keeps focus outlines visible. */
+  padding: var(--space-xs) var(--space-xl) var(--space-l);
+}
+.footer {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-m);
+  padding: 14px var(--space-xl);
+  border-top: 1px solid var(--border);
+}

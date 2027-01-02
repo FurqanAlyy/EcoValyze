@@ -1,0 +1,31 @@
+.notice {
+  display: flex;
+  gap: var(--space-s);
+  font-variant-numeric: tabular-nums;
+}
+.icon {
+  display: flex;
+  padding-top: 2px;
+}
+.success {
+  color: var(--success);
+  font-weight: var(--medium);
+}
+.warning {
+  color: var(--warning);
+}
+.error {
+  color: var(--error);
+}
+.title {
+  font-weight: var(--semibold);
+}
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  padding: 14px var(--space-l);
+  border-radius: var(--radius-sheet);
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}

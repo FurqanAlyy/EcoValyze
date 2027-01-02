@@ -1,0 +1,25 @@
+.layout {
+  display: flex;
+  height: 100vh;
+  min-width: var(--smallest-width);
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: var(--space-xxl);
+}
+.main:focus {
+  outline: none;
+}
+/* The panel comes first in the document, so Tab goes from it to the table. It is shown last. */
+.panel {
+  display: contents;
+}
+.panel > * {
+  order: 1;
+}

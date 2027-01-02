@@ -1,0 +1,56 @@
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xl);
+}
+.texts {
+  min-width: 0;
+}
+.title {
+  font-weight: var(--semibold);
+  font-size: var(--size-section);
+}
+.file {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.choose {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-height);
+  padding: 0 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-weight: var(--semibold);
+  cursor: pointer;
+}
+.choose:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}

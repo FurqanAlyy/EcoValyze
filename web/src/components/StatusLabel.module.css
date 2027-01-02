@@ -1,0 +1,26 @@
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--medium);
+}
+.default {
+  color: var(--text);
+  font-weight: var(--regular);
+}
+.neutral {
+  color: var(--text-secondary);
+  font-weight: var(--regular);
+}
+.success {
+  color: var(--success);
+}
+.warning {
+  color: var(--warning);
+}
+.error {
+  color: var(--error);
+}
+.withIcon {
+  font-weight: var(--medium);
+}
