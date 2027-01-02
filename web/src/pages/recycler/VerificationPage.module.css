@@ -1,0 +1,62 @@
+.columns {
+  display: grid;
+  grid-template-columns: 336px minmax(0, 1fr);
+  gap: 64px;
+  padding-top: var(--space-s);
+}
+/* Otherwise the file names have too little room. */
+@media (max-width: 1327px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .status {
+    max-width: 480px;
+  }
+}
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  overflow-wrap: anywhere;
+}
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.title {
+  font-size: var(--size-title);
+  font-weight: var(--semibold);
+  line-height: var(--line-title);
+  letter-spacing: -0.01em;
+}
+.rejected {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+.documentTitle {
+  font-size: var(--size-body);
+  font-weight: var(--semibold);
+}
+.caption {
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  line-height: var(--line-caption);
+}
+.tables {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  min-width: 0;
+}
+.tableTitle {
+  margin-bottom: var(--space-xs);
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+.later {
+  color: var(--text-secondary);
+}

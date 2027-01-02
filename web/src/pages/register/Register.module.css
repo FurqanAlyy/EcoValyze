@@ -1,0 +1,152 @@
+.layout {
+  display: flex;
+  height: 100vh;
+  min-width: var(--smallest-width);
+}
+.nav {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: var(--sidebar-width);
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--space-xl) var(--space-m) 20px;
+  border-right: 1px solid var(--border);
+}
+.logo {
+  padding: 0 var(--space-m) 10px;
+}
+.navTitle {
+  padding: 0 var(--space-m) 2px;
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  line-height: var(--line-caption);
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  height: var(--control-small);
+  padding: 0 var(--space-m);
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+a.step {
+  color: var(--text);
+}
+.step[aria-current] {
+  color: var(--accent);
+  font-weight: var(--semibold);
+}
+.mark {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  width: 20px;
+}
+.registered {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: auto;
+  padding: var(--space-l) var(--space-m) 0;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding: var(--space-xxl);
+}
+.columns {
+  display: grid;
+  grid-template-columns: 640px minmax(0, 320px);
+  gap: 64px;
+}
+/* Less room than the two columns need. */
+@media (max-width: 1327px) {
+  .columns {
+    grid-template-columns: 640px;
+    gap: var(--space-l);
+  }
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px var(--space-l);
+  align-items: start;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+.sectionTitle {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+.rules {
+  padding-top: 20px;
+}
+.documents > * {
+  padding: 20px 0;
+}
+.documents > * + * {
+  border-top: 1px solid var(--border);
+}
+.bottom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-l);
+}
+.next {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding-top: var(--space-xl);
+}
+.aside li {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-m) 0;
+}
+.aside li + li {
+  border-top: 1px solid var(--border);
+}
+.asideTitle {
+  font-weight: var(--medium);
+}
+.asideText {
+  color: var(--text-secondary);
+}

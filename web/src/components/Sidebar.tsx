@@ -5,7 +5,7 @@ import type { User } from '@/types/auth';
 
 import { Icon } from './Icon';
 import { Logo } from './Logo';
-import { menus, roleLabels } from './menus';
+import { getMenu, roleLabels } from './menus';
 import styles from './Sidebar.module.css';
 
 type SidebarProps = { user: User; onLogOut: () => void };
@@ -17,7 +17,7 @@ export function Sidebar({ user, onLogOut }: SidebarProps) {
       <div className={styles.logo}>
         <Logo />
       </div>
-      {menus[user.role].map(({ title, items }) => (
+      {getMenu(user).map(({ title, items }) => (
         <div key={title ?? 'first'}>
           {title ? <h2 className={styles.groupTitle}>{title}</h2> : null}
           <ul>
@@ -86,7 +86,7 @@ function AccountMenu({ user, onLogOut }: SidebarProps) {
         <div id={menuId} className={styles.menu}>
           <span className={styles.names}>
             <span className={styles.name}>{user.fullName}</span>
-            <span className={styles.role}>{user.company ?? roleLabels[user.role]}</span>
+            <span className={styles.role}>{user.company?.name ?? roleLabels[user.role]}</span>
           </span>
           <button
             type="button"

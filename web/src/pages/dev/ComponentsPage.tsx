@@ -2,13 +2,12 @@ import { useState, type ReactNode } from 'react';
 
 import type { AnswerMode } from '@/api/dev/samples';
 import { atTime, getDay } from '@/api/mock/dates';
-import { sampleUsers } from '@/api/mock/users';
 import { AppLayout, PageLayout } from '@/components/AppLayout';
 import { Button, ButtonLink } from '@/components/Button';
 import { Checkbox } from '@/components/Checkbox';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DetailList } from '@/components/DetailList';
-import { FileUpload, type UploadState } from '@/components/FileUpload';
+import { FileUpload } from '@/components/FileUpload';
 import { Logo } from '@/components/Logo';
 import { Notice, NoticeBox } from '@/components/Notice';
 import { PageHeader } from '@/components/PageHeader';
@@ -24,12 +23,15 @@ import { TextField } from '@/components/TextField';
 import { TextButton, TextLink } from '@/components/TextLink';
 import { Timeline } from '@/components/Timeline';
 import { useListParams } from '@/hooks/useListParams';
+import { useUploads } from '@/hooks/useUploads';
 import type { UserRole } from '@/types/auth';
 import { submissionStatusLabels, type SubmissionStatus } from '@/types/submission';
 import { formatPkr } from '@/utils/formatPkr';
+import { messages } from '@/utils/messages';
 import { formatDateTime, formatDay, toIsoDate } from '@/utils/pakistanTime';
 
 import styles from './ComponentsPage.module.css';
+import { sampleUsers } from './sampleUsers';
 import { listOptions, SamplePanel, SampleTable } from './ListSection';
 
 const answerModes: { value: AnswerMode; label: string }[] = [
@@ -279,16 +281,15 @@ function ChoicesSection() {
 const sampleFile = { name: 'registration.pdf', size: 1_258_000 };
 
 function UploadSection() {
-  const [state, setState] = useState<UploadState>({ status: 'empty' });
+  const uploads = useUploads();
   const noop = () => undefined;
   return (
     <Section title="File upload">
       <FileUpload
         label="Try it"
-        hint="PDF, JPG or PNG, up to 10 MB"
-        state={state}
-        onChoose={({ name, size }) => setState({ status: 'uploaded', name, size })}
-        onCancel={() => setState({ status: 'empty' })}
+        state={uploads.get('registration')}
+        onChoose={(file) => void uploads.choose('registration', file)}
+        onCancel={() => uploads.cancel('registration')}
       />
       <FileUpload
         label="Uploading"
@@ -298,13 +299,20 @@ function UploadSection() {
       />
       <FileUpload
         label="Uploaded"
-        state={{ status: 'uploaded', ...sampleFile }}
+        state={{ status: 'uploaded', ...sampleFile, uploadId: 'sample' }}
         onChoose={noop}
         onCancel={noop}
       />
       <FileUpload
         label="Failed"
-        state={{ status: 'failed', ...sampleFile, message: 'The connection was lost. Try again.' }}
+        state={{ status: 'empty', problem: { ...sampleFile, message: messages.uploadFailed } }}
+        onChoose={noop}
+        onCancel={noop}
+      />
+      <FileUpload
+        label="Missing"
+        state={{ status: 'empty' }}
+        error="Upload this document."
         onChoose={noop}
         onCancel={noop}
       />

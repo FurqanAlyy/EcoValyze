@@ -1,0 +1,11 @@
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  padding: 14px var(--space-l);
+  border-radius: var(--radius-sheet);
+  background: var(--surface);
+}
+.text {
+  flex: 1;
+}

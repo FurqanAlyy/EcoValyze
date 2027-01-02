@@ -1,3 +1,4 @@
+import type { CompanyStatus, DocumentStatus } from '@/types/company';
 import type { SubmissionStatus } from '@/types/submission';
 
 /** How a status looks. `StatusLabel` always shows the text too, so colour is never the only signal. */
@@ -17,4 +18,16 @@ export const submissionStatusTones: Record<SubmissionStatus, StatusTone> = {
   paid: 'success',
   declined: 'neutral',
   cancelled: 'neutral',
+};
+
+export const companyStatusTones: Record<CompanyStatus, StatusTone> = {
+  pending: 'warning',
+  approved: 'success',
+  rejected: 'error',
+};
+
+export const documentStatusTones: Record<DocumentStatus, StatusTone> = {
+  inReview: 'warning',
+  approved: 'success',
+  rejected: 'error',
 };

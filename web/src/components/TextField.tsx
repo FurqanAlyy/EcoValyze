@@ -1,4 +1,4 @@
-import { useId, useState, type InputHTMLAttributes } from 'react';
+import { useId, useState, type InputHTMLAttributes, type Ref } from 'react';
 
 import { classNames } from '@/utils/classNames';
 
@@ -11,6 +11,10 @@ type TextFieldProps = FieldTexts &
     onChange: (value: string) => void;
     /** Before the text, such as "PKR". */
     prefix?: string;
+    ref?: Ref<HTMLInputElement>;
+    /** To show two passwords with one button. Otherwise the field keeps this itself. */
+    revealed?: boolean;
+    onRevealedChange?: (revealed: boolean) => void;
   };
 
 /** One line of text. With `type="password"` it has a Show button. */
@@ -21,10 +25,13 @@ export function TextField({
   prefix,
   type = 'text',
   onChange,
+  revealed,
+  onRevealedChange,
   ...rest
 }: TextFieldProps) {
   const id = useId();
-  const [shown, setShown] = useState(false);
+  const [ownShown, setOwnShown] = useState(false);
+  const shown = revealed ?? ownShown;
   const isPassword = type === 'password';
   return (
     <Field id={id} label={label} hint={hint} error={error}>
@@ -44,7 +51,7 @@ export function TextField({
         {isPassword ? (
           <button
             type="button"
-            onClick={() => setShown(!shown)}
+            onClick={() => (onRevealedChange ?? setOwnShown)(!shown)}
             aria-label={shown ? 'Hide password' : 'Show password'}
             className={styles.action}
           >

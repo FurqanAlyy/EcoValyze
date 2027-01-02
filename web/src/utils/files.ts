@@ -1,8 +1,30 @@
 const maxBytes = 10 * 1024 * 1024;
-export const documentTypes = '.pdf,.jpg,.jpeg,.png';
+export const acceptedFiles = '.pdf,.jpg,.jpeg,.png';
 
-/** Checks a document before it is sent. Returns the message to show, or undefined when it is fine. */
-export function checkDocument({ name, size }: Pick<File, 'name' | 'size'>): string | undefined {
+/** The first bytes of each accepted type. */
+const signatures = {
+  pdf: [0x25, 0x50, 0x44, 0x46, 0x2d],
+  jpg: [0xff, 0xd8, 0xff],
+  png: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+};
+
+/**
+ * Checks the name, the size and the first bytes of a document, because a name can be wrong. Returns
+ * the message to show, or undefined when it is fine.
+ */
+export async function checkFile(file: File): Promise<string | undefined> {
+  const problem = checkNameAndSize(file);
+  if (problem) return problem;
+  const extension = file.name.split('.').at(-1)?.toLowerCase();
+  const signature = signatures[extension === 'pdf' || extension === 'png' ? extension : 'jpg'];
+  const bytes = await readStart(file, signature.length);
+  const name = extension === 'pdf' ? 'PDF' : extension === 'png' ? 'PNG' : 'JPG';
+  return signature.every((byte, index) => bytes[index] === byte)
+    ? undefined
+    : `This is not a real ${name} file. Choose a PDF, JPG or PNG.`;
+}
+
+export function checkNameAndSize({ name, size }: Pick<File, 'name' | 'size'>): string | undefined {
   if (!/\.(pdf|jpe?g|png)$/i.test(name)) {
     const dot = name.lastIndexOf('.');
     const what =
@@ -12,6 +34,16 @@ export function checkDocument({ name, size }: Pick<File, 'name' | 'size'>): stri
     return `${what} Choose a PDF, JPG or PNG.`;
   }
   return size > maxBytes ? 'This file is over 10 MB. Choose a smaller one.' : undefined;
+}
+
+/** No bytes when the file cannot be read, such as after it was deleted. */
+function readStart(file: File, length: number): Promise<Uint8Array> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer));
+    reader.onerror = () => resolve(new Uint8Array());
+    reader.readAsArrayBuffer(file.slice(0, length));
+  });
 }
 
 /** Such as "1.2 MB" and "840 KB". */

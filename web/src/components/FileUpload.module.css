@@ -23,31 +23,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.choose {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  height: var(--control-height);
-  padding: 0 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  font-weight: var(--semibold);
-  cursor: pointer;
-}
-.choose:focus-within {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-.input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  font-size: 0;
-  opacity: 0;
-  cursor: pointer;
-}
 .progress {
   display: flex;
   flex-direction: column;

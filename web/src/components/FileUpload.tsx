@@ -1,81 +1,79 @@
-import { useState } from 'react';
+import type { Ref } from 'react';
 
-import { checkDocument, documentTypes, formatFileSize } from '@/utils/files';
+import type { UploadState } from '@/hooks/useUploads';
+import { formatFileSize } from '@/utils/files';
 
 import { Button } from './Button';
+import { FileButton } from './FileButton';
 import styles from './FileUpload.module.css';
 import { Notice } from './Notice';
 import { ProgressBar } from './ProgressBar';
 import { StatusLabel } from './StatusLabel';
 
-/** What the page knows about the file. A refused file never reaches the page. */
-export type UploadState =
-  | { status: 'empty' }
-  | { status: 'uploading'; name: string; size: number; percent: number }
-  | { status: 'uploaded'; name: string; size: number }
-  | { status: 'failed'; name: string; size: number; message: string };
-
 type FileUploadProps = {
   /** Such as "Company registration". */
   label: string;
-  hint?: string;
   state: UploadState;
+  /** From the form, such as when the document is missing. */
+  error?: string;
   onChoose: (file: File) => void;
   onCancel: () => void;
+  ref?: Ref<HTMLInputElement>;
 };
 
-/** One document: a PDF, JPG or PNG up to 10 MB. The server must check it again. */
-export function FileUpload({ label, hint, state, onChoose, onCancel }: FileUploadProps) {
-  const [refused, setRefused] = useState<{ name: string; size: number; message: string }>();
-  const problem = refused ?? (state.status === 'failed' ? state : undefined);
-  const file = refused ?? (state.status === 'empty' ? undefined : state);
-  const action = file ? 'Choose another file' : 'Choose file';
+/** One document with its progress. `useUploads` checks and sends the file. */
+export function FileUpload({ label, state, error, onChoose, onCancel, ref }: FileUploadProps) {
+  const { status, problem } = state;
+  const file = status === 'empty' ? problem : state;
   return (
-    <div className={styles.upload}>
+    <section aria-label={label} className={styles.upload}>
       <div className={styles.top}>
         <div className={styles.texts}>
-          <p className={styles.title}>{label}</p>
+          <h2 className={styles.title}>{label}</h2>
           <p className={styles.file}>
-            {file ? `${file.name}, ${formatFileSize(file.size)}` : (hint ?? 'No file yet')}
+            {file ? `${file.name}, ${formatFileSize(file.size)}` : 'No file chosen'}
           </p>
         </div>
-        {state.status === 'uploading' ? (
-          <Button variant="secondary" onClick={onCancel}>
+        {status === 'uploading' ? (
+          <Button variant="secondary" aria-label={`Cancel upload, ${label}`} onClick={onCancel}>
             Cancel upload
           </Button>
         ) : (
-          <label className={styles.choose}>
-            {action}
-            <input
-              type="file"
-              accept={documentTypes}
-              aria-label={`${action}, ${label}`}
-              onChange={(event) => {
-                const chosen = event.target.files?.[0];
-                // So that the same file can be chosen again.
-                event.target.value = '';
-                if (!chosen) return;
-                const message = checkDocument(chosen);
-                setRefused(message ? { name: chosen.name, size: chosen.size, message } : undefined);
-                if (!message) onChoose(chosen);
-              }}
-              className={styles.input}
-            />
-          </label>
+          <FileButton
+            ref={ref}
+            label={
+              status === 'uploaded'
+                ? 'Replace file'
+                : problem
+                  ? 'Choose another file'
+                  : 'Choose file'
+            }
+            document={label}
+            onChoose={onChoose}
+          />
         )}
       </div>
-      {state.status === 'uploading' ? (
-        <div className={styles.progress}>
-          <ProgressBar label={`Uploading ${label}`} value={state.percent} />
-          <span>Uploading, {state.percent}%</span>
-        </div>
-      ) : problem ? (
-        <Notice tone="error" title="Not uploaded.">
-          {problem.message}
-        </Notice>
-      ) : state.status === 'uploaded' ? (
+      {status === 'uploading' ? (
+        <UploadProgress label={label} percent={state.percent} />
+      ) : status === 'uploaded' ? (
         <StatusLabel label="Uploaded" tone="success" icon="check" />
       ) : null}
+      {problem ? (
+        <Notice tone="error" title="Not uploaded.">
+          {status === 'uploaded' ? `${problem.name}: ${problem.message}` : problem.message}
+        </Notice>
+      ) : error ? (
+        <Notice tone="error">{error}</Notice>
+      ) : null}
+    </section>
+  );
+}
+
+export function UploadProgress({ label, percent }: { label: string; percent: number }) {
+  return (
+    <div className={styles.progress}>
+      <ProgressBar label={`Uploading ${label}`} value={percent} />
+      <span>Uploading, {percent}%</span>
     </div>
   );
 }

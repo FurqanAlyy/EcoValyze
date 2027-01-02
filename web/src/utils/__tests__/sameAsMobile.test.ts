@@ -9,6 +9,9 @@ const withoutComments = (code: string) =>
 test.each([
   'src/utils/formatPkr.ts',
   'src/utils/pakistanTime.ts',
+  'src/utils/formatPhone.ts',
+  'src/utils/validation.ts',
+  'src/hooks/useRequest.ts',
   'src/types/result.ts',
   'src/types/pickup.ts',
 ])('%s has the same code as mobile', (path) => {

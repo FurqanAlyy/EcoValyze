@@ -54,3 +54,17 @@
   margin-top: var(--space-xs);
   color: var(--error);
 }
+
+.groupTitle {
+  padding: 0 0 var(--space-s);
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+.inline {
+  display: flex;
+  gap: var(--space-xxl);
+}
+.inline .choice {
+  height: var(--control-height);
+}

@@ -1,15 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
+import { MemoryRouter } from 'react-router';
 
-import { sampleUsers } from '@/api/mock/users';
-import { routes } from '@/routes';
+import { sampleUsers } from '@/pages/dev/sampleUsers';
 
 import { Button } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { ConfirmDialog } from '../ConfirmDialog';
-import { FileUpload } from '../FileUpload';
 import { PriceStepChart, type PriceStep } from '../PriceStepChart';
 import { ProgressBar } from '../ProgressBar';
 import { RadioGroup } from '../RadioGroup';
@@ -85,31 +83,6 @@ test('choices: nothing is chosen at first, and the keyboard chooses', async () =
   expect(screen.getByRole('radio', { name: 'Second' })).toBeChecked();
   await userEvent.click(screen.getByLabelText('Agree'));
   expect(screen.getByLabelText('Agree')).toBeChecked();
-});
-
-test('a refused file never reaches the page', async () => {
-  const user = userEvent.setup({ applyAccept: false });
-  const onChoose = jest.fn();
-  render(
-    <FileUpload
-      label="NTN certificate"
-      state={{ status: 'empty' }}
-      onChoose={onChoose}
-      onCancel={() => undefined}
-    />,
-  );
-  await user.upload(
-    screen.getByLabelText('Choose file, NTN certificate'),
-    new File(['x'], 'ntn.docx'),
-  );
-  expect(onChoose).not.toHaveBeenCalled();
-  expect(screen.getByRole('alert')).toHaveTextContent('.docx files are not accepted.');
-  await user.upload(
-    screen.getByLabelText('Choose another file, NTN certificate'),
-    new File(['x'], 'ntn.pdf'),
-  );
-  expect(onChoose).toHaveBeenCalledTimes(1);
-  expect(screen.queryByRole('alert')).toBeNull();
 });
 
 test('a dialog that is sending cannot be closed', async () => {
@@ -240,13 +213,4 @@ describe('the sidebar', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
     expect(onLogOut).toHaveBeenCalledTimes(1);
   });
-});
-
-test.each([
-  ['/admin/submissions', 'Choose another page from the menu.'],
-  ['/recycler', 'Choose another page from the menu.'],
-  ['/dev/components', 'Check the address and try again.'],
-])('%s is not found yet', async (path, text) => {
-  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />);
-  expect(await screen.findByText(text)).toBeVisible();
 });
