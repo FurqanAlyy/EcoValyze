@@ -9,6 +9,7 @@ import { toIsoDate } from '@/utils/pakistanTime';
 
 import { readAsAdmin } from './mock/admin';
 import { getNextChange, getPhase } from './mock/auctions';
+import { countWaiting, getEndingApproval } from './mock/companies';
 import type { Database } from './mock/database';
 import { getInvoiceStatus, getNextInvoiceChange, toIso } from './mock/payments';
 import { findPickups, windowOrder } from './mock/pickupDay';
@@ -37,6 +38,15 @@ export function getOverview(): Promise<Result<Overview & ServerMoment, AdminErro
     const pending = companies
       .filter(({ status }) => status === 'pending')
       .sort((a, b) => toTime(a.submittedAt) - toTime(b.submittedAt));
+    const changed = companies.filter(
+      (company) => company.status === 'approved' && countWaiting(company) > 0,
+    );
+    const ending = companies
+      .flatMap((company) => {
+        const daysLeft = getEndingApproval(company, now);
+        return daysLeft === undefined ? [] : [{ company, daysLeft }];
+      })
+      .sort((a, b) => a.daysLeft - b.daysLeft);
     const pickups = findPickups(database, today);
     const openLot = findOpenLot(database, 'smartphone', now);
     const flagged = devices.filter(({ flag }) => flag && !flag.checked);
@@ -55,6 +65,17 @@ export function getOverview(): Promise<Result<Overview & ServerMoment, AdminErro
         count: pending.length,
         name: pending[0]?.name,
         at: pending[0]?.submittedAt,
+      },
+      newDocuments: {
+        count: changed.length,
+        companyId: changed[0]?.id,
+        name: changed[0]?.name,
+      },
+      approvals: {
+        count: ending.length,
+        companyId: ending[0]?.company.id,
+        name: ending[0]?.company.name,
+        daysLeft: ending[0]?.daysLeft,
       },
       payouts: {
         count: payouts.length,

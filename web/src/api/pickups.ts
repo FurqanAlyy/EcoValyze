@@ -7,6 +7,7 @@ import type { Result } from '@/types/result';
 import type { IsoDate } from '@/types/submission';
 import { toIsoDate } from '@/utils/pakistanTime';
 
+import { getAccountStatus } from './mock/accounts';
 import { changeAsAdmin, findUnchanged, readAsAdmin, toHandled } from './mock/admin';
 import type { Database, StoredAccount } from './mock/database';
 import { locate } from './mock/locations';
@@ -137,6 +138,6 @@ function toPickupAgent(agent: StoredAccount | undefined) {
   return { agentId: agent?.id, agentName: agent?.fullName, agentPhone: agent?.phone };
 }
 
-function toAgent({ id, fullName, suspended, invited }: StoredAccount): Agent {
-  return { id, name: fullName, status: suspended ? 'suspended' : invited ? 'invited' : 'active' };
+function toAgent(account: StoredAccount): Agent {
+  return { id: account.id, name: account.fullName, status: getAccountStatus(account) };
 }

@@ -2,8 +2,8 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 
 import { getBuyerBlock } from '@/api/mock/access';
 import { readDatabase } from '@/api/mock/database';
-import { decide } from '@/api/dev/demoData';
 
+import { decideDocuments } from '../../../test/admin';
 import { changeInOtherTab, files, openApp, openAs, people } from '../../../test/app';
 import { readSaved } from '../../../test/storage';
 
@@ -77,13 +77,14 @@ test('a rejected company replaces only the rejected document', async () => {
 test('with two rejected documents it is pending after the last one', async () => {
   const { user } = await openAs(people.pending);
   await screen.findByText('We are checking your documents');
-  await act(() => decide('REC-0019', { ntn: 'We cannot read it.', environmental: 'It expired.' }));
+  const reason = 'We cannot read these.';
+  await act(() => decideDocuments('REC-0019', ['ntn', 'environmental'], reason));
   expect(await screen.findByText('2 documents were not accepted')).toBeVisible();
   const ntn = within(screen.getByRole('region', { name: 'NTN certificate' }));
-  expect(ntn.getByText('We cannot read it.')).toBeVisible();
+  expect(ntn.getByText(reason)).toBeVisible();
   await user.upload(ntn.getByLabelText(/^Replace/), files.pdf());
   expect(await screen.findByText('One document was not accepted')).toBeVisible();
-  expect(screen.getByText('It expired.')).toBeVisible();
+  expect(screen.getByText(reason)).toBeVisible();
   await user.upload(screen.getByLabelText(/^Replace document/), files.pdf());
   expect(await screen.findByText('We are checking your documents')).toBeVisible();
   await waitFor(() => expect(getCompany('REC-0019')?.status).toBe('pending'));

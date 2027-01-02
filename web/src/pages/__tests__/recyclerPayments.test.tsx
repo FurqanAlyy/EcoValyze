@@ -132,7 +132,7 @@ describe('verify', () => {
             transferId: transfer.id,
             transferVersion: transfer.version,
           }),
-        'admin-2',
+        'EV-S001',
       ),
     );
     expect(await screen.findByText('This was already handled by Asad Mehdi.')).toBeVisible();

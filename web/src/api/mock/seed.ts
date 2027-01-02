@@ -1,5 +1,5 @@
 // Mock only. The sample people and companies of the designs. Dates are counted from today.
-import type { CompanyDocument, DocumentStatus, DocumentType } from '@/types/company';
+import type { DocumentStatus, DocumentType } from '@/types/company';
 import { formatDate } from '@/utils/pakistanTime';
 
 import { createLiveAuction, getDueTime, liveSamples, toBuyer } from './auctions';
@@ -8,6 +8,7 @@ import type {
   StoredAccount,
   StoredAuction,
   StoredCompany,
+  StoredDocument,
   StoredInvoice,
   StoredPayment,
   StoredPurchase,
@@ -15,13 +16,15 @@ import type {
 } from './database';
 import { atTime, getDay } from './dates';
 import { createNotifications } from './notifications';
+import { createCustomers, getStaffDetails, noPassword } from './seedPeople';
+import { createRates } from './seedRates';
 import { createSubmissions } from './seedSubmissions';
 import { fillWarehouse, toDemoLot } from './seedWarehouse';
 
 export function createSampleData(now: Date): Database {
   const companies = createCompanies(now);
   const database: Database = {
-    accounts: createAccounts(),
+    accounts: createAccounts(now),
     companies,
     sessions: [],
     resets: [],
@@ -32,16 +35,18 @@ export function createSampleData(now: Date): Database {
     devices: [],
     custody: [],
     nextTag: 1,
+    rates: createRates(now),
   };
   fillWarehouse(database, now);
   return database;
 }
 
 /** Every sample password is in web/README.md. Only the salted hash is here. */
-function createAccounts(): StoredAccount[] {
-  return [
+type SampleAccount = Omit<StoredAccount, 'createdAt' | 'version'>;
+function createAccounts(now: Date): StoredAccount[] {
+  const people: SampleAccount[] = [
     {
-      id: 'admin-1',
+      id: 'EV-S003',
       fullName: 'Hina Tariq',
       email: 'hina.tariq@ecovalyze.example',
       phone: '03010000001',
@@ -52,7 +57,7 @@ function createAccounts(): StoredAccount[] {
       },
     },
     {
-      id: 'admin-2',
+      id: 'EV-S001',
       fullName: 'Asad Mehdi',
       email: 'asad.mehdi@ecovalyze.example',
       phone: '03010000002',
@@ -115,7 +120,7 @@ function createAccounts(): StoredAccount[] {
       jobTitle: 'Owner',
     },
     {
-      id: 'agent-104',
+      id: 'EV-A104',
       fullName: 'Naveed Akhtar',
       email: 'naveed.akhtar@ecovalyze.example',
       phone: '03010000104',
@@ -124,10 +129,9 @@ function createAccounts(): StoredAccount[] {
         salt: 'df38482200bbaae9d6e25335302810c3',
         hash: 'efd93679c585c5fb8d7e092d6535033a45f84ac2250f034718873b53c0b49112',
       },
-      suspended: true,
     },
     {
-      id: 'agent-118',
+      id: 'EV-A118',
       fullName: 'Bilal Ahmed',
       email: 'bilal.ahmed@ecovalyze.example',
       phone: '03010000118',
@@ -138,7 +142,7 @@ function createAccounts(): StoredAccount[] {
       },
     },
     {
-      id: 'agent-121',
+      id: 'EV-A121',
       fullName: 'Adeel Raza',
       email: 'adeel.raza@ecovalyze.example',
       phone: '03010000121',
@@ -149,28 +153,45 @@ function createAccounts(): StoredAccount[] {
       },
     },
     {
-      id: 'agent-124',
+      id: 'EV-A124',
       fullName: 'Sadia Akram',
       email: 'sadia.akram@ecovalyze.example',
       phone: '03010000124',
       role: 'agent',
-      password: {
-        salt: 'a663a5ed48640fd887e52e4063f4e9d5',
-        hash: '5c91a8a4dd4a78c40da003d435f3b47ab4682184080447ac877b71cacb7f35de',
-      },
-      invited: true,
+      password: noPassword,
     },
     {
-      id: 'customer-1207',
-      fullName: 'Ayesha Khan',
-      email: 'ayesha.khan@example.com',
-      phone: '03000001207',
-      role: 'consumer',
-      password: {
-        salt: '8cabca46dd69df0e2433a7922890b3a5',
-        hash: '0d615a60c8843bec496651171c1faebbce685a9d4137bfcdb30928567316c013',
-      },
+      id: 'EV-S007',
+      fullName: 'Rida Zahid',
+      email: 'rida.zahid@ecovalyze.example',
+      phone: '03010000007',
+      role: 'admin',
+      password: noPassword,
     },
+    {
+      id: 'recycler-6',
+      fullName: 'Tariq Mengal',
+      email: 'tariq.mengal@bolanmetals.example',
+      phone: '03000000006',
+      role: 'recycler',
+      password: noPassword,
+      companyId: 'REC-0006',
+      jobTitle: 'Owner',
+    },
+    {
+      id: 'recycler-14',
+      fullName: 'Hassan Abbasi',
+      email: 'hassan.abbasi@margallarecycling.example',
+      phone: '03000000014',
+      role: 'recycler',
+      password: noPassword,
+      companyId: 'REC-0014',
+      jobTitle: 'Operations manager',
+    },
+  ];
+  return [
+    ...people.map((person) => ({ ...person, version: 1, ...getStaffDetails(person.id, now) })),
+    ...createCustomers(now),
   ];
 }
 
@@ -187,7 +208,7 @@ function createCompanies(now: Date): StoredCompany[] {
     uploadedAt: string,
     statuses: Record<DocumentType, DocumentStatus>,
     expiresOn?: string,
-  ): CompanyDocument[] => [
+  ): StoredDocument[] => [
     {
       type: 'registration',
       file: { name: `${prefix}registration.pdf`, type: 'application/pdf', size: 1_258_000 },
@@ -206,12 +227,14 @@ function createCompanies(now: Date): StoredCompany[] {
       uploadedAt,
       status: statuses.environmental,
       expiresOn,
+      // As in the designs, the others expired a month ago.
+      ...(statuses.environmental !== 'approved' && { sampleValidUntil: getDay(now, -33) }),
       ...(statuses.environmental === 'rejected' && {
         reason: `It expired on ${formatDate(at(-33, '12:00'))}. Upload the approval that is valid today.`,
       }),
     },
   ];
-  const companies: Omit<StoredCompany, 'notifications'>[] = [
+  const companies: Omit<StoredCompany, 'notifications' | 'version'>[] = [
     {
       id: 'REC-0011',
       name: 'Chenab Metal Recovery',
@@ -239,6 +262,34 @@ function createCompanies(now: Date): StoredCompany[] {
       submittedAt: at(-61, '10:40'),
       decidedAt: at(-59, '15:25'),
       documents: createDocuments('indus-', at(-61, '10:30'), allApproved, getDay(now, 179)),
+    },
+    {
+      id: 'REC-0006',
+      name: 'Bolan Metals',
+      registrationNumber: '0071188',
+      ntn: '3650277-1',
+      address: '22 Sheikhupura Road',
+      city: 'Lahore',
+      phone: '04200000000',
+      buys: ['smartphone', 'tablet'],
+      status: 'approved',
+      submittedAt: at(-66, '09:50'),
+      decidedAt: at(-64, '11:10'),
+      documents: createDocuments('bolan-', at(-66, '09:40'), allApproved, getDay(now, 255)),
+    },
+    {
+      id: 'REC-0014',
+      name: 'Margalla Recycling',
+      registrationNumber: '0088420',
+      ntn: '4200316-5',
+      address: 'Plot 5, Industrial Triangle',
+      city: 'Islamabad',
+      phone: '05100000000',
+      buys: ['smartphone', 'laptop', 'tablet'],
+      status: 'approved',
+      submittedAt: at(-29, '13:05'),
+      decidedAt: at(-27, '10:30'),
+      documents: createDocuments('margalla-', at(-29, '12:55'), allApproved, getDay(now, 424)),
     },
     {
       id: 'REC-0019',
@@ -276,7 +327,11 @@ function createCompanies(now: Date): StoredCompany[] {
       }),
     },
   ];
-  return companies.map((company) => ({ ...company, notifications: createNotifications() }));
+  return companies.map((company) => ({
+    ...company,
+    version: 1,
+    notifications: createNotifications(),
+  }));
 }
 
 const minute = 60 * 1000;
@@ -373,7 +428,11 @@ function createAuctions(
     const payment = createPayment(lot, at);
     return payment.method === 'bank' ? payment.transferReference : '';
   };
-  const getBuyer = (companyId: string) => toBuyer(companies.find(({ id }) => id === companyId));
+  const getBuyer = (companyId: string) => {
+    const company = companies.find(({ id }) => id === companyId);
+    if (!company) throw new Error(`There is no sample company ${companyId}.`);
+    return toBuyer(company);
+  };
   const transfers = Object.entries(paidDaysAgo).flatMap(([lot, days], index): StoredTransfer[] => {
     const sale = sold.find((item) => item.lot === lot);
     if (!sale) return [];
@@ -467,7 +526,7 @@ function createAuctions(
   };
 }
 
-const hina = { adminId: 'admin-1', adminName: 'Hina Tariq' };
+const hina = { adminId: 'EV-S003', adminName: 'Hina Tariq' };
 const toTransferId = (index: number) => `BT-${String(index + 1).padStart(4, '0')}`;
 
 /** Sold two minutes after that many drops. */

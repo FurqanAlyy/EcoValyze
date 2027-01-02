@@ -26,7 +26,7 @@ export function findCurrentAccount(
 ): StoredAccount | undefined {
   const session = database.sessions.find((item) => item.token === token);
   const account = database.accounts.find(({ id }) => id === session?.accountId);
-  return account?.suspended ? undefined : account;
+  return account?.suspension ? undefined : account;
 }
 
 export function findCurrentCompany(

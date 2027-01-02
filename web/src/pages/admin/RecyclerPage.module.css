@@ -1,0 +1,190 @@
+.columns {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 432px;
+  gap: 48px;
+}
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+  color: var(--text-secondary);
+}
+.viewer {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  min-width: 0;
+  height: calc(100vh - 148px);
+  min-height: 480px;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+.file {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+}
+.zoom {
+  width: var(--control-small);
+  height: var(--control-small);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  font-size: var(--size-section);
+}
+.zoom[aria-disabled] {
+  color: var(--text-secondary);
+  cursor: default;
+}
+.percent {
+  width: 48px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.desk {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: var(--space-xl);
+  overflow: auto;
+  border-radius: var(--radius-sheet);
+  background: var(--surface);
+}
+.paper {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  width: 440px;
+  min-height: 540px;
+  margin: 0 auto;
+  padding: 40px 36px;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+.paperTitle {
+  font-size: var(--size-title);
+  font-weight: var(--semibold);
+  line-height: var(--line-title);
+}
+.lines > div {
+  padding: var(--space-m) 0;
+  border-top: 1px solid var(--border);
+}
+.lines > div:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.strong {
+  font-weight: var(--medium);
+  overflow-wrap: anywhere;
+}
+.caption {
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  line-height: var(--line-caption);
+}
+.stamp {
+  composes: caption;
+  margin-top: auto;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+.title {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+.decisions {
+  border-bottom: 1px solid var(--border);
+}
+.decision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-l);
+  padding: var(--space-xs) 0;
+  border-top: 1px solid var(--border);
+}
+.decisionName {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 20px;
+}
+.warning {
+  color: var(--error);
+  font-size: var(--size-caption);
+  font-weight: var(--medium);
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  height: var(--control-height);
+  cursor: pointer;
+}
+.choice input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.date {
+  flex: 0 0 100%;
+  padding: var(--space-xs) 0 var(--space-m);
+}
+.presets {
+  display: flex;
+  gap: var(--space-s);
+}
+.error {
+  color: var(--error);
+}
+.documents {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border);
+}
+.documents > li {
+  padding: var(--space-s) 0;
+  border-top: 1px solid var(--border);
+}
+.document {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-l);
+}
+.start {
+  align-self: flex-start;
+}
+/* Otherwise the paper or the questions have too little room. */
+@media (max-width: 1359px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+  .viewer {
+    position: static;
+    height: 560px;
+  }
+}

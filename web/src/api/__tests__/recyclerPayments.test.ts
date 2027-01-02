@@ -55,7 +55,7 @@ const send = async (transferReference = sentNumber) => {
   const answer = await inTab('recycler-11', () =>
     sendTransfer(id, { attemptId: crypto.randomUUID(), transferReference, uploadId: 'receipt-1' }),
   );
-  as('admin-1');
+  as('EV-S003');
   if (!answer.ok) throw new Error(answer.error);
 };
 const verify = async (transferId: string, note?: string, invoiceId = id) => {
@@ -72,7 +72,7 @@ const getTransfer = async (transferId: string) => {
 };
 const seen = async () => {
   const answer = await inTab('recycler-11', () => getInvoice(id));
-  as('admin-1');
+  as('EV-S003');
   if (!answer.ok) throw new Error(answer.error);
   return answer.data;
 };
@@ -98,7 +98,7 @@ beforeEach(async () => {
   mockNow = openedAt;
   await updateDatabase(({ sessions }) =>
     sessions.push(
-      ...['admin-1', 'admin-2', 'recycler-11', 'recycler-8'].map((account) => ({
+      ...['EV-S003', 'EV-S001', 'recycler-11', 'recycler-8'].map((account) => ({
         token: account,
         accountId: account,
       })),
@@ -106,7 +106,7 @@ beforeEach(async () => {
   );
   as('recycler-11');
   await acceptPrice('AUC-0012', 88000);
-  as('admin-1');
+  as('EV-S003');
 });
 
 describe('bank transfers', () => {
@@ -144,8 +144,8 @@ describe('bank transfers', () => {
 
   test('two admins adding the same one: one is saved', async () => {
     const answers = await Promise.all([
-      inTab('admin-1', () => addTransfer(fields)),
-      inTab('admin-2', () => addTransfer(fields)),
+      inTab('EV-S003', () => addTransfer(fields)),
+      inTab('EV-S001', () => addTransfer(fields)),
     ]);
     expect(answers.filter(({ ok }) => ok)).toHaveLength(1);
   });
@@ -221,7 +221,7 @@ describe('verifying', () => {
       const other = invoices.find((invoice) => invoice.id === 'INV-0011')!;
       other.amount = 88000;
     });
-    as('admin-2');
+    as('EV-S001');
     expect(await verify(transferId, 'Same company', 'INV-0011')).toEqual({
       ok: false,
       error: 'transferUsed',
@@ -241,8 +241,8 @@ describe('verifying', () => {
     const { version } = await getRecord(id);
     const both = { version, transferId, transferVersion: 1 };
     const answers = await Promise.all([
-      inTab('admin-1', () => verifyPayment(id, both)),
-      inTab('admin-2', () => verifyPayment(id, both)),
+      inTab('EV-S003', () => verifyPayment(id, both)),
+      inTab('EV-S001', () => verifyPayment(id, both)),
     ]);
     expect(answers[0]).toMatchObject({ ok: true });
     expect(answers[1]).toMatchObject({ ok: false, error: 'handled', by: 'Hina Tariq' });
@@ -260,7 +260,7 @@ describe('verifying', () => {
     if (!card.ok) throw new Error(card.error);
     await setHoldsCardConfirmations(true);
     await finishCheckout(card.data.address.split('/').at(-1)!, 'success');
-    as('admin-1');
+    as('EV-S003');
     expect((await getRecord(id)).status).toBe('confirming');
     expect(await verify(await receiveMoney(id))).toMatchObject({ error: 'notPayable' });
     const { version } = await getRecord(id);
@@ -290,7 +290,7 @@ describe('not accepted', () => {
 describe('overdue', () => {
   beforeEach(async () => {
     await makeOverdue(id);
-    as('admin-1');
+    as('EV-S003');
   });
 
   test('can be extended to one of the days, never on a Sunday', async () => {
@@ -342,8 +342,8 @@ describe('overdue', () => {
     const transferId = await receiveMoney(id, { reference: 'SCRAP' });
     const { version } = await getRecord(id);
     const answers = await Promise.all([
-      inTab('admin-1', () => cancelSale(id, { version })),
-      inTab('admin-2', () =>
+      inTab('EV-S003', () => cancelSale(id, { version })),
+      inTab('EV-S001', () =>
         verifyPayment(id, { version, transferId, transferVersion: 1, note: 'Confirmed by phone' }),
       ),
     ]);
@@ -385,7 +385,7 @@ describe('release', () => {
     await send();
     expect(await release()).toEqual({ ok: false, error: 'locked', state: 'notVerified' });
     await makeOverdue(id);
-    as('admin-1');
+    as('EV-S003');
     expect(await release()).toMatchObject({ error: 'locked' });
     expect(readSaved().purchases.find(({ invoiceId }) => invoiceId === id)?.collected).toBeUndefined();
   });
@@ -439,8 +439,8 @@ describe('release', () => {
       signature,
     };
     const answers = await Promise.all([
-      inTab('admin-1', () => releaseLot(id, input)),
-      inTab('admin-2', () => releaseLot(id, { ...input, collectedBy: 'Somebody else' })),
+      inTab('EV-S003', () => releaseLot(id, input)),
+      inTab('EV-S001', () => releaseLot(id, { ...input, collectedBy: 'Somebody else' })),
     ]);
     expect(answers.map(({ ok }) => ok)).toEqual([true, false]);
     expect(answers[1]).toMatchObject({ error: 'handled', by: 'Hina Tariq' });

@@ -9,24 +9,28 @@ import {
   getInvoiceAddress,
   getPrintAddress,
   getProviderAddress,
+  getRecyclerAddress,
 } from '@/auth/access';
 import { LoggedOutOnly, ProtectedLayout, StartPage } from '@/auth/guards';
-import { adminMenu } from '@/components/menus';
 import { AuctionPage as AdminAuctionPage, NewAuctionPage } from '@/pages/admin/AuctionPage';
 import { AuctionsPage as AdminAuctionsPage } from '@/pages/admin/AuctionsPage';
+import { HeatmapPage } from '@/pages/admin/HeatmapPage';
 import { InventoryPage } from '@/pages/admin/InventoryPage';
 import { LotPage } from '@/pages/admin/LotPage';
 import { LotsPage } from '@/pages/admin/LotsPage';
 import { OverviewPage } from '@/pages/admin/OverviewPage';
 import { PayoutsPage } from '@/pages/admin/PayoutsPage';
 import { PickupsPage } from '@/pages/admin/PickupsPage';
+import { RatesPage } from '@/pages/admin/RatesPage';
+import { RecyclerPage } from '@/pages/admin/RecyclerPage';
 import { RecyclerPaymentsPage } from '@/pages/admin/RecyclerPaymentsPage';
+import { RecyclersPage } from '@/pages/admin/RecyclersPage';
 import { SubmissionsPage } from '@/pages/admin/SubmissionsPage';
+import { UsersPage } from '@/pages/admin/UsersPage';
 import { LogInPage } from '@/pages/auth/LogInPage';
 import { NewPasswordPage } from '@/pages/auth/NewPasswordPage';
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
 import { NotFoundInLayout, NotFoundPage } from '@/pages/NotFoundPage';
-import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { AuctionPage } from '@/pages/recycler/AuctionPage';
 import { AuctionsPage } from '@/pages/recycler/AuctionsPage';
 import { CompanyPage } from '@/pages/recycler/CompanyPage';
@@ -40,18 +44,6 @@ import { DocumentsStep } from '@/pages/register/DocumentsStep';
 import { RegisterLayout } from '@/pages/register/RegisterLayout';
 import { SampleProviderPage } from '@/pages/SampleProviderPage';
 
-const builtAdminPages: readonly string[] = [
-  addresses.adminOverview,
-  addresses.submissions,
-  addresses.pickups,
-  addresses.payouts,
-  addresses.inventory,
-  addresses.lots,
-  addresses.adminAuctions,
-  addresses.recyclerPayments,
-];
-
-/** Real pages replace the placeholders, at the same addresses. */
 export const routes: RouteObject[] = [
   { path: '/', element: <StartPage /> },
   {
@@ -86,10 +78,11 @@ export const routes: RouteObject[] = [
       { path: addresses.newAuction, element: <NewAuctionPage /> },
       { path: getAdminAuctionAddress(':id'), element: <AdminAuctionPage /> },
       { path: addresses.recyclerPayments, element: <RecyclerPaymentsPage /> },
-      ...adminMenu
-        .flatMap(({ items }) => items)
-        .filter(({ path }) => !builtAdminPages.includes(path))
-        .map(({ label, path }) => ({ path, element: <PlaceholderPage title={label} /> })),
+      { path: addresses.users, element: <UsersPage /> },
+      { path: addresses.recyclers, element: <RecyclersPage /> },
+      { path: getRecyclerAddress(':id'), element: <RecyclerPage /> },
+      { path: addresses.heatmap, element: <HeatmapPage /> },
+      { path: addresses.rates, element: <RatesPage /> },
       { path: '*', element: <NotFoundInLayout /> },
     ],
   },

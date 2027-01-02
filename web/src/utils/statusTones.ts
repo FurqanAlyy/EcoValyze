@@ -5,6 +5,7 @@ import type { LotStage } from '@/types/lot';
 import type { HandoverStage } from '@/types/purchase';
 import type { ReleaseState } from '@/types/recyclerPayment';
 import type { SubmissionStatus } from '@/types/submission';
+import type { AccountStatus } from '@/types/user';
 
 /** How a status looks. `StatusLabel` always shows the text too, so colour is never the only signal. */
 export type StatusTone = 'default' | 'neutral' | 'success' | 'warning' | 'error';
@@ -29,6 +30,12 @@ export const companyStatusTones: Record<CompanyStatus, StatusTone> = {
   pending: 'warning',
   approved: 'success',
   rejected: 'error',
+};
+
+export const accountStatusTones: Record<AccountStatus, StatusTone> = {
+  active: 'success',
+  invited: 'warning',
+  suspended: 'error',
 };
 
 export const documentStatusTones: Record<DocumentStatus, StatusTone> = {

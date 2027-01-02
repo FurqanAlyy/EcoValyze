@@ -1,0 +1,162 @@
+.filters {
+  display: flex;
+  gap: var(--space-m);
+}
+.filter {
+  flex: 0 1 180px;
+}
+.content[aria-busy='true'] {
+  opacity: 0.5;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 448px;
+  gap: 48px;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  min-width: 0;
+}
+.title {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+.strong {
+  font-size: var(--size-body);
+  font-weight: var(--semibold);
+}
+.quiet {
+  color: var(--text-secondary);
+}
+.map {
+  position: relative;
+  height: 684px;
+  overflow: hidden;
+  border-radius: var(--radius-sheet);
+  background: var(--surface);
+}
+.drawing {
+  position: absolute;
+  top: 18px;
+  left: 44px;
+  width: 478px;
+  height: 648px;
+  overflow: visible;
+}
+.shape {
+  cursor: pointer;
+}
+.shape:focus {
+  outline: none;
+}
+.selectedShape {
+  stroke: var(--text);
+  stroke-width: 2.5;
+}
+/* Wider than the line of the selected area, because that one is there without the focus too. */
+.shape:focus-visible path {
+  stroke: var(--text);
+  stroke-width: 5;
+}
+.shape text {
+  font-size: var(--size-caption);
+  font-weight: var(--medium);
+  text-anchor: middle;
+}
+.dark {
+  fill: var(--text);
+}
+.light {
+  fill: var(--background);
+}
+.river {
+  fill: none;
+  stroke: var(--river);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.riverName {
+  fill: var(--text-secondary);
+  font-size: var(--size-caption);
+}
+.stripeBack {
+  fill: var(--background);
+}
+.stripe {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+.legend {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-m) 14px;
+  border-radius: var(--radius-control);
+  background: var(--background);
+  font-size: var(--size-caption);
+  line-height: var(--line-caption);
+  font-variant-numeric: tabular-nums;
+}
+.legendTitle {
+  font-weight: var(--semibold);
+}
+.key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+.swatch {
+  flex: none;
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+}
+.selected {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  padding: var(--space-xs) 10px;
+  border-radius: var(--radius-control);
+  background: var(--background);
+  font-weight: var(--medium);
+  font-variant-numeric: tabular-nums;
+}
+.area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.area[aria-pressed='true'] {
+  font-weight: var(--semibold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.shade {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.count {
+  font-weight: var(--semibold);
+}
+/* The map needs its full width, so the table goes below it. */
+@media (max-width: 1399px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xxl);
+  }
+}

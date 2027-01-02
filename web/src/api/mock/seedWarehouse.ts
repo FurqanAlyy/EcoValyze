@@ -5,6 +5,7 @@ import { deviceConditions, type DeviceCondition } from '@/types/auction';
 import { getNextId } from './auctions';
 import type { Database, StoredLot, StoredSeal } from './database';
 import { atTime, getDay } from './dates';
+import { pickSampleArea } from './locations';
 import { createContents, sampleLots, type SampleLotId } from './lots';
 import { findModel } from './rates';
 import { warehouseDevices } from './seedDevices';
@@ -23,7 +24,7 @@ import {
   toTag,
 } from './warehouse';
 
-const hina = { adminId: 'admin-1', adminName: 'Hina Tariq' };
+const hina = { adminId: 'EV-S003', adminName: 'Hina Tariq' };
 const agents = ['Bilal Ahmed', 'Adeel Raza'] as const;
 const sealPhoto = { name: 'seal.jpg', type: 'image/jpeg', size: 840_000 };
 
@@ -197,6 +198,9 @@ export function addSampleDevice(database: Database, input: SampleDeviceInput): v
     category: findModel(model).category,
     collectedAt: journey.at(-1)?.at ?? '',
     received: { ...hina, at: atTime(day, '18:20') },
+    ...(!submission && {
+      origin: { area: pickSampleArea(reference), submittedAt: journey[0]?.at ?? '' },
+    }),
   };
   database.devices.push(device);
   addCustody(

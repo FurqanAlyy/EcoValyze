@@ -1,9 +1,7 @@
 // Development only. What the card provider and the clock do, and what an admin will do with documents.
 import { getServerTime } from '@/api/mock/clock';
 import { updateDatabase, type Database, type StoredInvoice } from '@/api/mock/database';
-import { getDay } from '@/api/mock/dates';
 import { getInvoiceStatus, toIso, touchInvoice } from '@/api/mock/payments';
-import type { DocumentType } from '@/types/company';
 import { isPayable } from '@/types/invoice';
 
 export type DemoInvoice = ReturnType<typeof getDemoInvoices>[number];
@@ -44,31 +42,6 @@ export function makeOverdue(invoiceId: string): Promise<void> {
     if (!isPayable(getInvoiceStatus(invoice, now))) return;
     invoice.dueAt = Math.min(invoice.dueAt, now);
     invoice.firstDueAt = Math.min(invoice.firstDueAt, invoice.dueAt);
-  });
-}
-
-/** With a reason, the newer document is refused and the current one stays. */
-export function decideReplacement(
-  companyId: string,
-  type: DocumentType,
-  reason?: string,
-): Promise<void> {
-  return updateDatabase(({ companies }) => {
-    const company = companies.find(({ id }) => id === companyId);
-    const index = company?.documents.findIndex((document) => document.type === type) ?? -1;
-    const replacement = company?.documents[index]?.replacement;
-    if (!company || replacement?.status !== 'inReview') return;
-    if (reason) {
-      replacement.status = 'rejected';
-      replacement.reason = reason;
-      return;
-    }
-    const { file, uploadedAt, changes } = replacement;
-    const expiresOn = type === 'environmental' ? getDay(new Date(getServerTime()), 365) : undefined;
-    company.documents[index] = { type, file, uploadedAt, status: 'approved', expiresOn };
-    company.name = changes.companyName ?? company.name;
-    company.registrationNumber = changes.registrationNumber ?? company.registrationNumber;
-    company.ntn = changes.ntn ?? company.ntn;
   });
 }
 

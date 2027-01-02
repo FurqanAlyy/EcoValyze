@@ -4,6 +4,10 @@ import type { DeviceCategory, IsoDate, IsoDateTime, PickupWindow, Pkr, Submissio
 export type Overview = {
   reviews: { count: number; oldest?: { reference: string; at: IsoDateTime } };
   recyclers: { count: number; name?: string; at?: IsoDateTime };
+  /** Newer documents of approved companies. */
+  newDocuments: { count: number; companyId?: string; name?: string };
+  /** Environmental approvals that end within 30 days, or ended. The first one that ends. */
+  approvals: { count: number; companyId?: string; name?: string; daysLeft?: number };
   /** `days`: the days on which the devices were verified, oldest first. */
   payouts: { count: number; amount: Pkr; days: IsoDate[] };
   transfers: PaymentSummary;

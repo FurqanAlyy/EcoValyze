@@ -1,0 +1,153 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 368px;
+  gap: 56px;
+  align-items: start;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 20px;
+}
+.title {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+.strong {
+  font-size: var(--size-body);
+  font-weight: var(--semibold);
+}
+.quiet {
+  color: var(--text-secondary);
+}
+.unit {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.caption {
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  line-height: var(--line-caption);
+}
+.price {
+  font-size: var(--size-price);
+  font-weight: var(--semibold);
+  line-height: var(--line-price);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.box {
+  padding: var(--space-l);
+  border-radius: var(--radius-sheet);
+  background: var(--surface);
+}
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.table th {
+  height: 40px;
+  padding: 0 var(--space-m) 0 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  font-weight: var(--regular);
+  text-align: left;
+}
+.table .group {
+  padding-top: 10px;
+  color: var(--text);
+  font-size: var(--size-body);
+  font-weight: var(--semibold);
+}
+.table td {
+  height: 42px;
+  padding: var(--space-xs) var(--space-m) var(--space-xs) 0;
+  border-bottom: 1px solid var(--border);
+}
+.table .right {
+  padding-right: 0;
+  text-align: right;
+}
+.nameColumn {
+  width: 30%;
+}
+.unitColumn {
+  width: 11%;
+}
+.table .dateColumn {
+  width: 18%;
+  padding-left: 28px;
+}
+.table .date {
+  padding-left: 28px;
+}
+.byColumn {
+  width: 14%;
+}
+.old {
+  display: inline-block;
+  padding-left: 10px;
+  color: var(--warning);
+  font-size: var(--size-caption);
+  font-weight: var(--medium);
+}
+.amount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-s);
+}
+.was {
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  white-space: nowrap;
+}
+.input {
+  width: 76px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  text-align: right;
+}
+.wide {
+  width: 104px;
+}
+.changed {
+  border-color: var(--text);
+  font-weight: var(--semibold);
+}
+.invalid {
+  border-color: var(--error);
+}
+.rule {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-m) 0;
+  white-space: normal;
+}
+.ruleValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+/* The table needs the whole width for its fields. */
+@media (max-width: 1359px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

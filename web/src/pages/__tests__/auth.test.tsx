@@ -153,7 +153,12 @@ describe('protected pages', () => {
     await openAs(people.approved);
     await screen.findByRole('heading', { name: 'Auctions' });
     changeInOtherTab(({ accounts }) => {
-      accounts.find(({ email }) => email === people.approved)!.suspended = true;
+      accounts.find(({ email }) => email === people.approved)!.suspension = {
+        adminId: 'EV-S003',
+        adminName: 'Hina Tariq',
+        at: new Date().toISOString(),
+        reason: 'They asked us to close it.',
+      };
     });
     expect(await screen.findByText('You were logged out. Log in again.')).toBeVisible();
   });
@@ -231,11 +236,10 @@ describe('password reset', () => {
     const { user } = openApp(`/reset-password/${readSaved().resets[0]?.token}`);
     await user.type(await screen.findByLabelText('New password'), 'Ravi2027x');
     await user.type(screen.getByLabelText('Confirm new password'), 'Ravi2027x');
-    const now = Date.now();
-    jest.spyOn(Date, 'now').mockReturnValue(now + 31 * 60 * 1000);
+    // As if 30 minutes passed.
+    changeInOtherTab(({ resets }) => resets.forEach((reset) => (reset.expiresAt -= 30 * 60 * 1000)));
     await user.click(screen.getByRole('button', { name: 'Save new password' }));
     expect(await screen.findByText('This link has expired')).toBeVisible();
-    jest.restoreAllMocks();
   });
 
   test('an unknown link has expired', async () => {

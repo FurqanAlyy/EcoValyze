@@ -168,7 +168,7 @@ describe('refusals', () => {
     ['overdue payment', () => setPaymentOverdue('REC-0011', true), 'paymentOverdue'],
     ['pending company', () => logInAs('recycler-19'), 'pending'],
     ['rejected company', () => logInAs('recycler-16'), 'rejected'],
-    ['admin', () => logInAs('admin-1'), 'notAllowed'],
+    ['admin', () => logInAs('EV-S003'), 'notAllowed'],
     ['no session', () => Promise.resolve(tokenStore.clear()), 'notAllowed'],
   ])('%s', async (_name, prepare, error) => {
     await prepare();

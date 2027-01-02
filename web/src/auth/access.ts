@@ -16,7 +16,10 @@ export const addresses = {
   adminAuctions: '/admin/auctions',
   newAuction: '/admin/auctions/new',
   recyclerPayments: '/admin/payments',
+  users: '/admin/users',
   recyclers: '/admin/recyclers',
+  heatmap: '/admin/heatmap',
+  rates: '/admin/rates',
   auctions: '/recycler/auctions',
   purchases: '/recycler/purchases',
   /** The addresses below these two are for one invoice or document. */
@@ -34,6 +37,8 @@ export const getPaymentAddress = (id: string) => `${addresses.recyclerPayments}?
 /** The handover record for an admin, without the menu, to print. */
 export const getHandoverAddress = (invoiceId: string) =>
   `${addresses.recyclerPayments}/${invoiceId}/handover`;
+export const getRecyclerAddress = (id: string) => `${addresses.recyclers}/${id}`;
+export const getPickupDayAddress = (day: string) => `${addresses.pickups}?day=${day}`;
 export const getLotAddress = (lot: string) => `${addresses.lots}/${lot}`;
 export const getNewAuctionAddress = (lot: string) => `${addresses.newAuction}?lot=${lot}`;
 /** Opens the record of a device beside the list. */

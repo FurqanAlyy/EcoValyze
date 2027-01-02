@@ -339,7 +339,7 @@ test('another company finds nothing', async () => {
   expect(await getPurchase(lot)).toEqual(notFound);
   expect(await getPrintable(lot, 'invoice')).toEqual(notFound);
   expect(await sendDisposalDocument('LOT-0008', uploadId)).toEqual(notFound);
-  await logInAs('admin-1');
+  await logInAs('EV-S003');
   expect(await getInvoice(id)).toEqual(fails('notAllowed'));
 });
 

@@ -1,8 +1,8 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 
 import { setApprovalExpired } from '@/api/dev/demoAuctions';
-import { decideReplacement } from '@/api/dev/demoPayments';
 
+import { decideReplacement } from '../../../test/admin';
 import { files, openApp, openAs, people } from '../../../test/app';
 
 let mockNow = 0;

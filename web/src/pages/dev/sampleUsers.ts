@@ -3,7 +3,7 @@ import type { User, UserRole } from '@/types/auth';
 /** For showing the sidebar. They are not logged in. */
 export const sampleUsers: Record<UserRole, User> = {
   admin: {
-    id: 'admin-1',
+    id: 'EV-S003',
     fullName: 'Hina Tariq',
     email: 'hina.tariq@ecovalyze.example',
     role: 'admin',

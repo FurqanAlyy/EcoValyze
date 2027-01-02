@@ -5,11 +5,11 @@ import {
   setNotification,
   updateContactDetails,
 } from '@/api/company';
-import { decideReplacement } from '@/api/dev/demoPayments';
 import { updateDatabase } from '@/api/mock/database';
 import { uploadDocument } from '@/api/uploads';
 import { tokenStore } from '@/auth/tokenStore';
 
+import { decideReplacement } from '../../../test/admin';
 import { files } from '../../../test/app';
 
 let mockNow = 0;

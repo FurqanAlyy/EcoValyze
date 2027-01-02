@@ -212,7 +212,7 @@ describe('live', () => {
   test('two admins: the second one sees who stopped it', async () => {
     const { user } = await openAs(people.admin, live);
     await user.click(await screen.findByRole('button', { name: 'Stop auction' }));
-    await act(() => asAdmin(() => auctions.stopAuction('AUC-0012', { reason }), 'admin-2'));
+    await act(() => asAdmin(() => auctions.stopAuction('AUC-0012', { reason }), 'EV-S001'));
     expect(await screen.findByText('This was already handled by Asad Mehdi.')).toBeVisible();
     expect(screen.queryByRole('dialog')).toBeNull();
   });

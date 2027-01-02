@@ -1,7 +1,9 @@
 // Development only. What customers, agents and another admin do, to try the admin pages by hand.
 import { getDueTime } from '@/api/mock/auctions';
 import { getServerTime } from '@/api/mock/clock';
+import { touch } from '@/api/mock/companies';
 import { updateDatabase, type AdminStamp, type Database } from '@/api/mock/database';
+import { getDay } from '@/api/mock/dates';
 import {
   findWaitingTransfer,
   getInvoiceStatus,
@@ -10,6 +12,7 @@ import {
 } from '@/api/mock/payments';
 import { findPickups } from '@/api/mock/pickupDay';
 import { calculatePrice, findModel, getModelName, getRates } from '@/api/mock/rates';
+import { noPassword } from '@/api/mock/seedPeople';
 import { createIban, createOffer, createPhotos } from '@/api/mock/seedSubmissions';
 import {
   closeAsDifferentModel,
@@ -35,12 +38,12 @@ export function getDemoAdmin(database: Database) {
     nextPhone: findPhoneVisit(database)?.reference,
     withoutAgent: findWithoutAgent(database)?.reference,
     transfer: findTransfer(database)?.lot,
-    rates: database.rates ?? 'normal',
+    rates: database.ratesProblem ?? 'normal',
   };
 }
 
 /** In both tabs the same people work, so the other admin is always this one. */
-const other = { adminId: 'admin-2', adminName: 'Asad Mehdi' };
+const other = { adminId: 'EV-S001', adminName: 'Asad Mehdi' };
 const stampNow = (): AdminStamp => ({ ...other, at: toIso(getServerTime()) });
 
 const newDevices = [
@@ -51,12 +54,22 @@ const newDevices = [
 
 /** The AI was not sure, so a person has to look. */
 export function addReview(): Promise<void> {
-  return updateDatabase(({ submissions, bankAccounts }) => {
+  return updateDatabase(({ accounts, submissions, bankAccounts }) => {
     const number = 1 + Math.max(...submissions.map(({ reference }) => Number(reference.slice(3))));
     const sample = newDevices[number % newDevices.length] ?? newDevices[0];
     const model = findModel(sample.name);
     const at = toIso(getServerTime());
-    const id = `customer-${number}`;
+    const id = `EV-C${number}`;
+    accounts.push({
+      id,
+      version: 1,
+      fullName: sample.customer,
+      email: `customer.${number}@example.com`,
+      phone: `030000${number}`,
+      role: 'consumer',
+      createdAt: at,
+      password: noPassword,
+    });
     bankAccounts.push({
       customerId: id,
       accountTitle: sample.customer,
@@ -137,7 +150,7 @@ export function actAsOther(action: 'offer' | 'assign' | 'pay'): Promise<void> {
     if (action === 'assign') {
       const pickup = findWithoutAgent(database);
       if (!pickup?.pickup) return;
-      const agent = { agentId: 'agent-121', agentName: 'Adeel Raza', agentPhone: '03010000121' };
+      const agent = { agentId: 'EV-A121', agentName: 'Adeel Raza', agentPhone: '03010000121' };
       saveChange(pickup, { pickup: { ...pickup.pickup, ...agent } }, stamp);
       logAction(database, pickup.reference, stamp, 'Agent assigned', agent.agentName);
     }
@@ -148,9 +161,10 @@ export function actAsOther(action: 'offer' | 'assign' | 'pay'): Promise<void> {
   });
 }
 
-export function setRates(problem: NonNullable<Database['rates']> | 'normal'): Promise<void> {
+export function setRates(problem: NonNullable<Database['ratesProblem']> | 'normal'): Promise<void> {
   return updateDatabase((database) => {
-    database.rates = problem === 'normal' ? undefined : problem;
+    if (problem === 'normal') delete database.ratesProblem;
+    else database.ratesProblem = problem;
   });
 }
 
@@ -191,11 +205,17 @@ export function clearAttention(): Promise<void> {
     database.devices.forEach(({ flag }) => {
       if (flag && !flag.checked) flag.checked = stamp;
     });
+    const nextYear = getDay(new Date(now), 365);
     database.companies.forEach((company) => {
-      if (company.status !== 'pending') return;
+      if (company.status === 'rejected') return;
+      if (company.status === 'pending') company.decidedAt = stamp.at;
       company.status = 'approved';
-      company.decidedAt = stamp.at;
-      company.documents = company.documents.map((item) => ({ ...item, status: 'approved' }));
+      company.documents = company.documents.map(({ replacement: _newer, ...item }) => ({
+        ...item,
+        status: 'approved',
+        ...(item.type === 'environmental' && { expiresOn: nextYear }),
+      }));
+      touch(company, stamp);
     });
     database.invoices.forEach((invoice) => {
       const status = getInvoiceStatus(invoice, now);
@@ -236,7 +256,7 @@ function offerAsOther(database: Database, review: StoredSubmission, stamp: Admin
   if (!suggestion) return;
   const { model } = suggestion;
   const choice = { modelId: model.id, damage: assessment.damage };
-  const price = calculatePrice(device.category, choice, getRates(now), now);
+  const price = calculatePrice(device.category, choice, getRates(database, now), now);
   if (price.status === 'noPrice') return;
   const offer = { ...createOffer(price.amount, device.category, now, false), breakdown: price.breakdown };
   saveChange(

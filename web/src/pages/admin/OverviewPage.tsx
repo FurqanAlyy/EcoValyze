@@ -1,5 +1,5 @@
 import { getOverview } from '@/api/overview';
-import { addresses, getDeviceAddress, getLotAddress } from '@/auth/access';
+import { addresses, getDeviceAddress, getLotAddress, getRecyclerAddress } from '@/auth/access';
 import { PageLayout } from '@/components/AppLayout';
 import { ButtonLink } from '@/components/Button';
 import { Countdown } from '@/components/Countdown';
@@ -16,6 +16,7 @@ import type { Overview, PaymentSummary } from '@/types/overview';
 import { submissionStatusLabels, type IsoDate } from '@/types/submission';
 import { categoryLabels } from '@/utils/categories';
 import { classNames } from '@/utils/classNames';
+import { describeExpiry } from '@/utils/documentExpiry';
 import { formatPkr } from '@/utils/formatPkr';
 import { messages } from '@/utils/messages';
 import { formatMoment, formatMomentDay, isSameDay } from '@/utils/moments';
@@ -91,6 +92,8 @@ function getAttentionRows({
   overdue,
   reviews,
   recyclers,
+  newDocuments,
+  approvals,
   payouts,
   transfers,
   flagged,
@@ -124,7 +127,28 @@ function getAttentionRows({
           : `Oldest registered ${formatDay(recyclers.at)}`
         : '',
       link: recyclers.count === 1 ? 'Check company' : 'Check companies',
-      to: `${addresses.recyclers}?status=pending`,
+      to: `${addresses.recyclers}?tab=pending`,
+    },
+    {
+      id: 'newDocuments',
+      count: newDocuments.count,
+      title:
+        newDocuments.count === 1 ? 'Recycler with a new document' : 'Recyclers with new documents',
+      detail:
+        newDocuments.count === 1
+          ? `${newDocuments.name}, the current one stays valid until you decide`
+          : 'The current ones stay valid until you decide',
+      link: newDocuments.count === 1 ? 'Check document' : 'Check documents',
+      to: toRecyclers(newDocuments),
+    },
+    {
+      id: 'approvals',
+      count: approvals.count,
+      title: approvals.count === 1 ? 'Environmental approval ends' : 'Environmental approvals end',
+      detail: `${approvals.count === 1 ? '' : 'First '}${approvals.name}, ${describeEnd(approvals.daysLeft)}`,
+      link: approvals.count === 1 ? 'Open company' : 'Open companies',
+      to: toRecyclers(approvals),
+      isError: (approvals.daysLeft ?? 0) < 0,
     },
     {
       id: 'payouts',
@@ -158,6 +182,19 @@ function getAttentionRows({
     },
   ];
   return rows.filter(({ count }) => count > 0);
+}
+
+/** One company opens directly. In the list, what has to be checked or ends first is at the top. */
+function toRecyclers({ count, companyId }: { count: number; companyId?: string }): string {
+  return count === 1 && companyId
+    ? getRecyclerAddress(companyId)
+    : `${addresses.recyclers}?tab=approved`;
+}
+
+/** Such as "expires in 16 days". */
+function describeEnd(daysLeft: number | undefined): string {
+  const text = describeExpiry(daysLeft) ?? '';
+  return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
 function Attention({ overview }: { overview: LoadedOverview }) {

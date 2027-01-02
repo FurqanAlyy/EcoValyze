@@ -12,6 +12,7 @@ import {
   offlineEmail,
   toUser,
 } from './mock/access';
+import { getServerTime } from './mock/clock';
 import { readDatabase, updateDatabase, type Database } from './mock/database';
 import { hashPassword, isPassword } from './mock/passwords';
 import { fail, mockDelay, succeed } from './mock/server';
@@ -22,7 +23,8 @@ export type LogInInput = { email: string; password: string };
  * password, so they cannot be used to find accounts.
  */
 export type LogInError = 'invalidCredentials' | 'suspended' | 'mobileOnly' | 'network';
-export type ResetLinkError = 'linkExpired' | 'network';
+/** `invitationEnded`: it was used, replaced by a newer one, or is more than 7 days old. */
+export type ResetLinkError = 'linkExpired' | 'invitationEnded' | 'network';
 export type ResetPasswordInput = { resetToken: string; password: string };
 
 const resetLinkLifetime = 30 * 60 * 1000;
@@ -34,7 +36,7 @@ export async function logIn({ email, password }: LogInInput): Promise<Result<Ses
   if (!account || !(await isPassword(password, account.password))) {
     return fail('invalidCredentials');
   }
-  if (account.suspended) return fail('suspended');
+  if (account.suspension) return fail('suspended');
   const session = await updateDatabase((database) => createSession(database, account));
   return session ? succeed(session) : fail('mobileOnly');
 }
@@ -62,13 +64,14 @@ export async function requestPasswordReset(email: string): Promise<Result<null, 
   if (normalizeEmail(email) === offlineEmail) return fail('network');
   await updateDatabase((database) => {
     const account = findByEmail(database, email);
-    if (!account) return;
+    // An invited agent has no password yet, so they need a new invitation instead.
+    if (!account || account.invited) return;
     // Only the newest link works. Without email, it is shown on the development page.
     database.resets = database.resets.filter(({ accountId }) => accountId !== account.id);
     database.resets.push({
       token: crypto.randomUUID(),
       accountId: account.id,
-      expiresAt: Date.now() + resetLinkLifetime,
+      expiresAt: getServerTime() + resetLinkLifetime,
     });
   });
   return succeed(null);
@@ -77,10 +80,13 @@ export async function requestPasswordReset(email: string): Promise<Result<null, 
 /** Gets the email a reset link belongs to. */
 export async function checkResetLink(
   resetToken: string,
-): Promise<Result<{ email: string }, ResetLinkError>> {
+): Promise<Result<{ email: string; isInvitation: boolean }, ResetLinkError>> {
   await mockDelay();
-  const account = findByResetToken(await readDatabase(), resetToken);
-  return account ? succeed({ email: account.email }) : fail('linkExpired');
+  const database = await readDatabase();
+  const account = findByResetToken(database, resetToken);
+  return account
+    ? succeed({ email: account.email, isInvitation: account.invited === true })
+    : fail(describeEnded(database, resetToken));
 }
 
 /** The link works once. Every session of the account ends. */
@@ -92,9 +98,16 @@ export async function resetPassword({
   const hash = await hashPassword(password);
   return updateDatabase((database) => {
     const account = findByResetToken(database, resetToken);
-    if (!account) return fail('linkExpired');
+    if (!account) return fail(describeEnded(database, resetToken));
     account.password = hash;
-    database.resets = database.resets.filter(({ accountId }) => accountId !== account.id);
+    if (account.invited) {
+      delete account.invited;
+      account.version += 1;
+      account.lastAction = undefined;
+    }
+    database.resets = database.resets
+      .filter(({ accountId, isInvitation }) => accountId !== account.id || isInvitation)
+      .map((reset) => (reset.accountId === account.id ? { ...reset, expiresAt: 0 } : reset));
     endSessions(database, account.id);
     return succeed(null);
   });
@@ -102,7 +115,12 @@ export async function resetPassword({
 
 function findByResetToken(database: Database, token: string) {
   const reset = database.resets.find((item) => item.token === token);
-  return reset && reset.expiresAt > Date.now()
+  return reset && reset.expiresAt > getServerTime()
     ? database.accounts.find(({ id }) => id === reset.accountId)
     : undefined;
+}
+
+function describeEnded({ resets }: Database, token: string) {
+  const isInvitation = resets.some((reset) => reset.token === token && reset.isInvitation);
+  return isInvitation ? ('invitationEnded' as const) : ('linkExpired' as const);
 }

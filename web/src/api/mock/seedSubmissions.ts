@@ -21,15 +21,15 @@ import { atTime, getDay } from './dates';
 import { locate } from './locations';
 import type { PhotoId } from './photos';
 import { findModel } from './rates';
-import { settings } from './settings';
+import { findSampleCustomer } from './seedPeople';
 
 const minute = 60 * 1000;
 const hour = 60 * minute;
 
-const bilal = { agentId: 'agent-118', agentName: 'Bilal Ahmed', agentPhone: '03010000118' };
-const adeel = { agentId: 'agent-121', agentName: 'Adeel Raza', agentPhone: '03010000121' };
-const hina = { adminId: 'admin-1', adminName: 'Hina Tariq' };
-const asad = { adminId: 'admin-2', adminName: 'Asad Mehdi' };
+const bilal = { agentId: 'EV-A118', agentName: 'Bilal Ahmed', agentPhone: '03010000118' };
+const adeel = { agentId: 'EV-A121', agentName: 'Adeel Raza', agentPhone: '03010000121' };
+const hina = { adminId: 'EV-S003', adminName: 'Hina Tariq' };
+const asad = { adminId: 'EV-S001', adminName: 'Asad Mehdi' };
 
 type Sample = {
   number: number;
@@ -307,7 +307,7 @@ export function createOffer(
     },
     ratesUpdatedAt: toIso(createdAt - 2 * hour),
     createdAt: toIso(createdAt),
-    expiresAt: toIso(createdAt + settings.offerHours * hour),
+    expiresAt: toIso(createdAt + 48 * hour),
     ...(isAccepted && { acceptedAt: toIso(createdAt + 15 * minute) }),
   };
 }
@@ -365,7 +365,7 @@ function createSubmission(sample: Sample, now: Date): StoredSubmission {
     reference: `EV-${number}`,
     version: 1,
     customer: {
-      id: `customer-${customer.toLowerCase().replaceAll(' ', '-')}`,
+      id: findSampleCustomer(customer).id,
       name: customer,
       phone: getPhone(number),
     },

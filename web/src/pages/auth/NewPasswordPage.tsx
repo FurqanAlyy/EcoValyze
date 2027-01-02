@@ -18,10 +18,10 @@ import { checkNewPassword, checkPasswordMatch } from '@/utils/validation';
 import { AuthPage } from './AuthPage';
 import styles from './AuthPage.module.css';
 
-/** Opened from the emailed link. */
+/** Opened from the emailed link, also by an agent who was invited. */
 export function NewPasswordPage() {
   const { token = '' } = useParams();
-  const [outcome, setOutcome] = useState<'changed' | 'expired'>();
+  const [outcome, setOutcome] = useState<'changed' | 'activated' | 'expired' | 'invitationEnded'>();
   const { result, reload } = useApiData(useCallback(() => checkResetLink(token), [token]));
 
   if (outcome === 'changed') {
@@ -38,6 +38,27 @@ export function NewPasswordPage() {
           Log in
         </ButtonLink>
       </AuthPage>
+    );
+  }
+  if (outcome === 'activated') {
+    return (
+      <AuthPage
+        title="Log in to the mobile app"
+        description="Agents work in the EcoValyze mobile app. Use your email and this password there."
+        status={
+          <span role="status">
+            <StatusLabel label="Password set" tone="success" icon="check" />
+          </span>
+        }
+      />
+    );
+  }
+  if (outcome === 'invitationEnded' || (result && !result.ok && result.error === 'invitationEnded')) {
+    return (
+      <AuthPage
+        title="This invitation has ended"
+        description="It works once, for 7 days, and only the newest one works. Ask an admin to send it again. If you already set a password, log in to the mobile app."
+      />
     );
   }
   if (outcome === 'expired' || (result && !result.ok && result.error === 'linkExpired')) {
@@ -66,8 +87,9 @@ export function NewPasswordPage() {
     <NewPasswordForm
       token={token}
       email={result.data.email}
-      onChanged={() => setOutcome('changed')}
-      onExpired={() => setOutcome('expired')}
+      isInvitation={result.data.isInvitation}
+      onChanged={() => setOutcome(result.data.isInvitation ? 'activated' : 'changed')}
+      onEnded={setOutcome}
     />
   );
 }
@@ -76,10 +98,11 @@ type NewPasswordFormProps = {
   token: string;
   email: string;
   onChanged: () => void;
-  onExpired: () => void;
+  onEnded: (reason: 'expired' | 'invitationEnded') => void;
+  isInvitation: boolean;
 };
 
-function NewPasswordForm({ token, email, onChanged, onExpired }: NewPasswordFormProps) {
+function NewPasswordForm({ token, email, isInvitation, onChanged, onEnded }: NewPasswordFormProps) {
   const [revealed, setRevealed] = useState(false);
   const form = useForm({
     initialValues: { password: '', confirmation: '' },
@@ -93,7 +116,8 @@ function NewPasswordForm({ token, email, onChanged, onExpired }: NewPasswordForm
       ({ password }) => resetPassword({ resetToken: token, password }),
       (result) => {
         if (result.ok) onChanged();
-        else if (result.error === 'linkExpired') onExpired();
+        else if (result.error === 'linkExpired') onEnded('expired');
+        else if (result.error === 'invitationEnded') onEnded('invitationEnded');
         else form.setFormError(messages.noConnection);
       },
     );
@@ -104,7 +128,10 @@ function NewPasswordForm({ token, email, onChanged, onExpired }: NewPasswordForm
     onRevealedChange: setRevealed,
   } as const;
   return (
-    <AuthPage title="Set a new password" description={`For ${email}`}>
+    <AuthPage
+      title={isInvitation ? 'Set your password' : 'Set a new password'}
+      description={`For ${email}`}
+    >
       <form
         noValidate
         onSubmit={(event) => {
@@ -114,16 +141,20 @@ function NewPasswordForm({ token, email, onChanged, onExpired }: NewPasswordForm
         className={styles.form}
       >
         <div className={styles.fields}>
-          <TextField {...form.field('password')} {...password} label="New password" />
+          <TextField {...form.field('password')} {...password} label={isInvitation ? 'Password' : 'New password'} />
           <PasswordChecklist password={form.values.password} />
-          <TextField {...form.field('confirmation')} {...password} label="Confirm new password" />
+          <TextField {...form.field('confirmation')} {...password} label={isInvitation ? 'Confirm password' : 'Confirm new password'} />
         </div>
         <div className={styles.action}>
           {form.formError ? <Notice tone="error">{form.formError}</Notice> : null}
           <Button type="submit" loading={form.loading} fullWidth>
-            Save new password
+            {isInvitation ? 'Set password' : 'Save new password'}
           </Button>
-          <p className={styles.note}>You will log in again with the new password.</p>
+          <p className={styles.note}>
+            {isInvitation
+              ? 'You will use it to log in to the mobile app.'
+              : 'You will log in again with the new password.'}
+          </p>
         </div>
       </form>
     </AuthPage>

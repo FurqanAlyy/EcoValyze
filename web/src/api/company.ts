@@ -19,6 +19,7 @@ import { normalizePhone } from '@/utils/validation';
 
 import { findCurrentAccount, findCurrentCompany, getBuyerBlock } from './mock/access';
 import { getServerTime } from './mock/clock';
+import { findTakenField, touch } from './mock/companies';
 import { readDatabase, updateDatabase, type Database, type StoredCompany } from './mock/database';
 import { fail, isOffline, mockDelay, succeed } from './mock/server';
 
@@ -51,6 +52,7 @@ export async function replaceDocument(
       uploadedAt: new Date().toISOString(),
       status: 'inReview',
     };
+    touch(company);
     database.uploads = database.uploads.filter(({ id }) => id !== uploadId);
     if (company.documents.every(({ status }) => status !== 'rejected')) {
       company.status = 'pending';
@@ -105,6 +107,8 @@ export async function updateContactDetails(
     company.phone = normalizePhone(input.phone);
     account.fullName = input.fullName.trim();
     account.jobTitle = input.jobTitle.trim();
+    touch(company);
+    touch(account);
     return succeed(undefined);
   });
 }
@@ -137,6 +141,7 @@ export async function sendReplacement(
       status: 'inReview',
       changes,
     };
+    touch(company);
     database.uploads = database.uploads.filter((item) => item !== upload);
     return succeed({ status: 'sent' });
   });
@@ -189,18 +194,6 @@ function getChanges(
       registrationNumber !== company.registrationNumber && { registrationNumber }),
     ...(type === 'ntn' && ntn && ntn !== company.ntn && { ntn }),
   };
-}
-
-function findTakenField(
-  { companies }: Database,
-  company: StoredCompany,
-  { registrationNumber, ntn }: DocumentDetails,
-): UniqueField | undefined {
-  const others = companies.filter(({ id }) => id !== company.id);
-  if (others.some((other) => other.registrationNumber === registrationNumber)) {
-    return 'registrationNumber';
-  }
-  return others.some((other) => other.ntn === ntn) ? 'ntn' : undefined;
 }
 
 function toCompany(database: Database): Company | undefined {

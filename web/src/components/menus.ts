@@ -39,15 +39,15 @@ export const adminMenu: readonly MenuGroup[] = [
   {
     title: 'People',
     items: [
-      { label: 'Users and agents', icon: 'users', path: '/admin/users' },
+      { label: 'Users and agents', icon: 'users', path: addresses.users },
       { label: 'Recyclers', icon: 'company', path: addresses.recyclers },
     ],
   },
   {
     title: 'Insights',
     items: [
-      { label: 'Heatmap', icon: 'heatmap', path: '/admin/heatmap' },
-      { label: 'Rates', icon: 'rates', path: '/admin/rates' },
+      { label: 'Heatmap', icon: 'heatmap', path: addresses.heatmap },
+      { label: 'Rates', icon: 'rates', path: addresses.rates },
     ],
   },
 ];

@@ -10,8 +10,11 @@ import {
   refuseTransfer,
   verifyPayment,
 } from '@/api/recyclerPayments';
+import { decideCompany, decideReplacement as decideNew, getRecycler } from '@/api/recyclers';
 import { releaseLot as release } from '@/api/releases';
+import { getDay } from '@/api/mock/dates';
 import { tokenStore } from '@/auth/tokenStore';
+import type { DocumentType } from '@/types/company';
 import type { PaymentRecord } from '@/types/recyclerPayment';
 import { toIsoDate } from '@/utils/pakistanTime';
 
@@ -22,7 +25,7 @@ export const signature = 'M10 50 L40 20 L70 80 L110 30 L150 70 L190 40 L230 60';
 /** An API reads the token when it is called, so the own one is back at once. */
 export async function asAdmin<Answer>(
   run: () => Promise<Answer>,
-  accountId: 'admin-1' | 'admin-2' = 'admin-1',
+  accountId: 'EV-S003' | 'EV-S001' = 'EV-S003',
 ): Promise<Answer> {
   await updateDatabase(({ sessions }) => {
     if (sessions.every(({ token }) => token !== `test-${accountId}`)) {
@@ -143,3 +146,44 @@ export async function startAuction(lot: string): Promise<string> {
 
 export const listAuctions = () =>
   asAdmin(() => getAdminAuctions({ search: '', tab: 'all', filters: {}, page: 1 }));
+
+async function getCompany(id: string) {
+  const answer = await asAdmin(() => getRecycler(id));
+  if (!answer.ok) throw new Error(answer.error);
+  return answer.data;
+}
+const nextYear = () => getDay(new Date(getServerTime()), 365);
+
+/** Rejects these documents of a new company and accepts the others. */
+export async function decideDocuments(id: string, rejected: DocumentType[], reason?: string) {
+  const { version } = await getCompany(id);
+  const decide = (type: DocumentType) => (rejected.includes(type) ? 'reject' : 'accept');
+  const answer = await asAdmin(() =>
+    decideCompany(id, {
+      version,
+      decisions: {
+        registration: decide('registration'),
+        ntn: decide('ntn'),
+        environmental: decide('environmental'),
+      },
+      validUntil: nextYear(),
+      reason,
+    }),
+  );
+  if (!answer.ok) throw new Error(answer.error);
+}
+
+/** With a reason, the newer document is refused and the current one stays. */
+export async function decideReplacement(id: string, type: DocumentType, reason?: string) {
+  const { version } = await getCompany(id);
+  const answer = await asAdmin(() =>
+    decideNew(id, {
+      version,
+      type,
+      decision: reason ? 'reject' : 'accept',
+      validUntil: nextYear(),
+      reason,
+    }),
+  );
+  if (!answer.ok) throw new Error(answer.error);
+}

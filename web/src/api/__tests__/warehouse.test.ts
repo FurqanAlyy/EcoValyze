@@ -33,8 +33,8 @@ jest.mock('@/api/mock/server', () => ({
   mockDelay: () => Promise.resolve(),
 }));
 
-const hina = 'admin-1';
-const asad = 'admin-2';
+const hina = 'EV-S003';
+const asad = 'EV-S001';
 const chenab = 'recycler-11';
 /** It bought lots before. */
 const indus = 'recycler-8';

@@ -15,6 +15,13 @@
   --overlay: rgb(23 25 28 / 0.48);
   /* In the web designs only: underlines in tables, dashed lines and steps to come. */
   --line-strong: #b4b9bf;
+  /* The heatmap only, from few devices to many. The number is always there too. */
+  --heat-1: #f2dfd3;
+  --heat-2: #e2b99f;
+  --heat-3: #cc8d69;
+  --heat-4: #af6338;
+  --heat-5: #7e3e1b;
+  --river: #c9ced3;
 
   --font: 'Hanken Grotesk', system-ui, sans-serif;
   --regular: 400;

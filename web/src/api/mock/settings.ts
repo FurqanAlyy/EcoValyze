@@ -1,9 +1,11 @@
-// Mock only. The real server will hold these rules. The first two are the same as in the mobile app.
+// Mock only. The real server will hold these rules. The rules that an admin can change are in the saved rates.
 export const settings = {
-  /** How long an offer is valid, from the moment it is sent. */
-  offerHours: 48,
-  /** Older material rates are out of date, so no price is made from them. */
-  ratesMaxAgeDays: 7,
+  /** An invited agent can set a password this long. */
+  invitationDays: 7,
+  /** A document that ends within these days is flagged. */
+  documentWarningDays: 30,
+  /** An area with fewer devices is hidden on the heatmap. */
+  smallestArea: 5,
   /** An agent with this many stops left in one time window gets a warning for the next one. */
   stopsPerWindow: 3,
   /** A payout shows a warning when the bank account changed in the last days. */

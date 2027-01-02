@@ -1,0 +1,8 @@
+.lines {
+  display: flex;
+  flex-direction: column;
+}
+.caption {
+  color: var(--warning);
+  font-size: var(--size-caption);
+}

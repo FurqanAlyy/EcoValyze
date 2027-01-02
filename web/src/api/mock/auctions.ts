@@ -71,6 +71,7 @@ export function sellLot(
 ): void {
   const { lot } = auction;
   const company = database.companies.find(({ id }) => id === companyId);
+  if (!company) throw new Error(`There is no company ${companyId}.`);
   const invoiceId = getNextId('INV', lot, database.invoices);
   auction.sale = { companyId, price, at: now };
   auction.version += 1;
@@ -93,10 +94,7 @@ export function sellLot(
 }
 
 /** A copy, so an invoice stays as it was when the company changes its details. */
-export function toBuyer(company: StoredCompany | undefined) {
-  // The only sample company that buys on the demo page and has no account.
-  if (!company) return { name: 'Margalla Recycling', address: 'Lahore', ntn: '4200316-5' };
-  const { name, address, city, ntn } = company;
+export function toBuyer({ name, address, city, ntn }: StoredCompany) {
   return { name, address: `${address}, ${city}`, ntn };
 }
 

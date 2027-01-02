@@ -65,13 +65,13 @@ beforeEach(async () => {
   mockNow = openedAt;
   await updateDatabase(({ sessions }) =>
     sessions.push(
-      ...['admin-1', 'admin-2', 'recycler-11', 'recycler-8'].map((id) => ({
+      ...['EV-S003', 'EV-S001', 'recycler-11', 'recycler-8'].map((id) => ({
         token: id,
         accountId: id,
       })),
     ),
   );
-  as('admin-1');
+  as('EV-S003');
 });
 
 describe('which lots', () => {
@@ -111,8 +111,8 @@ describe('which lots', () => {
 
   test('two admins at once: one auction is made', async () => {
     const answers = await Promise.all([
-      inTab('admin-1', () => saveAuction(input(), { schedule: true })),
-      inTab('admin-2', () => saveAuction(input(), { schedule: true })),
+      inTab('EV-S003', () => saveAuction(input(), { schedule: true })),
+      inTab('EV-S001', () => saveAuction(input(), { schedule: true })),
     ]);
     expect(answers.filter(({ ok }) => ok)).toHaveLength(1);
     expect(answers.find(({ ok }) => !ok)).toEqual({ ok: false, error: 'lotInAuction' });
@@ -161,7 +161,7 @@ describe('price and time', () => {
     const preview = getWholeCourse(input()).steps;
     for (const { at, price } of preview) {
       mockNow = at;
-      as('admin-1');
+      as('EV-S003');
       expect((await get(id)).course?.price).toBe(price);
       as('recycler-11');
       expect(await getAuction(id)).toMatchObject({ data: { state: { status: 'live', price } } });
@@ -177,13 +177,13 @@ describe('before it starts', () => {
     const publicLots = async () => {
       as('recycler-11');
       const answer = await getAuctions({ search: '', tab: 'upcoming', filters: {}, page: 1 });
-      as('admin-1');
+      as('EV-S003');
       return answer.ok ? answer.data.rows.map(({ lot }) => lot) : [];
     };
     expect(await publicLots()).not.toContain('LOT-0018');
     as('recycler-11');
     expect(await getAuction(id)).toMatchObject({ ok: false, error: 'notFound' });
-    as('admin-1');
+    as('EV-S003');
     await saveAuction(input(), { existing: { id, version: 1 }, schedule: true });
     expect(await publicLots()).toContain('LOT-0018');
   });
@@ -205,9 +205,9 @@ describe('before it starts', () => {
 
   test('an older version changes nothing, and says who was first', async () => {
     const id = await create();
-    as('admin-2');
+    as('EV-S001');
     await saveAuction(input({ startingPrice: 90000 }), { existing: { id, version: 1 }, schedule: true });
-    as('admin-1');
+    as('EV-S003');
     const handled = { ok: false, error: 'handled', by: 'Asad Mehdi' };
     expect(
       await saveAuction(input({ startingPrice: 80000 }), { existing: { id, version: 1 }, schedule: true }),
@@ -269,7 +269,7 @@ describe('while it is live', () => {
   });
 
   test.each([1, 2, 3, 4, 5])('stop and accept at once, round %d: one succeeds', async (round) => {
-    const stop = () => inTab('admin-1', () => stopAuction(live, { reason }));
+    const stop = () => inTab('EV-S003', () => stopAuction(live, { reason }));
     const accept = () => inTab('recycler-11', () => acceptPrice(live, 88000));
     const isStopFirst = round % 2 === 0;
     const first = isStopFirst ? stop() : accept();
@@ -295,7 +295,7 @@ describe('while it is live', () => {
 
   test('a second admin hears who stopped it, and a closed one cannot be stopped', async () => {
     await stopAuction(live, { reason });
-    as('admin-2');
+    as('EV-S001');
     expect(await stopAuction(live, { reason })).toMatchObject({ error: 'handled', by: 'Hina Tariq' });
     const id = await create();
     mockNow = startsAt + 90 * minute;
@@ -325,5 +325,5 @@ test('the list counts and orders them, and has no IBAN or session', async () => 
   expect(rows[0]).toMatchObject({ id: draft, status: 'draft' });
   expect({ liveCount, scheduledCount }).toEqual({ liveCount: 3, scheduledCount: 3 });
   expect(tabCounts).toMatchObject({ draft: 1, live: 3, scheduled: 3 });
-  expect(await asAdmin(() => list('sold'), 'admin-2')).toMatchObject({ ok: true });
+  expect(await asAdmin(() => list('sold'), 'EV-S001')).toMatchObject({ ok: true });
 });

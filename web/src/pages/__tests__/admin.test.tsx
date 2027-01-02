@@ -57,7 +57,7 @@ const find = (reference: string, database: Database = readSaved()) => {
 };
 /** What Asad Mehdi does in another tab, while this page is not told yet or at once. */
 const asOther = () => ({
-  adminId: 'admin-2',
+  adminId: 'EV-S001',
   adminName: 'Asad Mehdi',
   at: new Date().toISOString(),
 });
@@ -73,7 +73,7 @@ describe('only admins', () => {
     ['photos', () => askForPhotos('EV-20424', { version: 1, reason: 'The photos are blurred.' })],
     ['decline', () => declineSubmission('EV-20424', { version: 1, reason: 'We do not buy it.' })],
     ['pickups', () => getPickupDay()],
-    ['assign', () => assignAgent('EV-20408', { version: 1, agentId: 'agent-118' })],
+    ['assign', () => assignAgent('EV-20408', { version: 1, agentId: 'EV-A118' })],
     ['ask for a location', () => askForLocation('EV-20412', { version: 1 })],
     [
       'save a location',
@@ -243,13 +243,13 @@ describe('review', () => {
   });
 
   test.each([
-    ['outdated', /rates are more than 7 days old/],
+    ['outdated', /rates are out of date/],
     ['missing', /no rate for this model/],
     ['low', /higher than the value of the materials/],
-  ] as const)('without a valid price (%s) it says why, and no offer can be sent', async (rates, text) => {
+  ] as const)('without a valid price (%s) it says why, and no offer can be sent', async (problem, text) => {
     const { user } = await openReview();
     changeInOtherTab((database) => {
-      database.rates = rates;
+      database.ratesProblem = problem;
     });
     expect(await screen.findByText(text)).toBeVisible();
     const button = screen.getByRole('button', { name: 'Send offer' });
@@ -352,7 +352,7 @@ describe('pickups', () => {
     expect(buttons.slice(0, 2).map((button) => button.textContent)).toEqual(['EV-20408', 'EV-20407']);
     const day = await getPickupDay();
     if (!day.ok) throw new Error('The day did not load.');
-    const bilal = day.data.groups.find(({ agentId }) => agentId === 'agent-118');
+    const bilal = day.data.groups.find(({ agentId }) => agentId === 'EV-A118');
     expect(bilal?.stops.map(({ number }) => number)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(bilal).toMatchObject({ left: 4, notOnRoute: 1 });
     expect(
@@ -362,10 +362,10 @@ describe('pickups', () => {
 
   test('an agent can be assigned, changed and removed', async () => {
     const { user } = await openPickups();
-    await user.selectOptions(screen.getByLabelText('Agent for EV-20408'), 'agent-121');
+    await user.selectOptions(screen.getByLabelText('Agent for EV-20408'), 'EV-A121');
     expect(await screen.findByText('1 without an agent')).toBeVisible();
     expect(find('EV-20408')).toMatchObject({
-      pickup: { agentId: 'agent-121', agentName: 'Adeel Raza' },
+      pickup: { agentId: 'EV-A121', agentName: 'Adeel Raza' },
       lastAction: { adminName: 'Hina Tariq' },
     });
     await user.selectOptions(screen.getByLabelText('Agent for EV-20408'), '');
@@ -378,7 +378,7 @@ describe('pickups', () => {
     const select = within(screen.getByLabelText('Agent for EV-20408'));
     expect(select.getByRole('option', { name: 'Naveed Akhtar, suspended' })).toBeDisabled();
     expect(select.getByRole('option', { name: 'Sadia Akram, invited' })).toBeDisabled();
-    for (const agentId of ['agent-104', 'agent-124', 'customer-1207']) {
+    for (const agentId of ['EV-A104', 'EV-A124', 'EV-C1207']) {
       expect(await assignAgent('EV-20408', { version: 1, agentId })).toEqual({
         ok: false,
         error: 'agentNotActive',
@@ -391,7 +391,7 @@ describe('pickups', () => {
     await waitFor(() =>
       expect(screen.queryByLabelText('Agent for EV-20418')).not.toBeInTheDocument(),
     );
-    expect(await assignAgent('EV-20418', { version: 1, agentId: 'agent-121' })).toEqual({
+    expect(await assignAgent('EV-20418', { version: 1, agentId: 'EV-A121' })).toEqual({
       ok: false,
       error: 'started',
     });
@@ -402,15 +402,15 @@ describe('pickups', () => {
   test('a busy time window asks first', async () => {
     const { user } = await openPickups();
     for (const reference of ['EV-20408', 'EV-20407']) {
-      await user.selectOptions(screen.getByLabelText(`Agent for ${reference}`), 'agent-118');
-      await waitFor(() => expect(find(reference).pickup?.agentId).toBe('agent-118'));
+      await user.selectOptions(screen.getByLabelText(`Agent for ${reference}`), 'EV-A118');
+      await waitFor(() => expect(find(reference).pickup?.agentId).toBe('EV-A118'));
     }
-    await user.selectOptions(screen.getByLabelText('Agent for EV-20409'), 'agent-118');
+    await user.selectOptions(screen.getByLabelText('Agent for EV-20409'), 'EV-A118');
     const dialog = within(await screen.findByRole('dialog'));
     expect(dialog.getByText(/Bilal Ahmed already has 3 stops left for 5–7 pm/)).toBeVisible();
-    expect(find('EV-20409').pickup?.agentId).toBe('agent-121');
+    expect(find('EV-20409').pickup?.agentId).toBe('EV-A121');
     await user.click(dialog.getByRole('button', { name: 'Assign anyway' }));
-    await waitFor(() => expect(find('EV-20409').pickup?.agentId).toBe('agent-118'));
+    await waitFor(() => expect(find('EV-20409').pickup?.agentId).toBe('EV-A118'));
   });
 
   test('a missing location: ask the customer, or enter the address', async () => {
@@ -454,7 +454,7 @@ describe('pickups', () => {
     changeUnnoticed((database) => {
       Object.assign(find('EV-20408', database), { version: 2, lastAction: asOther() });
     });
-    await user.selectOptions(screen.getByLabelText('Agent for EV-20408'), 'agent-118');
+    await user.selectOptions(screen.getByLabelText('Agent for EV-20408'), 'EV-A118');
     expect(await screen.findByText('This was already handled by Asad Mehdi.')).toBeVisible();
     expect(find('EV-20408').pickup?.agentId).toBeUndefined();
   });

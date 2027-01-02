@@ -138,9 +138,9 @@ export function sendOffer(
           id: `offer-${reference}-${submission.version}`,
           amount,
           breakdown,
-          ratesUpdatedAt: new Date(getRates(now, database.rates).updatedAt).toISOString(),
+          ratesUpdatedAt: database.rates.confirmedAt,
           createdAt: stamp.at,
-          expiresAt: new Date(now + settings.offerHours * 60 * 60 * 1000).toISOString(),
+          expiresAt: new Date(now + database.rates.values.offerHours * 60 * 60 * 1000).toISOString(),
         },
       },
       stamp,
@@ -199,7 +199,7 @@ function getPrice(
   now: number,
 ): ReviewPrice {
   const known = toKnownDamage(submission, database, { modelId, damage });
-  const rates = getRates(now, database.rates);
+  const rates = getRates(database, now);
   return calculatePrice(submission.device.category, { modelId, damage: known }, rates, now);
 }
 
@@ -210,7 +210,7 @@ function toKnownDamage(
   { damage }: ReviewChoice,
 ): ReviewChoice['damage'] {
   const wasVisited = findDifferentModel(database, submission) !== undefined;
-  const allowed = getDamageOptions(submission.device.category, wasVisited).map(({ id }) => id);
+  const allowed = getDamageOptions(database.rates, submission.device.category, wasVisited).map(({ id }) => id);
   return damageIds.filter((id) => damage.includes(id) && allowed.includes(id));
 }
 
@@ -270,7 +270,7 @@ function toRecord(
     review: isOpen
       ? {
           models: findModels(device.category),
-          damage: getDamageOptions(device.category, visit !== undefined),
+          damage: getDamageOptions(database.rates, device.category, visit !== undefined),
           initial: {
             modelId: (visit?.found?.model ?? suggestion?.model)?.id ?? '',
             damage: [...new Set([...(assessment?.damage ?? []), ...(visit?.found?.damage ?? [])])],

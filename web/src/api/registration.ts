@@ -60,6 +60,7 @@ export async function submitRegistration(
     const companyId = `REC-${String(number).padStart(4, '0')}`;
     database.companies.push({
       id: companyId,
+      version: 1,
       registrationId,
       name: input.companyName.trim(),
       registrationNumber: input.registrationNumber.trim(),
@@ -75,6 +76,8 @@ export async function submitRegistration(
     });
     const account = {
       id: `recycler-${number}`,
+      version: 1,
+      createdAt: now,
       fullName: input.fullName.trim(),
       email: normalizeEmail(input.email),
       phone: normalizePhone(input.mobile),

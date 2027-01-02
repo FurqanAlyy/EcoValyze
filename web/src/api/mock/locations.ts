@@ -64,3 +64,38 @@ export function estimateLeg(
   const kilometres = Math.round(Math.hypot(north, east) * 6371 * roadFactor * 10) / 10;
   return { kilometres, minutes: Math.max(1, Math.round((kilometres / averageSpeed) * 60)) };
 }
+
+/** How often a sample device comes from each area, as in the heatmap design. */
+const sampleShares: Record<LahoreArea, number> = {
+  'Johar Town': 51,
+  'Model Town': 41,
+  Gulberg: 38,
+  'Wapda Town': 31,
+  'Iqbal Town': 29,
+  Township: 27,
+  DHA: 26,
+  Samanabad: 24,
+  'Garden Town': 21,
+  Cantt: 18,
+  'Faisal Town': 17,
+  'Green Town': 15,
+  Ichhra: 11,
+  Sabzazar: 10,
+  Walton: 7,
+  Shahdara: 6,
+  'Walled City': 4,
+  Mughalpura: 1,
+};
+
+/** Always the same area for the same reference, such as "EV-20376". */
+export function pickSampleArea(reference: string): LahoreArea {
+  const shares = Object.entries(sampleShares) as [LahoreArea, number][];
+  const total = shares.reduce((sum, [, share]) => sum + share, 0);
+  // Neighbouring references end up far from each other.
+  let rest = (Number(reference.slice(3)) * 131) % total;
+  for (const [area, share] of shares) {
+    if (rest < share) return area;
+    rest -= share;
+  }
+  return 'Johar Town';
+}

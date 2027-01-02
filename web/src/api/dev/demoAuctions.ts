@@ -13,7 +13,7 @@ import { findLot } from '@/api/mock/warehouse';
 import type { IsoDateTime, Pkr } from '@/types/submission';
 import { getPrices } from '@/utils/auctionPlan';
 
-/** Margalla Recycling. It has no account, so for every recycler it is another company. */
+/** Margalla Recycling. Nobody can log in for it, so for every recycler it is another company. */
 const otherCompanyId = 'REC-0014';
 const minute = 60 * 1000;
 

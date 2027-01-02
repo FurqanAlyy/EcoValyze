@@ -240,7 +240,7 @@ function DamageFields({ options, value, onChange }: DamageFieldsProps) {
 
 const noPriceTexts: Record<Extract<ReviewPrice, { status: 'noPrice' }>['reason'], string> = {
   ratesOutdated:
-    'The material rates are more than 7 days old. Update the rates before you send an offer.',
+    'The material rates are out of date. Check and publish them on the Rates page before you send an offer.',
   noRate: 'There is no rate for this model, so no price can be calculated.',
   tooLow: 'The deductions are higher than the value of the materials, so there is nothing to pay.',
 };

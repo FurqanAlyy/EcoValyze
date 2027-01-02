@@ -6,6 +6,9 @@ import type {
   FileDetails,
   NotificationSettings,
 } from '@/types/company';
+import type { LahoreArea } from '@/types/pickup';
+import type { RateChange, RateId, RateValues } from '@/types/rates';
+import type { AgentArea } from '@/types/user';
 import type { AuctionPlan } from '@/utils/auctionPlan';
 import type { VisitOutcome } from '@/types/adminPickup';
 import type { DeviceCondition } from '@/types/auction';
@@ -40,12 +43,21 @@ export type StoredAccount = {
   phone: string;
   role: 'admin' | 'recycler' | 'agent' | 'consumer';
   password: PasswordHash;
-  suspended?: boolean;
-  /** An agent who has not accepted the invitation yet. */
+  createdAt: IsoDateTime;
+  /** Missing while the account may be used. */
+  suspension?: AdminStamp & { reason: string };
+  /** An agent who has not set a password yet. */
   invited?: boolean;
+  /** Only for agents. */
+  area?: AgentArea;
   /** Only for recyclers. */
   companyId?: string;
   jobTitle?: string;
+} & Versioned;
+
+export type StoredDocument = CompanyDocument & {
+  /** What the sample paper says, because the file itself is not stored. Otherwise a year from now. */
+  sampleValidUntil?: IsoDate;
 };
 
 export type StoredCompany = {
@@ -60,11 +72,11 @@ export type StoredCompany = {
   status: CompanyStatus;
   submittedAt: IsoDateTime;
   decidedAt?: IsoDateTime;
-  documents: CompanyDocument[];
+  documents: StoredDocument[];
   notifications: NotificationSettings;
   /** From the browser that registered, so sending the same form again creates nothing new. */
   registrationId?: string;
-};
+} & Versioned;
 
 /** Records that admins change. An action sends the version it saw. */
 type Versioned = {
@@ -293,6 +305,8 @@ export type StoredDevice = {
   collectedAt: IsoDateTime;
   received: AdminStamp;
   requestId?: string;
+  /** Only for the older sample devices, which have no submission. The heatmap counts them too. */
+  origin?: { area: LahoreArea; submittedAt: IsoDateTime };
   flag?: {
     agentCondition: DeviceCondition;
     note: string;
@@ -321,11 +335,21 @@ export type StoredBankAccount = {
   changedAt?: IsoDateTime;
 };
 
+export type StoredRates = Versioned & {
+  values: RateValues;
+  changed: Record<RateId, { at: IsoDateTime; by: string }>;
+  /** When an admin last published, and so confirmed every material rate. */
+  confirmedAt: IsoDateTime;
+  /** The newest first. Nothing is ever removed. */
+  history: RateChange[];
+};
+
 export type Database = {
   accounts: StoredAccount[];
   companies: StoredCompany[];
   sessions: { token: string; accountId: string }[];
-  resets: { token: string; accountId: string; expiresAt: number }[];
+  /** Links to set a password. An invitation stays after it was used or replaced, as expired. */
+  resets: { token: string; accountId: string; expiresAt: number; isInvitation?: true }[];
   /** Uploaded, but not yet part of a company. */
   uploads: { id: string; file: FileDetails }[];
   auctions: StoredAuction[];
@@ -346,8 +370,10 @@ export type Database = {
   custody: StoredCustody[];
   /** Counts up with every device, so a tag is never used again. */
   nextTag: number;
-  /** Set on the demo page, to see why there is no price. */
-  rates?: 'outdated' | 'missing' | 'low';
+  /** What every new offer is made from. Publishing is the only way to change it. */
+  rates: StoredRates;
+  /** Set on the demo page, to see why there is no price. Publishing rates ends it. */
+  ratesProblem?: 'outdated' | 'missing' | 'low';
   /** Set on the demo page, to see an invoice that waits for the card provider. */
   holdsCardConfirmations?: boolean;
 };
