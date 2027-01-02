@@ -3,31 +3,61 @@ import type { AgentDay, AgentStop, StopStatus } from '@/types/agent';
 import type { Coordinates } from '@/types/pickup';
 import type { Pickup, PickupWindow, Submission } from '@/types/submission';
 import { toIsoDate } from '@/utils/pakistanTime';
-import { getSubmissionName, isWaitingForApproval } from '@/utils/submissions';
+import { getSubmissionName, getVisitOffer, isWaitingForApproval } from '@/utils/submissions';
 
-import type { MockAccount } from './accounts';
+import { findById, type MockAccount } from './accounts';
 import { estimateLeg, getAreaCentre, startOfDay } from './locations';
 import { findVisitsOf } from './submissions';
+import { findClosedVisits } from './visitRecords';
 
 const windowOrder: PickupWindow[] = ['11 am–1 pm', '2–4 pm', '5–7 pm'];
 
-type Visit = { customer: MockAccount; submission: Submission; pickup: Pickup };
+export type Visit = {
+  customer: MockAccount;
+  /** As it was during the visit, when `closed` is set. */
+  submission: Submission;
+  pickup: Pickup;
+  /** How a visit ended that removed the pickup from the submission. */
+  closed?: 'noPrice' | 'noReply' | 'notAvailable';
+};
 
 /** The agent's visits today. A visit that was moved to another day or agent is not here. */
 export function findVisitsToday(agentId: string, now: Date): Visit[] {
   const today = toIsoDate(now);
-  return findVisitsOf(agentId, now).flatMap(({ customer, submission }) => {
+  const visits = findVisitsOf(agentId, now).flatMap(({ customer, submission }): Visit[] => {
     const { pickup } = submission;
     return pickup?.date === today ? [{ customer, submission, pickup }] : [];
   });
+  // Their pickup is gone, but the agent still sees that the visit was made.
+  const closed = findClosedVisits(agentId).flatMap(({ customerId, submission, outcome }): Visit[] => {
+    const customer = findById(customerId);
+    const { pickup } = submission;
+    const isReplaced = visits.some((visit) => visit.submission.id === submission.id);
+    return customer && pickup?.date === today && !isReplaced
+      ? [
+          {
+            customer,
+            submission,
+            pickup,
+            closed: outcome === 'noReply' || outcome === 'notAvailable' ? outcome : 'noPrice',
+          },
+        ]
+      : [];
+  });
+  return [...visits, ...closed];
 }
 
 export function isCollected({ status }: Submission): boolean {
   return status === 'deviceVerified' || status === 'paid';
 }
 
-function isOff({ submission }: Visit): boolean {
-  return submission.status === 'cancelled' || submission.status === 'declined';
+/** Nothing is left to do. A declined device keeps its place until the agent has returned it. */
+function isOff({ submission, pickup, closed }: Visit): boolean {
+  return (
+    closed !== undefined ||
+    submission.status === 'cancelled' ||
+    (submission.status === 'declined' && pickup.closedAt !== undefined)
+  );
 }
 
 /**
@@ -93,12 +123,13 @@ export function buildDay(visits: Visit[], now: Date): AgentDay {
   };
 }
 
-function getStatus({ submission, pickup }: Visit, isNext: boolean): StopStatus {
-  if (submission.status === 'cancelled' || submission.status === 'declined') {
-    return submission.status;
-  }
+function getStatus({ submission, pickup, closed }: Visit, isNext: boolean): StopStatus {
+  if (closed) return closed;
+  if (submission.status === 'cancelled') return 'cancelled';
+  if (submission.status === 'declined') return pickup.closedAt ? 'declined' : 'returnDevice';
   if (isCollected(submission)) return 'collected';
   if (isWaitingForApproval(submission)) return 'waiting';
+  if (getVisitOffer(submission)?.decision === 'approved') return 'approved';
   if (pickup.verificationStartedAt) return 'inProgress';
   if (!pickup.location) return 'locationMissing';
   return isNext ? 'next' : 'scheduled';

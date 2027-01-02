@@ -60,8 +60,9 @@ If a design file differs from this table, follow the design file and tell me.
 ## Product rules
 - Consumers see only their own submissions.
 - Pickup cannot be confirmed without a bank account.
-- Agent handover is locked until all 8 checks are answered and one photo is added. Nothing is pre-selected.
+- Agent handover is locked until all checks for that device type are answered and one photo is added. Nothing is pre-selected.
 - A revised offer needs customer approval before the agent takes the device.
+- For a different model the agent leaves the device with the customer and closes the visit. This replaces the wording "Waiting with the customer" in design/web ReviewDifferent.
 - Recyclers never see an auction's minimum price, and only approved recyclers can accept a price.
 - Never add card number fields. Card payment opens the provider's page.
 - A lot cannot be released until its payment is verified.

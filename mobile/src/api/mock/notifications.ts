@@ -5,8 +5,8 @@ import type { AppNotification } from '@/types/notification';
 import type { NotificationGroup } from '@/types/profile';
 import type { DeviceCategory, Submission } from '@/types/submission';
 import { formatPkr } from '@/utils/formatPkr';
-import { addsUp, revisedAddsUp } from '@/utils/offers';
-import { formatWeekday } from '@/utils/pakistanTime';
+import { addsUp, describeFindings, revisedAddsUp } from '@/utils/offers';
+import { formatDateTime, formatWeekday } from '@/utils/pakistanTime';
 import { deviceWords, getAgreedPrice, getSubmissionName } from '@/utils/submissions';
 
 type Draft = Pick<AppNotification, 'title' | 'text' | 'at'> & {
@@ -54,15 +54,51 @@ const preparations: Record<DeviceCategory, string> = {
   laptop: 'Back up your files and sign out of your accounts',
 };
 
-/** Never add the address, a phone number, the agent's free text or more than 4 account digits. */
+/** Never add the address, a phone number, the free text of an agent or admin or more than 4 account digits. */
 function writeDrafts(submission: Submission): Draft[] {
-  const { offer, pickup, revisedOffer, payment, cancelled, review, statusHistory } = submission;
+  const { offer, pickup, revisedOffer, payment, cancelled, declined, photoRequest, review } =
+    submission;
+  const { statusHistory, reviewReason, closedVisit } = submission;
   const name = getSubmissionName(submission);
   const device = deviceWords[submission.device.category];
   const drafts: Draft[] = [];
   const findTime = (status: Submission['status']) =>
-    statusHistory.find((step) => step.status === status)?.at;
+    // The last one, because a device can have a second pickup.
+    statusHistory.filter((step) => step.status === status).pop()?.at;
 
+  if (photoRequest) {
+    drafts.push({
+      key: `photos-${photoRequest.at}`,
+      group: 'offers',
+      title: 'New photos needed',
+      text: `Open your ${name} to see why and retake the photos.`,
+      at: photoRequest.at,
+    });
+  }
+  const reviewedAt = findTime('underReview');
+  const isSentBack = reviewReason === 'differentModel' || reviewReason === 'noValidPrice';
+  if (isSentBack && reviewedAt) {
+    drafts.push({
+      key: `sent-back-${reviewedAt}`,
+      group: 'offers',
+      title: 'Offer and pickup cancelled',
+      text: `${
+        reviewReason === 'differentModel'
+          ? `The agent found a different model, so your ${device} stays with you.`
+          : `The agent could not make a new price, so your ${device} stays with you.`
+      } We will check it and contact you here.`,
+      at: reviewedAt,
+    });
+  }
+  if (declined?.offer === 'none') {
+    drafts.push({
+      key: 'no-offer',
+      group: 'offers',
+      title: 'We cannot make an offer',
+      text: `Open your ${name} to see why. You keep your ${device} and there is no charge.`,
+      at: declined.at,
+    });
+  }
   if (offer && addsUp(offer)) {
     drafts.push({
       key: `offer-${offer.id}`,
@@ -103,8 +139,27 @@ function writeDrafts(submission: Submission): Draft[] {
       title: revisedAddsUp(offer, revisedOffer)
         ? `Revised offer: ${formatPkr(revisedOffer.amount)}`
         : 'Revised offer',
-      text: `The agent found ${revisedOffer.finding} on your ${name}. Approve or decline it.`,
+      text: `The agent found ${describeFindings(revisedOffer)} on your ${name}. Approve or decline it.`,
       at: revisedOffer.sentAt,
+    });
+  }
+  if (closedVisit?.reason === 'noReply' && revisedOffer?.expiresAt) {
+    drafts.push({
+      key: `no-reply-${closedVisit.at}`,
+      group: 'offers',
+      title: 'Your answer is still needed',
+      text: `The agent left your ${device} with you. Approve or decline ${formatPkr(revisedOffer.amount)} by ${formatDateTime(revisedOffer.expiresAt)}.`,
+      at: closedVisit.at,
+    });
+  }
+  if (closedVisit?.reason === 'notAvailable') {
+    drafts.push({
+      key: `not-available-${closedVisit.at}`,
+      // It needs an answer, so it cannot be turned off.
+      group: 'offers',
+      title: 'Choose a new pickup time',
+      text: `The agent could not reach you, so the pickup for your ${name} was closed. Your offer stays the same.`,
+      at: closedVisit.at,
     });
   }
   const verifiedAt = findTime('deviceVerified');
@@ -130,13 +185,14 @@ function writeDrafts(submission: Submission): Draft[] {
     });
   }
   if (cancelled) {
+    const isExpired = cancelled.reason === 'offerExpired';
     drafts.push({
       key: 'cancelled',
       group: 'pickups',
-      title: 'Pickup cancelled',
+      title: isExpired ? 'Revised offer expired' : 'Pickup cancelled',
       text: `You keep your ${name}. There is no charge.`,
       at: cancelled.at,
-      read: true,
+      read: !isExpired,
     });
   }
   return drafts;
@@ -152,9 +208,11 @@ export function recordNotifications(
 ): void {
   const { status, revisedOffer, review } = submission;
   const waits = (key: string) =>
-    key.startsWith('revised-')
-      ? status === 'pickupScheduled' && revisedOffer?.decision === 'pending'
-      : key.startsWith('offer-') && status === 'underReview' && review !== undefined;
+    key.startsWith('photos-') ||
+    (key.startsWith('revised-') &&
+      status === 'pickupScheduled' &&
+      revisedOffer?.decision === 'pending') ||
+    (key.startsWith('offer-') && status === 'underReview' && review !== undefined);
   for (const { key, group, read = false, ...draft } of writeDrafts(submission)) {
     const id = `${submission.id}-${key}`;
     if (skipped.has(id) || notifications.some((notification) => notification.id === id)) continue;

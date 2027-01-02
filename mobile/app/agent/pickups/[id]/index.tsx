@@ -2,11 +2,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { getFirstName } from '@/agent/names';
+import { openVisit } from '@/agent/navigation';
 import { getAgentPickup, startVerification } from '@/api/agent';
+import { reportNotAvailable } from '@/api/verification';
 import { useAuth } from '@/auth/AuthProvider';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { CenteredMessage } from '@/components/CenteredMessage';
+import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { ConnectionError } from '@/components/ConnectionError';
 import { CustomerPhotos } from '@/components/CustomerPhotos';
 import { FieldMessage } from '@/components/FieldMessage';
@@ -21,7 +25,7 @@ import { useNavigateTo } from '@/hooks/useNavigateTo';
 import { useRequest } from '@/hooks/useRequest';
 import { colors, spacing } from '@/theme';
 import type { AgentPickup, AgentStop } from '@/types/agent';
-import { stopStatuses } from '@/utils/agentStops';
+import { isStarted, stopStatuses } from '@/utils/agentStops';
 import { formatPkr } from '@/utils/formatPkr';
 import { messages } from '@/utils/messages';
 import { formatWeekday } from '@/utils/pakistanTime';
@@ -29,7 +33,8 @@ import { formatWeekday } from '@/utils/pakistanTime';
 export default function AgentPickupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { logOut } = useAuth();
-  const { loading: starting, run } = useRequest();
+  const { loading: sending, run } = useRequest();
+  const [closing, setClosing] = useState(false);
   const [gone, setGone] = useState(false);
   const [error, setError] = useState<string>();
   const [enteringAddress, setEnteringAddress] = useState(false);
@@ -37,7 +42,6 @@ export default function AgentPickupScreen() {
   const onGone = useCallback(() => setGone(true), []);
   const { content, load, setData } = useAgentData(request, onGone);
 
-  const openVerify = () => router.push({ pathname: '/agent/pickups/[id]/verify', params: { id } });
   function start() {
     setError(undefined);
     run(
@@ -45,10 +49,26 @@ export default function AgentPickupScreen() {
       async (result) => {
         if (result.ok) {
           setData(result.data);
-          openVerify();
+          openVisit(id);
         } else if (result.error === 'invalidSession') await logOut();
         else if (result.error === 'notFound') setGone(true);
         else if (result.error === 'network') setError(messages.noConnection);
+        // It has changed since it was loaded, such as cancelled. Show it as it is now.
+        else await load();
+      },
+    );
+  }
+
+  function closeVisit() {
+    setError(undefined);
+    run(
+      () => reportNotAvailable(id),
+      async (result) => {
+        if (!result.ok && result.error === 'network') return setError(messages.noConnection);
+        setClosing(false);
+        if (result.ok) openVisit(id);
+        else if (result.error === 'invalidSession') await logOut();
+        else if (result.error === 'notFound') setGone(true);
         // It has changed since it was loaded, such as cancelled. Show it as it is now.
         else await load();
       },
@@ -81,9 +101,12 @@ export default function AgentPickupScreen() {
   }
 
   const pickup = content.data;
-  const { stop, totalCount, canStart } = pickup;
-  const hasStarted = stop.status === 'inProgress' || stop.status === 'waiting';
-  const message = error ?? (content.refreshFailed ? messages.noConnection : undefined);
+  const { stop, totalCount, canStart, canReportNotAvailable, agreedOffer } = pickup;
+  const showClosing = closing && canReportNotAvailable;
+  const hasStarted = isStarted(stop);
+  const message = showClosing
+    ? undefined
+    : (error ?? (content.refreshFailed ? messages.noConnection : undefined));
   return (
     <>
       <TabScreen
@@ -94,15 +117,47 @@ export default function AgentPickupScreen() {
             {message ? <FieldMessage tone="error" text={message} size="agent" /> : null}
             <VisitActions stop={stop} onEnterAddress={() => setEnteringAddress(true)} />
             {canStart ? (
-              <Button label="Start verification" size="agent" onPress={start} loading={starting} />
+              <Button label="Start verification" size="agent" onPress={start} loading={sending} />
             ) : hasStarted ? (
-              <Button label="Continue verification" size="agent" onPress={openVerify} />
+              <Button label="Continue verification" size="agent" onPress={() => openVisit(id)} />
+            ) : null}
+            {canReportNotAvailable ? (
+              <Button
+                label="Customer not available"
+                variant="text"
+                size="agent"
+                onPress={() => {
+                  setError(undefined);
+                  setClosing(true);
+                }}
+                disabled={sending}
+              />
             ) : null}
           </>
         }
       >
         <Details pickup={pickup} />
       </TabScreen>
+      {showClosing ? (
+        <ConfirmSheet
+          title="Customer not available?"
+          text={`Call ${getFirstName(stop.customerName)} before you leave. This visit closes and you do not take the device. ${
+            agreedOffer === null
+              ? 'The accepted offer stays'
+              : `The accepted offer of ${formatPkr(agreedOffer)} stays`
+          }, and the customer is asked to choose a new time.`}
+          confirmLabel="Close visit"
+          cancelLabel="Go back"
+          size="agent"
+          error={error}
+          loading={sending}
+          onConfirm={closeVisit}
+          onClose={() => {
+            setError(undefined);
+            setClosing(false);
+          }}
+        />
+      ) : null}
       {enteringAddress && stop.status === 'locationMissing' ? (
         <VisitAddressSheet
           stop={stop}

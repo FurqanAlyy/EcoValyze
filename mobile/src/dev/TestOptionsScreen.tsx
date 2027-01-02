@@ -8,25 +8,34 @@ import {
   getNextAssessment,
   getNextOffer,
   getNextPickup,
+  getNextReply,
+  getNextReview,
   getNextSave,
   getNextUpdate,
   getNextUpload,
+  getNextWait,
   setNextAgent,
   setNextAnswer,
   setNextAssessment,
   setNextOffer,
   setNextPickup,
+  setNextReply,
+  setNextReview,
   setNextSave,
   setNextUpdate,
   setNextUpload,
+  setNextWait,
   type NextAgent,
   type NextAnswer,
   type NextAssessment,
   type NextOffer,
   type NextPickup,
+  type NextReply,
+  type NextReview,
   type NextSave,
   type NextUpdate,
   type NextUpload,
+  type NextWait,
 } from '@/api/mock/options';
 import { FormScreen } from '@/components/FormScreen';
 import { OptionSelector, type Option } from '@/components/OptionSelector';
@@ -47,6 +56,13 @@ const assessments: Option<NextAssessment>[] = [
   { value: 'slow', label: 'Timeout' },
   { value: 'fails', label: 'Failed' },
   { value: 'noConnection', label: 'No connection' },
+];
+
+const reviews: Option<NextReview>[] = [
+  { value: 'waits', label: 'Keeps waiting' },
+  { value: 'asksForPhotos', label: 'Asks for new photos' },
+  { value: 'noOffer', label: 'Cannot make an offer' },
+  { value: 'sendsOffer', label: 'Sends an offer' },
 ];
 
 const offers: Option<NextOffer>[] = [
@@ -90,15 +106,29 @@ const agents: Option<NextAgent>[] = [
   { value: 'noConnection', label: 'Agent offline' },
 ];
 
+const replies: Option<NextReply>[] = [
+  { value: 'waits', label: 'Does not answer' },
+  { value: 'approves', label: 'Approves' },
+  { value: 'declines', label: 'Declines' },
+];
+
+const waits: Option<NextWait>[] = [
+  { value: 'full', label: '15 minutes' },
+  { value: 'skip', label: 'Skip the wait' },
+];
+
 export function TestOptionsScreen() {
   const [upload, setUpload] = useState(getNextUpload);
   const [assessment, setAssessment] = useState(getNextAssessment);
+  const [review, setReview] = useState(getNextReview);
   const [offer, setOffer] = useState(getNextOffer);
   const [pickup, setPickup] = useState(getNextPickup);
   const [update, setUpdate] = useState(getNextUpdate);
   const [answer, setAnswer] = useState(getNextAnswer);
   const [save, setSave] = useState(getNextSave);
   const [agent, setAgent] = useState(getNextAgent);
+  const [reply, setReply] = useState(getNextReply);
+  const [wait, setWait] = useState(getNextWait);
   return (
     <FormScreen header={<ScreenHeader onBack={() => router.back()} />}>
       <ScreenTitle
@@ -123,6 +153,16 @@ export function TestOptionsScreen() {
         onChange={(next) => {
           setNextAssessment(next);
           setAssessment(next);
+        }}
+      />
+      <OptionSelector
+        label="Next review"
+        options={reviews}
+        columns={2}
+        value={review}
+        onChange={(next) => {
+          setNextReview(next);
+          setReview(next);
         }}
       />
       <OptionSelector
@@ -183,6 +223,26 @@ export function TestOptionsScreen() {
         onChange={(next) => {
           setNextAgent(next);
           setAgent(next);
+        }}
+      />
+      <OptionSelector
+        label="Customer reply"
+        options={replies}
+        columns={2}
+        value={reply}
+        onChange={(next) => {
+          setNextReply(next);
+          setReply(next);
+        }}
+      />
+      <OptionSelector
+        label="Wait before leaving"
+        options={waits}
+        columns={2}
+        value={wait}
+        onChange={(next) => {
+          setNextWait(next);
+          setWait(next);
         }}
       />
     </FormScreen>

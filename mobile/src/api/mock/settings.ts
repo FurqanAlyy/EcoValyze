@@ -2,6 +2,10 @@
 export const settings = {
   /** How long an offer is valid, from the moment it is made or sent. */
   offerHours: 48,
+  /** An agent can leave without a reply to a revised offer after waiting this long. */
+  replyWaitMinutes: 15,
+  /** How long a revised offer stays open after the agent has left. */
+  revisedOfferHours: 48,
   /** Older material rates are out of date, so no price is made from them. */
   ratesMaxAgeDays: 7,
   /** Time windows that start sooner than this cannot be booked. */

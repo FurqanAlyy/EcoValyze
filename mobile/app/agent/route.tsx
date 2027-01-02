@@ -20,7 +20,7 @@ import { useAgentData } from '@/hooks/useAgentData';
 import { useNavigateTo } from '@/hooks/useNavigateTo';
 import { colors, radius, spacing } from '@/theme';
 import type { AgentDay, AgentStop } from '@/types/agent';
-import { describeLeg, describeNotIncluded, stopStatuses } from '@/utils/agentStops';
+import { describeLeg, describeNotIncluded, isStarted, stopStatuses } from '@/utils/agentStops';
 import { messages } from '@/utils/messages';
 
 /** The chosen stop is in the address, so the list of pickups can open it. */
@@ -148,7 +148,7 @@ function PanelText({ children }: { children: ReactNode }) {
 
 function StopPanel({ stop, total }: { stop: AgentStop; total: number }) {
   const { navigateTo, error } = useNavigateTo();
-  const showsStatus = ['collected', 'inProgress', 'waiting'].includes(stop.status);
+  const showsStatus = stop.status === 'collected' || isStarted(stop);
   const leg = describeLeg(stop);
   return (
     <>

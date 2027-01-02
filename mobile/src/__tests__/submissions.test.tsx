@@ -117,11 +117,11 @@ describe('Submission details', () => {
       ['Call agent', 'Change pickup time', 'Cancel pickup'],
     ],
     ['agent has started', 20398, ['The agent is checking your device'], ['Call agent']],
-    ['revised offer approved', 20397, ['PKR 880'], ['Call agent']],
+    ['revised offer approved', 20397, ['PKR 780'], ['Call agent']],
     ['device verified', 20396, ['Bank transfer to account ending 3316'], []],
     ['paid', 20395, ['Meezan Bank, ending 3316', 'EVT-770118'], []],
     ['declined', 20394, ['Your reason', 'Price is too low', 'Offer made'], ['Value again']],
-    ['revised offer declined', 20393, ['PKR 880', 'Revised offer declined'], ['Value again']],
+    ['revised offer declined', 20393, ['PKR 780', 'Revised offer declined'], ['Value again']],
     ['cancelled', 20392, ['Cancelled on', 'Pickup cancelled'], ['Value again']],
   ])('%s', async (_name, number, texts, shown) => {
     await openDetails(number);

@@ -13,6 +13,7 @@ import { isOfferExpired } from '@/utils/offers';
 import { setPhotos, updateAssessments } from './mock/assessments';
 import { takeNextUpload, takeUpdateProblem } from './mock/options';
 import { withSubmission } from './mock/request';
+import { applyNextReview } from './mock/reviews';
 import { fail, getCurrentAccount, mockDelay, succeed } from './mock/server';
 import {
   addSubmission,
@@ -33,6 +34,7 @@ export async function getSubmissions(): Promise<
   if (shouldFailFirstLoad(account.id)) return fail('network');
   const now = new Date();
   updateAssessments(now);
+  applyNextReview(account.id, now);
   return succeed(
     findSubmissionsOf(account.id, now).map((submission) => ({
       ...submission,
@@ -58,7 +60,9 @@ export type SubmissionDetails = {
 export function getSubmissionDetails(
   id: string,
 ): Promise<Result<SubmissionDetails, GetSubmissionsError | 'notFound'>> {
-  return withSubmission(id, ({ account, submission }) => {
+  return withSubmission(id, ({ account, submission: found, now }) => {
+    applyNextReview(account.id, now);
+    const submission = findSubmission(account.id, id, now) ?? found;
     const bankAccount = account.bankAccount ?? null;
     const { revisedOffer } = submission;
     if (revisedOffer?.decision === 'pending' && takeUpdateProblem('wrongPrice')) {
@@ -97,6 +101,7 @@ export type ReplacePhotosResult =
 
 /**
  * Replaces the photos of a submission, which keeps its reference. The old assessment is cleared.
+ * While a device is under review, it works only after we asked for new photos.
  * Sending the same replacement again is safe.
  */
 export async function replacePhotos(input: PhotoReplacement): Promise<ReplacePhotosResult> {

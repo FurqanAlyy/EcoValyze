@@ -12,22 +12,44 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
-// A list of folder names in place of the phone's cache.
+// Folders and files in memory, in place of the phone's storage.
 jest.mock('expo-file-system', () => {
-  const folders = new Set();
-  class Directory {
-    constructor(_parent, name) {
-      this.name = name;
+  const entries = new Map();
+  const join = (parts) => parts.map((part) => part.uri ?? part).join('/');
+  const remove = (uri) => {
+    for (const key of [...entries.keys()]) {
+      if (key === uri || key.startsWith(`${uri}/`)) entries.delete(key);
+    }
+  };
+  class Entry {
+    constructor(...parts) {
+      this.uri = join(parts);
+      this.name = this.uri.split('/').pop();
     }
     get exists() {
-      return folders.has(this.name);
-    }
-    create() {
-      folders.add(this.name);
-    }
-    delete() {
-      folders.delete(this.name);
+      return [...entries.keys()].some(
+        (key) => key === this.uri || key.startsWith(`${this.uri}/`),
+      );
     }
   }
-  return { Directory, Paths: { cache: 'cache' } };
+  class Directory extends Entry {
+    create() {
+      entries.set(this.uri, null);
+    }
+    delete() {
+      remove(this.uri);
+    }
+  }
+  class File extends Entry {
+    textSync() {
+      return entries.get(this.uri);
+    }
+    writeSync(content) {
+      entries.set(this.uri, content);
+    }
+    copySync(target) {
+      entries.set(target.uri, `copy of ${this.uri}`);
+    }
+  }
+  return { Directory, File, Paths: { cache: 'cache', document: 'document' } };
 });

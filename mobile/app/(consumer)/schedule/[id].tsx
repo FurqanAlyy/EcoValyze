@@ -21,9 +21,10 @@ import { closeChange, goHome } from '@/sell/navigation';
 import { colors, spacing } from '@/theme';
 import type { BankAccount } from '@/types/bankAccount';
 import { lahoreAreas } from '@/types/pickup';
+import type { Submission } from '@/types/submission';
 import { formatPkr } from '@/utils/formatPkr';
 import { getDateParts } from '@/utils/pakistanTime';
-import { getAgreedPrice, getSubmissionName } from '@/utils/submissions';
+import { deviceWords, getAgreedPrice, getSubmissionName } from '@/utils/submissions';
 
 export default function SchedulePickupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -75,7 +76,10 @@ export default function SchedulePickupScreen() {
           </>
         }
       >
-        <ScreenTitle title={pickup.isChange ? 'Change pickup time' : 'Schedule pickup'} />
+        <ScreenTitle
+          title={pickup.isChange ? 'Change pickup time' : 'Schedule pickup'}
+          description={describeClosedVisit(submission)}
+        />
         <View style={styles.fields}>
           <TextField
             {...form.field('address')}
@@ -176,6 +180,14 @@ export default function SchedulePickupScreen() {
       ) : null}
     </>
   );
+}
+
+/** Why a new time is needed. Undefined for a first pickup. */
+function describeClosedVisit({ closedVisit, device }: Submission): string | undefined {
+  if (!closedVisit) return undefined;
+  return closedVisit.reason === 'notAvailable'
+    ? 'The agent could not reach you, so that pickup was closed. Your offer stays the same.'
+    : `You approved the revised offer. Choose a new time for us to collect your ${deviceWords[device.category]}.`;
 }
 
 function SummaryRow({ label, children }: { label: ReactNode; children: ReactNode }) {

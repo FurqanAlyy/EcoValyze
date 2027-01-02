@@ -97,7 +97,7 @@ test('never sends the email, bank details, saved addresses or other submissions'
   expect(replies).not.toMatch(/@example|3316|Meezan|iban|bank|Consumer1|mock-visit|EV-20/i);
   const pickup = await unwrap(getAgentPickup(visit(3)));
   expect(Object.keys(pickup).sort()).toEqual(
-    ['agreedOffer', 'canStart', 'condition', 'date', 'photos', 'stop', 'storage', 'totalCount'],
+    ['agreedOffer', 'canReportNotAvailable', 'canStart', 'condition', 'date', 'photos', 'stop', 'storage', 'totalCount'],
   );
   expect(pickup).toMatchObject({
     agreedOffer: 1250,

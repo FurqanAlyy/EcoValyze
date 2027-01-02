@@ -8,14 +8,31 @@ export const stopStatuses: Record<StopStatus, { label: string; tone: StatusTone 
   locationMissing: { label: 'Location missing', tone: 'warning' },
   inProgress: { label: 'In progress', tone: 'default' },
   waiting: { label: 'Waiting for customer', tone: 'warning' },
+  approved: { label: 'Approved by customer', tone: 'success' },
+  returnDevice: { label: 'Return the device', tone: 'error' },
   collected: { label: 'Collected', tone: 'success' },
   declined: { label: 'Declined by customer', tone: 'neutral' },
+  noPrice: { label: 'Closed, no price', tone: 'neutral' },
+  noReply: { label: 'Left without a reply', tone: 'neutral' },
+  notAvailable: { label: 'Customer not available', tone: 'neutral' },
   cancelled: { label: 'Cancelled by customer', tone: 'neutral' },
 };
 
-/** Collected, declined or cancelled, so its row is grey. */
+/** Nothing is left to do, so its row is grey. */
 export function isFinished({ status }: AgentStop): boolean {
-  return status === 'collected' || status === 'declined' || status === 'cancelled';
+  return ['collected', 'declined', 'noPrice', 'noReply', 'notAvailable', 'cancelled'].includes(
+    status,
+  );
+}
+
+/** The agent has started and still has to finish it. */
+export function isStarted({ status }: AgentStop): boolean {
+  return status === 'inProgress' || isAnswerStep(status);
+}
+
+/** A revised offer was sent, so the visit opens on the answer and not on the details. */
+export function isAnswerStep(status: StopStatus): boolean {
+  return status === 'waiting' || status === 'approved' || status === 'returnDevice';
 }
 
 /** Such as "3.2 km, about 12 min" for the next stop and "4.1 km after stop 3" for a later one. */

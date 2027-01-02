@@ -34,7 +34,8 @@ type Sheet =
 
 /** Used for a new device and for retaking the photos of a submission. */
 export function PhotosStep() {
-  const { draft, updateDraft, close, canSubmit, submitting, uploadError, submit } = useSell();
+  const { draft, updateDraft, close, canSubmit, submitLabel, submitting, uploadError, submit } =
+    useSell();
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [picking, setPicking] = useState<{ type: PhotoType; source: Source } | null>(null);
   const isPicking = useRef(false);
@@ -117,7 +118,7 @@ export function PhotosStep() {
               />
             ) : (
               <Button
-                label={uploadError ? 'Try again' : 'Assess device'}
+                label={uploadError ? 'Try again' : submitLabel}
                 onPress={submit}
                 loading={submitting}
                 disabled={picking !== null || !canSubmit}

@@ -14,6 +14,7 @@ import type {
   SubmissionStatus,
 } from '@/types/submission';
 import { toIsoDate } from '@/utils/pakistanTime';
+import { isWaitingForApproval } from '@/utils/submissions';
 
 import { findById, getAccounts, type MockAccount } from './accounts';
 import {
@@ -32,6 +33,7 @@ import {
   renewSampleNotifications,
   resetMockNotifications,
 } from './notifications';
+import { resetVisitRecords } from './visitRecords';
 import { createVisits } from './visits';
 
 const galaxyA12Photo: PhotoSource = require('./photos/galaxy-a12-front.jpg');
@@ -166,10 +168,9 @@ function getGalaxyA12(now: Date): Submission {
     revisedOffer: {
       id: 'mock-revised-20418',
       amount: 1050,
-      finding: 'a cracked back',
-      deduction: { label: 'Cracked back cover', amount: -200 },
+      deductions: [{ label: 'Cracked back cover', finding: 'a cracked back', amount: -200 }],
       reason: 'The back cover is cracked near the camera. It was not visible in your photos.',
-      evidencePhoto: require('./photos/galaxy-a12-evidence.jpg'),
+      evidencePhotos: [require('./photos/galaxy-a12-evidence.jpg')],
       decision: 'pending',
       sentAt,
     },
@@ -320,7 +321,20 @@ export function findSubmissionsOf(accountId: string, now: Date): Submission[] {
     owners.set(submission.id, accountId);
     const latest = saved.get(submission.id);
     if (!latest) recordNotifications(submission, { isSample: true });
-    return latest ?? submission;
+    return closeIfExpired(latest ?? submission, now);
+  });
+}
+
+/** A revised offer that was not answered in time closes the submission. There is no charge. */
+function closeIfExpired(submission: Submission, now: Date): Submission {
+  const at = submission.revisedOffer?.expiresAt;
+  if (!at || !isWaitingForApproval(submission) || new Date(at) > now) return submission;
+  return saveSubmission({
+    ...submission,
+    status: 'cancelled',
+    cancelled: { at, reason: 'offerExpired' },
+    updatedAt: at,
+    statusHistory: [...submission.statusHistory, { status: 'cancelled', at }],
   });
 }
 
@@ -404,6 +418,7 @@ export function resetMockSubmissions(): void {
   saved.clear();
   samples.clear();
   resetMockNotifications();
+  resetVisitRecords();
 }
 
 /** What a person confirmed for the Infinix Hot 10. */
@@ -477,11 +492,10 @@ function getEveryStatus(now: Date): Submission[] {
   ];
   const revisedOffer: RevisedOffer = {
     id: 'mock-revised-sample',
-    amount: 880,
-    finding: 'a cracked back',
-    deduction: { label: 'Cracked back cover', amount: -100 },
+    amount: 780,
+    deductions: [{ label: 'Cracked back cover', finding: 'a cracked back', amount: -200 }],
     reason: 'The back cover is cracked. It was not visible in your photos.',
-    evidencePhoto: require('./photos/galaxy-a12-evidence.jpg'),
+    evidencePhotos: [require('./photos/galaxy-a12-evidence.jpg')],
     decision: 'approved',
     sentAt: minutesAgo(now, 60),
     answeredAt: minutesAgo(now, 54),

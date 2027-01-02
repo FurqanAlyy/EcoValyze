@@ -12,6 +12,9 @@ export type NextAssessment =
   | 'fails'
   | 'noConnection';
 
+/** What a person does with the newest device under review. */
+export type NextReview = 'waits' | 'asksForPhotos' | 'noOffer' | 'sendsOffer';
+
 /** `expiresOnAccept`: open when it is shown, but expired when the user accepts it. */
 export type NextOffer = 'works' | 'expired' | 'expiresOnAccept' | 'noRates' | 'noConnection';
 
@@ -36,6 +39,12 @@ export type NextSave = 'works' | 'noConnection';
  * `noConnection` applies to the next request by an agent, except the profile.
  */
 export type NextAgent = 'works' | 'mapFails' | 'noPickups' | 'allCollected' | 'noConnection';
+
+/** What the customer answers the next time an agent checks for a reply to a revised offer. */
+export type NextReply = 'waits' | 'approves' | 'declines';
+
+/** `skip`: the agent who waits now can leave at once, without the 15 minutes. */
+export type NextWait = 'full' | 'skip';
 
 /** Each choice is used once and then returns to its default. Outside development it is ignored. */
 function createOption<Value extends string>(defaultValue: Value) {
@@ -69,6 +78,11 @@ export const getNextAssessment = assessment.get;
 export const setNextAssessment = assessment.set;
 export const takeNextAssessment = assessment.take;
 
+const review = createOption<NextReview>('waits');
+export const getNextReview = review.get;
+export const setNextReview = review.set;
+export const takeReviewOutcome = review.takeIf;
+
 const offer = createOption<NextOffer>('works');
 export const getNextOffer = offer.get;
 export const setNextOffer = offer.set;
@@ -98,3 +112,13 @@ const agent = createOption<NextAgent>('works');
 export const getNextAgent = agent.get;
 export const setNextAgent = agent.set;
 export const takeAgentProblem = agent.takeIf;
+
+const reply = createOption<NextReply>('waits');
+export const getNextReply = reply.get;
+export const setNextReply = reply.set;
+export const takeNextReply = reply.take;
+
+const wait = createOption<NextWait>('full');
+export const getNextWait = wait.get;
+export const setNextWait = wait.set;
+export const takeWaitOption = wait.takeIf;

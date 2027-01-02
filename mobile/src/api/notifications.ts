@@ -7,6 +7,7 @@ import { toIsoDate } from '@/utils/pakistanTime';
 import { findNotifications, setRead } from './mock/notifications';
 import { takeUpdateProblem } from './mock/options';
 import { withAccount } from './mock/request';
+import { applyNextReview } from './mock/reviews';
 import { fail, succeed } from './mock/server';
 import { findSubmission, findSubmissionsOf } from './mock/submissions';
 
@@ -15,6 +16,8 @@ export type NotificationError = 'invalidSession' | 'network';
 /** How many notifications the logged-in user has not read. */
 export function getUnreadCount(): Promise<Result<number, NotificationError>> {
   return withAccount(({ account, now }) => {
+    // Home asks for this together with the submissions, so the bell must already know.
+    applyNextReview(account.id, now);
     const items = findNotifications(account.id, findSubmissionsOf(account.id, now));
     return succeed(items.filter(({ read }) => !read).length);
   });

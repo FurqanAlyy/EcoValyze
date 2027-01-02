@@ -4,13 +4,14 @@ import { isLahoreArea, type LahoreArea } from '@/types/pickup';
 import type { Result } from '@/types/result';
 import type { Submission } from '@/types/submission';
 import { toIsoDate } from '@/utils/pakistanTime';
-import { getAgreedPrice } from '@/utils/submissions';
+import { canChangePickup, getAgreedPrice } from '@/utils/submissions';
 
 import type { MockAccount } from './mock/accounts';
+import { getKnownDamage } from './mock/checks';
 import { locate } from './mock/locations';
 import { takeAgentProblem } from './mock/options';
-import { startVerification as setStarted } from './mock/pickups';
-import { withAccount } from './mock/request';
+import { hasWindowStarted, startVerification as setStarted } from './mock/pickups';
+import { withAgent } from './mock/request';
 import { buildDay, findVisitsToday, isCollected } from './mock/route';
 import { fail, succeed } from './mock/server';
 import { saveSubmission } from './mock/submissions';
@@ -18,13 +19,6 @@ import { saveSubmission } from './mock/submissions';
 export type AgentError = 'invalidSession' | 'network';
 /** `notFound`: not assigned to this agent today. */
 export type VisitError = AgentError | 'notFound';
-
-/** The server must check the role, whatever the app shows. */
-function withAgent<T>(answer: (context: { account: MockAccount; now: Date }) => T) {
-  return withAccount((context) =>
-    context.account.role === 'agent' ? answer(context) : fail('invalidSession'),
-  );
-}
 
 /** Today's pickups of the logged-in agent, and of no one else, in route order. */
 export function getToday(): Promise<Result<AgentDay, AgentError>> {
@@ -64,7 +58,11 @@ function buildToday(account: MockAccount, now: Date): AgentDay {
 
 const powerAnswers = { yes: 'Yes', no: 'No', notSure: 'Not sure' } as const;
 
-function describeCondition({ device, review, assessment }: Submission): AgentPickup['condition'] {
+function describeCondition(submission: Submission): AgentPickup['condition'] {
+  const { device, review, assessment } = submission;
+  const known = getKnownDamage(submission);
+  const isKnown = (part: string) =>
+    known.some(({ label }) => label.toLowerCase().includes(part.toLowerCase()));
   const found = review ?? assessment;
   const damage = (found?.visibleDamage ?? []).map(({ title, detail }) =>
     detail ? { label: title, value: detail } : { label: 'Damage', value: title },
@@ -72,7 +70,8 @@ function describeCondition({ device, review, assessment }: Submission): AgentPic
   return [
     { label: 'Powers on', value: powerAnswers[device.powersOn] },
     ...(damage.length > 0 ? damage : [{ label: 'Visible damage', value: 'None' }]),
-    ...(found?.undamagedParts ?? []).map((part) => ({ label: part, value: 'No damage' })),
+    ...known.map(({ finding }) => ({ label: 'Found at the last visit', value: finding })),
+    ...(found?.undamagedParts ?? []).filter((part) => !isKnown(part)).map((part) => ({ label: part, value: 'No damage' })),
   ];
 }
 
@@ -81,8 +80,9 @@ function findPickup(account: MockAccount, id: string, now: Date): AgentPickup | 
   const visits = findVisitsToday(account.id, now);
   const day = buildDay(visits, now);
   const stop = day.stops.find((item) => item.id === id);
-  const submission = visits.find((visit) => visit.submission.id === id)?.submission;
-  if (!stop || !submission) return undefined;
+  const visit = visits.find(({ submission: { id: submissionId } }) => submissionId === id);
+  if (!stop || !visit) return undefined;
+  const { submission } = visit;
   const isOff = stop.number === null;
   const { storage } = submission.device;
   return {
@@ -93,12 +93,10 @@ function findPickup(account: MockAccount, id: string, now: Date): AgentPickup | 
     photos: isOff ? [] : submission.photos,
     condition: isOff ? [] : describeCondition(submission),
     agreedOffer: isOff ? null : (getAgreedPrice(submission) ?? null),
-    canStart: isStartable(submission),
+    canStart: !visit.closed && canChangePickup(submission),
+    canReportNotAvailable:
+      !visit.closed && canChangePickup(submission) && hasWindowStarted(visit.pickup, now),
   };
-}
-
-function isStartable({ status, pickup, revisedOffer }: Submission): boolean {
-  return status === 'pickupScheduled' && !pickup?.verificationStartedAt && !revisedOffer;
 }
 
 export function getAgentPickup(id: string): Promise<Result<AgentPickup, VisitError>> {
@@ -118,11 +116,12 @@ export function startVerification(
 ): Promise<Result<AgentPickup, VisitError | 'alreadyStarted' | 'notAllowed'>> {
   return withAgent(({ account, now }) => {
     if (takeAgentProblem('noConnection')) return fail('network');
-    const submission = findVisitsToday(account.id, now).find(
-      (visit) => visit.submission.id === id,
-    )?.submission;
-    if (!submission) return fail('notFound');
-    if (!isStartable(submission)) {
+    const visit = findVisitsToday(account.id, now).find(({ submission: { id: own } }) => own === id);
+    if (!visit) return fail('notFound');
+    const { submission } = visit;
+    if (visit.closed) return fail('notAllowed');
+    // Starting is possible as long as the customer can still change the pickup.
+    if (!canChangePickup(submission)) {
       return fail(
         submission.status === 'pickupScheduled' || isCollected(submission)
           ? 'alreadyStarted'
@@ -150,7 +149,7 @@ export function saveVisitAddress(
     const visit = findVisitsToday(account.id, now).find(({ submission }) => submission.id === id);
     if (!visit) return fail('notFound');
     const { submission, pickup } = visit;
-    if (submission.status !== 'pickupScheduled' || pickup.location) return fail('notAllowed');
+    if (visit.closed || submission.status !== 'pickupScheduled' || pickup.location) return fail('notAllowed');
     const address = input.address.trim();
     const location = isLahoreArea(input.area) ? locate(address, input.area) : undefined;
     if (!location) return fail('invalidDetails');

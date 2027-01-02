@@ -2,7 +2,13 @@
 import type { AssistantAnswer } from '@/types/assistant';
 import type { Submission } from '@/types/submission';
 import { formatAmount, formatPkr } from '@/utils/formatPkr';
-import { addsUp, isOfferExpired, revisedAddsUp } from '@/utils/offers';
+import {
+  addsUp,
+  describeFindings,
+  getTotalDeduction,
+  isOfferExpired,
+  revisedAddsUp,
+} from '@/utils/offers';
 import { formatDate, formatDateTime } from '@/utils/pakistanTime';
 import {
   deviceWords,
@@ -108,13 +114,14 @@ export function answerQuestion(
 
 function explainCondition(submission?: Submission): string {
   if (!submission) return needsDevice;
-  const { offer, review, assessment, revisedOffer } = submission;
+  const { offer, review, assessment, revisedOffer, declined } = submission;
+  if (declined?.offer === 'none') return explainClosed(submission);
   if (!offer || !addsUp(offer)) return `There is no offer for your ${getSubmissionName(submission)} yet.`;
   const found = (review ?? assessment)?.visibleDamage.map(({ title }) => title.toLowerCase()) ?? [];
   const reason = found.length > 0 ? ` We found: ${found.join(', ')}.` : '';
   const revised =
     revisedOffer && revisedAddsUp(offer, revisedOffer)
-      ? ` At pickup, the agent also found ${revisedOffer.finding}, which takes off ${formatPkr(-revisedOffer.deduction.amount)}.`
+      ? ` At pickup, the agent also found ${describeFindings(revisedOffer)}, which takes off ${formatPkr(-getTotalDeduction(revisedOffer))}.`
       : '';
   return offer.breakdown.condition === 0
     ? `Nothing was taken off for condition in your first offer.${revised}`
@@ -137,6 +144,9 @@ function explainPickup(submission?: Submission): string {
   const { status, pickup } = submission;
   if (status === 'deviceVerified') return `The agent has already collected your ${name}.`;
   if (status !== 'pickupScheduled' || !pickup) {
+    if (isWaitingForApproval(submission)) {
+      return `The agent left your ${name} with you. Answer the revised offer first, then choose a new pickup time.`;
+    }
     return status === 'offerAccepted'
       ? `The pickup for your ${name} is not booked yet. Choose a time from My submissions.`
       : `You can book a pickup for your ${name} after you accept an offer.`;
@@ -159,7 +169,7 @@ function explainPrice(submission: Submission | undefined, now: Date): string {
     return `The offer for your ${name} has expired. Open it in My submissions to get a new one.`;
   }
   if (revisedOffer && revisedAddsUp(offer, revisedOffer)) {
-    const parts = `${formatAmount(offer.amount)} minus ${formatAmount(-revisedOffer.deduction.amount)} for ${revisedOffer.finding}`;
+    const parts = `${formatAmount(offer.amount)} minus ${formatAmount(-getTotalDeduction(revisedOffer))} for ${describeFindings(revisedOffer)}`;
     return isWaitingForApproval(submission)
       ? `The revised offer for your ${name} is ${formatPkr(revisedOffer.amount)}: ${parts}. It needs your answer.`
       : `The agreed price for your ${name} is ${formatPkr(revisedOffer.amount)}: ${parts}.`;
@@ -173,6 +183,12 @@ function explainPrice(submission: Submission | undefined, now: Date): string {
 function explainClosed(submission: Submission): string {
   const name = getSubmissionName(submission);
   if (submission.payment) return explainPayment(submission);
+  if (submission.declined?.offer === 'none') {
+    return `We could not make an offer for your ${name}, so it is closed. Open it in My submissions to see why.`;
+  }
+  if (submission.cancelled?.reason === 'offerExpired') {
+    return `The revised offer for your ${name} was not answered in time, so it is closed. You can value it again.`;
+  }
   return submission.status === 'cancelled'
     ? `You cancelled the pickup for your ${name}, so its offer is closed. You can value it again.`
     : `You declined the offer for your ${name}, so it is closed. You can value it again.`;

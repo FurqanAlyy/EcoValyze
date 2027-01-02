@@ -34,7 +34,8 @@ export function Timeline({ items, size = 'consumer', compact = false }: Timeline
         const isLast = index === items.length - 1;
         return (
           <View
-            key={item.title}
+            // A device with a second pickup has the same title twice.
+            key={`${index} ${item.title}`}
             accessible
             accessibilityLabel={[item.title, stateLabels[item.state], item.caption]
               .filter(Boolean)

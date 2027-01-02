@@ -8,7 +8,7 @@ import type { BankAccount } from '@/types/bankAccount';
 import { isLahoreArea, type PickupDay } from '@/types/pickup';
 import type { PickupWindow, Submission } from '@/types/submission';
 import { messages } from '@/utils/messages';
-import { canChangePickup } from '@/utils/submissions';
+import { canChangePickup, isWaitingForApproval } from '@/utils/submissions';
 import { checkPhone, normalizePhone } from '@/utils/validation';
 
 import { useForm } from './useForm';
@@ -53,6 +53,8 @@ export function usePickupForm(submissionId: string) {
             // Only an accepted offer can be scheduled, and only before the agent starts.
             if (isChange && !canChangePickup(loaded)) return closeChange();
             if (!isChange && loaded.status !== 'offerAccepted') return goHome();
+            // A revised offer is answered first, because it decides the price.
+            if (isWaitingForApproval(loaded)) return goHome();
             const current = isChange ? loaded.pickup : undefined;
             const isOffered = details.data.days.some(
               ({ date, windows }) =>

@@ -33,3 +33,17 @@ export function setAnswer(
     statusHistory: [...submission.statusHistory, { status: 'declined', at }],
   });
 }
+
+/** One revised offer for each pickup. The pickup stays scheduled until the handover. */
+export function addRevisedOffer(
+  submission: Submission,
+  revisedOffer: Omit<RevisedOffer, 'decision' | 'sentAt'>,
+  now: Date,
+): Submission {
+  const at = now.toISOString();
+  return saveSubmission({
+    ...submission,
+    revisedOffer: { ...revisedOffer, decision: 'pending', sentAt: at },
+    updatedAt: at,
+  });
+}

@@ -9,6 +9,7 @@ import { goHome } from '@/sell/navigation';
 import { PhotosStep } from '@/sell/PhotosStep';
 import { SellProvider } from '@/sell/SellProvider';
 import { colors } from '@/theme';
+import { canReplacePhotos } from '@/utils/submissions';
 
 /** The Photos step for a submission that already exists. */
 export default function RetakePhotosScreen() {
@@ -26,7 +27,7 @@ export default function RetakePhotosScreen() {
       </FormScreen>
     );
   }
-  if (content.submission.status !== 'submitted') return <Redirect href="/home" />;
+  if (!canReplacePhotos(content.submission)) return <Redirect href="/home" />;
   return (
     <SellProvider replacing={content.submission}>
       <PhotosStep />

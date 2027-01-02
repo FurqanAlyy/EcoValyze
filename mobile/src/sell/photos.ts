@@ -33,6 +33,19 @@ export async function takePhoto(): Promise<PickedPhoto> {
   }
 }
 
+/**
+ * Android can close the app while the camera is open. This returns the photo that was taken then,
+ * and only once.
+ */
+export async function recoverPhoto(): Promise<PickedPhoto> {
+  try {
+    const result = await ImagePicker.getPendingResultAsync();
+    return result && 'canceled' in result ? await prepare(result) : { status: 'cancelled' };
+  } catch {
+    return { status: 'cancelled' };
+  }
+}
+
 /** The phone's own photo picker needs no permission. */
 export async function choosePhoto(): Promise<PickedPhoto> {
   try {

@@ -53,7 +53,7 @@ export default function SubmissionDetailsScreen() {
   }
 
   const { submission, bankAccount } = content.data;
-  const { status, pickup, revisedOffer, offer } = submission;
+  const { status, photoRequest, pickup, revisedOffer, offer } = submission;
   const active = isActive(submission);
   const canChange = canChangePickup(submission);
   const agentPhone = status === 'pickupScheduled' ? pickup?.agentPhone : undefined;
@@ -64,9 +64,15 @@ export default function SubmissionDetailsScreen() {
     ? undefined
     : (error ?? (content.refreshFailed ? messages.noConnection : undefined));
   const footer =
-    message || agentPhone || canChange || canValueAgain ? (
+    message || photoRequest || agentPhone || canChange || canValueAgain ? (
       <>
         {message ? <FieldMessage tone="error" text={message} /> : null}
+        {photoRequest ? (
+          <Button
+            label="Retake photos"
+            onPress={() => router.push({ pathname: '/retake/[id]', params: { id } })}
+          />
+        ) : null}
         {agentPhone ? <CallButton label="Call agent" phone={agentPhone} /> : null}
         {canChange ? (
           <>
@@ -104,6 +110,23 @@ export default function SubmissionDetailsScreen() {
             amount={revisedOffer.amount}
             onPress={() => openRevisedOffer(id, tab)}
           />
+        ) : null}
+        {photoRequest ? (
+          <OutcomeSection title="New photos needed">
+            <AppText>{photoRequest.reason}</AppText>
+          </OutcomeSection>
+        ) : null}
+        {status === 'underReview' && !offer && isSentBack(submission) ? (
+          <OutcomeSection title="Offer and pickup cancelled">
+            <AppText>
+              {submission.reviewReason === 'differentModel'
+                ? 'The agent found a different model. '
+                : 'The agent found more damage, so the agreed price no longer works. '}
+              Your {deviceWords[submission.device.category]} stays with you and there is no charge.
+              A person will check it. If we can make a new offer, you can accept it and book a new
+              pickup.
+            </AppText>
+          </OutcomeSection>
         ) : null}
         <Outcome submission={submission} />
         <View style={[styles.section, active ? styles.statusActive : styles.statusFinished]}>
@@ -177,6 +200,11 @@ function DeviceSummary({ submission }: { submission: Submission }) {
 }
 
 /** How a finished submission ended. */
+/** The agent could not make a price at pickup. */
+function isSentBack({ reviewReason }: Submission): boolean {
+  return reviewReason === 'differentModel' || reviewReason === 'noValidPrice';
+}
+
 function Outcome({ submission }: { submission: Submission }) {
   const { payment, declined, cancelled, offer, revisedOffer } = submission;
   if (payment) {
@@ -186,6 +214,17 @@ function Outcome({ submission }: { submission: Submission }) {
         <ValueRow label="Date" value={formatDate(payment.paidAt)} />
         <ValueRow label="Paid to" value={`${payment.bankName}, ending ${payment.accountLast4}`} />
         <ValueRow label="Transfer reference" value={payment.transferReference} />
+      </OutcomeSection>
+    );
+  }
+  if (declined?.offer === 'none') {
+    return (
+      <OutcomeSection title="No offer" status="Declined">
+        <ValueRow label="Declined on" value={formatDate(declined.at)} />
+        {declined.reason ? <ValueRow label="Our reason" value={declined.reason} /> : null}
+        <AppText color="textSecondary" style={styles.kept}>
+          You keep your {deviceWords[submission.device.category]}. There is no charge.
+        </AppText>
       </OutcomeSection>
     );
   }
@@ -202,6 +241,14 @@ function Outcome({ submission }: { submission: Submission }) {
       </OutcomeSection>
     );
   }
+  if (cancelled?.reason === 'offerExpired') {
+    return (
+      <OutcomeSection title="Revised offer" status="Expired">
+        <ValueRow label="Expired on" value={formatDate(cancelled.at)} />
+        <ValueRow label="Charge" value="None" />
+      </OutcomeSection>
+    );
+  }
   if (cancelled) {
     return (
       <OutcomeSection title="Pickup" status="Cancelled">
@@ -215,7 +262,7 @@ function Outcome({ submission }: { submission: Submission }) {
 
 type OutcomeSectionProps = {
   title: string;
-  status: string;
+  status?: string;
   color?: ColorName;
   children: ReactNode;
 };
@@ -232,9 +279,11 @@ function OutcomeSection({
         <AppText variant="section" weight="semibold" accessibilityRole="header">
           {title}
         </AppText>
-        <AppText weight="medium" color={color}>
-          {status}
-        </AppText>
+        {status ? (
+          <AppText weight="medium" color={color}>
+            {status}
+          </AppText>
+        ) : null}
       </View>
       <View>{children}</View>
     </View>
@@ -260,6 +309,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.m,
   },
+  kept: { paddingTop: spacing.s },
   question: { marginVertical: -10 },
   cancel: { alignItems: 'center' },
 });

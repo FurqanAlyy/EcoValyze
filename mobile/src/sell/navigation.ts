@@ -26,7 +26,7 @@ export function openPickupConfirmed(id: string): void {
   router.push({ pathname: '/(consumer)/(tabs)/(home)/submissions/[id]', params: { id } });
 }
 
-/** Closes the form for a new time. The details below it load again. */
+/** Closes the form for a new time or new photos. The details below it load again. */
 export function closeChange(): void {
   if (router.canGoBack()) router.back();
   else goHome();

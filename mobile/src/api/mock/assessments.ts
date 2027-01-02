@@ -6,7 +6,7 @@ import type {
   PhotoReplacement,
   Submission,
 } from '@/types/submission';
-import { deviceWords } from '@/utils/submissions';
+import { canReplacePhotos, deviceWords } from '@/utils/submissions';
 
 import { findModels } from './models';
 import { takeNextAssessment, type NextAssessment } from './options';
@@ -39,7 +39,7 @@ export function resetMockAssessments(): void {
   replacements.clear();
 }
 
-/** Photos and the model can change only before an offer is accepted or a person takes over. */
+/** The model can change only before an offer is accepted or a person takes over. */
 function canChange({ status }: Submission): boolean {
   return status === 'submitted';
 }
@@ -210,20 +210,24 @@ export function sendToReview(
   });
 }
 
-/** Clears the old assessment and any offer made from it. The reference stays the same. */
+/**
+ * Clears the old assessment and any offer made from it. The reference stays the same. During a
+ * review no new check runs: a person looks at the photos, and the chosen model is kept for them.
+ */
 export function setPhotos(
   submission: Submission,
   { draftId, photos, noVisibleDamage }: PhotoReplacement,
   now: Date,
 ): Submission | undefined {
   if (replacements.get(submission.id) === draftId) return submission;
-  if (!canChange(submission)) return undefined;
+  if (!canReplacePhotos(submission)) return undefined;
   replacements.set(submission.id, draftId);
   return saveSubmission({
     ...submission,
     photos,
     noVisibleDamage,
-    assessment: undefined,
+    photoRequest: undefined,
+    assessment: canChange(submission) ? undefined : submission.assessment,
     offer: undefined,
     updatedAt: now.toISOString(),
   });

@@ -3,7 +3,7 @@ import { isLahoreArea, type PickupDay, type PickupRequest } from '@/types/pickup
 import type { Pickup, PickupWindow, Submission } from '@/types/submission';
 import { addsUp } from '@/utils/offers';
 import { startOfPakistanDay, toIsoDate } from '@/utils/pakistanTime';
-import { canChangePickup } from '@/utils/submissions';
+import { canChangePickup, isWaitingForApproval } from '@/utils/submissions';
 import { checkPhone, normalizePhone } from '@/utils/validation';
 
 import type { MockAccount } from './accounts';
@@ -40,6 +40,12 @@ export function findPickupDays(now: Date): PickupDay[] {
     if (!isSunday && free.length > 0) days.push({ date, windows: free });
   }
   return days;
+}
+
+export function hasWindowStarted({ date, timeWindow }: Pickup, now: Date): boolean {
+  // Midnight in Pakistan at the start of that day.
+  const midnight = new Date(`${date}T00:00:00+05:00`).getTime();
+  return now.getTime() >= midnight + startHours[timeWindow] * hour;
 }
 
 export type PickupRefusal =
@@ -80,6 +86,8 @@ export function addPickup(
   const { status, offer } = submission;
   if (status === 'pickupScheduled') return submission;
   if (status !== 'offerAccepted' || !offer?.acceptedAt || !addsUp(offer)) return 'notAllowed';
+  // A revised offer that is still open decides the price, so it is answered first.
+  if (isWaitingForApproval(submission)) return 'notAllowed';
   const pickup = checkRequest(account, request, now);
   if (typeof pickup === 'string') return pickup;
   const at = now.toISOString();
@@ -87,6 +95,7 @@ export function addPickup(
     ...submission,
     status: 'pickupScheduled',
     pickup,
+    closedVisit: undefined,
     updatedAt: at,
     statusHistory: [...submission.statusHistory, { status: 'pickupScheduled', at }],
   });

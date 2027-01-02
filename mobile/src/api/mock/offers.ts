@@ -194,7 +194,8 @@ export function completeReview(
   now: Date,
 ): Submission {
   if (submission.status !== 'underReview') return submission;
-  return makeOffer({ ...submission, review: { ...confirmed, at: now.toISOString() } }, now);
+  const review = { ...confirmed, at: now.toISOString() };
+  return makeOffer({ ...submission, photoRequest: undefined, review }, now);
 }
 
 export function getOpenAmount({ offer }: Submission, now: Date): Pkr | undefined {

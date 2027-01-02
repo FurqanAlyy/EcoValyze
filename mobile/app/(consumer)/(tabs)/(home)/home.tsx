@@ -159,6 +159,12 @@ function SectionHeading({ title, action }: { title: string; action?: ReactNode }
   );
 }
 
+function describeEnd({ status, declined, cancelled }: Submission, day: string): string {
+  if (declined?.offer === 'none') return `No offer made, ${day}`;
+  if (cancelled?.reason === 'offerExpired') return `Offer expired on ${day}`;
+  return `${status === 'cancelled' ? 'Pickup cancelled' : 'Offer declined'} on ${day}`;
+}
+
 function RecentRow({ submission }: { submission: Submission }) {
   const day = formatDay(getFinishedAt(submission));
   return (
@@ -174,7 +180,7 @@ function RecentRow({ submission }: { submission: Submission }) {
             on {day}
           </>
         ) : (
-          `${submission.status === 'cancelled' ? 'Pickup cancelled' : 'Offer declined'} on ${day}`
+          describeEnd(submission, day)
         )
       }
       amount={getAgreedPrice(submission)}

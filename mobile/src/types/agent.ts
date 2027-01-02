@@ -1,15 +1,24 @@
 import type { Coordinates, LahoreArea } from './pickup';
 import type { IsoDate, PickupWindow, Pkr, SubmissionPhoto } from './submission';
 
-/** `waiting`: the customer has not answered a revised offer yet. */
+/**
+ * `waiting`: the customer has not answered a revised offer yet. `returnDevice`: the customer
+ * declined it and the agent has not closed the visit. `noPrice`: closed without a price.
+ * `noReply`: the agent left before the customer answered.
+ */
 export type StopStatus =
   | 'next'
   | 'scheduled'
   | 'locationMissing'
   | 'inProgress'
   | 'waiting'
+  | 'approved'
+  | 'returnDevice'
   | 'collected'
   | 'declined'
+  | 'noPrice'
+  | 'noReply'
+  | 'notAvailable'
   | 'cancelled';
 
 /**
@@ -41,10 +50,10 @@ export type AgentStop = {
 export type AgentDay = {
   /** Today in Pakistan, from the server. */
   date: IsoDate;
-  /** In route order, decided by the server. Cancelled and declined visits are last. */
+  /** In route order, decided by the server. Cancelled, declined and closed visits are last. */
   stops: AgentStop[];
   collectedCount: number;
-  /** Without cancelled and declined visits. */
+  /** Without cancelled, declined and closed visits. */
   totalCount: number;
   /** Without the stops in `notIncluded`. */
   totalKilometres: number;
@@ -64,6 +73,8 @@ export type AgentPickup = {
   agreedOffer: Pkr | null;
   /** True only for today, and only once. */
   canStart: boolean;
+  /** True before verification starts, once the time window has begun. */
+  canReportNotAvailable: boolean;
 };
 
 export type AgentProfile = {

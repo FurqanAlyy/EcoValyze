@@ -3,6 +3,7 @@ import type {
   DeviceModel,
   ListedSubmission,
   Pkr,
+  RevisedOffer,
   Submission,
   SubmissionPhoto,
   SubmissionStatus,
@@ -24,7 +25,8 @@ export type SubmissionProgress = {
  * pending, the saved status stays "pickupScheduled" until the agent confirms the handover.
  */
 export function getSubmissionProgress(submission: ListedSubmission): SubmissionProgress {
-  const { status, assessment, offer, offerExpired, revisedOffer } = submission;
+  const { status, assessment, offer, offerExpired, photoRequest, closedVisit } = submission;
+  const visitOffer = getVisitOffer(submission);
   const show = (
     title: string,
     detail: string,
@@ -40,6 +42,7 @@ export function getSubmissionProgress(submission: ListedSubmission): SubmissionP
           ? show('Offer expired', 'Next: value it again for a new offer', 1)
           : show('Offer ready', 'Next: accept or decline your offer', 1, true);
       }
+      if (photoRequest) return show('New photos needed', 'Next: retake your photos', 1, true);
       if (status === 'underReview') return show('Under review', 'Next: we send you an offer', 1);
       switch (assessment?.status) {
         case 'running':
@@ -56,12 +59,20 @@ export function getSubmissionProgress(submission: ListedSubmission): SubmissionP
           return show('Submitted', 'Next: we review your device', 1);
       }
     case 'offerAccepted':
-      return show('Offer accepted', 'Next: schedule your pickup', 2, true);
+      if (isWaitingForApproval(submission)) {
+        return show('Offer accepted', 'Waiting for your decision', 2, true);
+      }
+      return show(
+        submission.revisedOffer?.decision === 'approved' ? 'Revised offer approved' : 'Offer accepted',
+        closedVisit ? 'Next: choose a new pickup time' : 'Next: schedule your pickup',
+        2,
+        true,
+      );
     case 'pickupScheduled':
-      if (revisedOffer?.decision === 'pending') {
+      if (visitOffer?.decision === 'pending') {
         return show('Device verified', 'Waiting for your decision', 4, true);
       }
-      if (revisedOffer?.decision === 'approved') {
+      if (visitOffer?.decision === 'approved') {
         return show('Revised offer approved', 'Next: the agent collects your device', 4);
       }
       return show(
@@ -78,7 +89,11 @@ export function getSubmissionProgress(submission: ListedSubmission): SubmissionP
     case 'declined':
       return show('Declined', 'You kept your device', 0);
     case 'cancelled':
-      return show('Cancelled', 'You kept your device', 0);
+      return show(
+        submission.cancelled?.reason === 'offerExpired' ? 'Offer expired' : 'Cancelled',
+        'You kept your device',
+        0,
+      );
   }
 }
 
@@ -156,14 +171,36 @@ export function getListStatus(submission: ListedSubmission): string {
     : getSubmissionProgress(submission).title;
 }
 
-/** True while the customer has to answer a revised offer. */
+/**
+ * The revised offer of the visit that is going on. One from an earlier visit is left out, because
+ * its price was settled and the next agent starts again with the checks.
+ */
+export function getVisitOffer({ revisedOffer }: Submission): RevisedOffer | undefined {
+  return revisedOffer?.expiresAt === undefined ? revisedOffer : undefined;
+}
+
+/** True while the customer has to answer a revised offer, also after the agent has left. */
 export function isWaitingForApproval({ status, revisedOffer }: Submission): boolean {
-  return status === 'pickupScheduled' && revisedOffer?.decision === 'pending';
+  return (
+    revisedOffer?.decision === 'pending' &&
+    (status === 'pickupScheduled' ||
+      (status === 'offerAccepted' && revisedOffer.expiresAt !== undefined))
+  );
 }
 
 /** Also used by the mock server, which has the last word. */
-export function canChangePickup({ status, pickup, revisedOffer }: Submission): boolean {
-  return status === 'pickupScheduled' && !pickup?.verificationStartedAt && !revisedOffer;
+export function canReplacePhotos({ status, photoRequest }: Submission): boolean {
+  return status === 'submitted' || (status === 'underReview' && photoRequest !== undefined);
+}
+
+/** Also used by the mock server, which has the last word. */
+export function canChangePickup(submission: Submission): boolean {
+  const { status, pickup } = submission;
+  return (
+    status === 'pickupScheduled' &&
+    !pickup?.verificationStartedAt &&
+    !getVisitOffer(submission)
+  );
 }
 
 /** For sentences, such as "You keep your phone". */

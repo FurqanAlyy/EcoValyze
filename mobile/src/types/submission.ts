@@ -122,16 +122,27 @@ export type Offer = {
 export type RevisedOffer = {
   id: string;
   amount: Pkr;
-  /** What the agent found, such as "a cracked back". */
-  finding: string;
-  /** Negative. With the original offer, it adds up to the amount. */
-  deduction: { label: string; amount: Pkr };
+  /** At least one. The amounts are negative and, with the original offer, add up to the amount. */
+  deductions: {
+    label: string;
+    /** What the agent found, such as "a cracked back". */
+    finding: string;
+    amount: Pkr;
+  }[];
   /** Written by the agent. */
   reason: string;
-  evidencePhoto: PhotoSource;
+  /** At least one, taken by the agent at pickup. */
+  evidencePhotos: PhotoSource[];
   decision: 'pending' | 'approved' | 'declined';
   sentAt: IsoDateTime;
   answeredAt?: IsoDateTime;
+  /**
+   * Set when the agent left without an answer. Until then the customer can still answer. An
+   * approved price then applies to the next visit, which needs a new pickup.
+   */
+  expiresAt?: IsoDateTime;
+  /** The price before it, when an earlier revised offer was approved. */
+  previousAmount?: Pkr;
 };
 
 export type PickupWindow = '11 am–1 pm' | '2–4 pm' | '5–7 pm';
@@ -153,6 +164,16 @@ export type Pickup = {
   changedAt?: IsoDateTime;
   /** From this moment the pickup can no longer be changed or cancelled. */
   verificationStartedAt?: IsoDateTime;
+  /** When the agent gave back a device after a declined revised offer. */
+  closedAt?: IsoDateTime;
+};
+
+/** A visit that ended without an answer or a customer. Removed when a new pickup is booked. */
+export type ClosedVisit = {
+  at: IsoDateTime;
+  reason: 'notAvailable' | 'noReply';
+  /** So that the customer does not have to enter the address again. */
+  pickup: Pickup;
 };
 
 export type Payment = {
@@ -168,7 +189,15 @@ export type Payment = {
 export type Declined = {
   at: IsoDateTime;
   reason?: string;
-  offer: 'first' | 'revised';
+  /** `none`: we could not make an offer, so the reason is ours and not the customer's. */
+  offer: 'first' | 'revised' | 'none';
+};
+
+/** A person needs better photos. It is removed when the customer sends them. */
+export type PhotoRequest = {
+  /** Written by the admin. */
+  reason: string;
+  at: IsoDateTime;
 };
 
 export type Submission = {
@@ -183,16 +212,23 @@ export type Submission = {
   /** The customer's own answer. It is kept even when the AI finds damage. */
   noVisibleDamage?: boolean;
   assessment?: Assessment;
-  /** Why a person looks at it. `noPrice`: the server could not work out a correct price. */
-  reviewReason?: 'requested' | 'noPrice';
+  /**
+   * Why a person looks at it. `noPrice`: the server could not work out a correct price. The last
+   * two were found by the agent at pickup, which cancelled the offer and the pickup.
+   */
+  reviewReason?: 'requested' | 'noPrice' | 'differentModel' | 'noValidPrice';
+  /** Only while the status is Under review and new photos are needed. */
+  photoRequest?: PhotoRequest;
   /** What a person confirmed. Every later offer uses it in place of the assessment. */
   review?: Review;
   offer?: Offer;
   revisedOffer?: RevisedOffer;
   pickup?: Pickup;
+  closedVisit?: ClosedVisit;
   payment?: Payment;
   declined?: Declined;
-  cancelled?: { at: IsoDateTime };
+  /** `offerExpired`: a revised offer was not answered in time, so the customer cancelled nothing. */
+  cancelled?: { at: IsoDateTime; reason?: 'offerExpired' };
   /** Every saved status with the time it started, oldest first. */
   statusHistory: { status: SubmissionStatus; at: IsoDateTime }[];
 };

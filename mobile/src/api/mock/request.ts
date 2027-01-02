@@ -19,6 +19,13 @@ export async function withAccount<T>(answer: (context: AccountContext) => T) {
   return answer({ account, now });
 }
 
+/** The server must check the role, whatever the app shows. */
+export function withAgent<T>(answer: (context: AccountContext) => T) {
+  return withAccount((context) =>
+    context.account.role === 'agent' ? answer(context) : fail('invalidSession'),
+  );
+}
+
 /** Finds the submission of the logged-in user, as it is now, and answers the request. */
 export function withSubmission<T>(submissionId: string, answer: (context: RequestContext) => T) {
   return withAccount(({ account, now }) => {

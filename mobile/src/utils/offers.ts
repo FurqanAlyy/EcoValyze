@@ -10,16 +10,30 @@ export function addsUp({ amount, breakdown }: Offer): boolean {
   );
 }
 
-/** False when the original offer and the deduction do not add up exactly to the revised offer. */
+/** False when the original offer and the deductions do not add up exactly to the revised offer. */
 export function revisedAddsUp(offer: Offer | undefined, revised: RevisedOffer): boolean {
-  const { amount, deduction } = revised;
+  const { amount, deductions } = revised;
+  const cuts = deductions.map((deduction) => deduction.amount);
   return (
     offer !== undefined &&
-    [offer.amount, amount, deduction.amount].every(Number.isInteger) &&
+    cuts.length > 0 &&
+    [offer.amount, amount, ...cuts].every(Number.isInteger) &&
     amount > 0 &&
-    deduction.amount < 0 &&
-    offer.amount + deduction.amount === amount
+    cuts.every((cut) => cut < 0) &&
+    offer.amount + getTotalDeduction(revised) === amount
   );
+}
+
+/** Negative. */
+export function getTotalDeduction({ deductions }: Pick<RevisedOffer, 'deductions'>): number {
+  return deductions.reduce((total, { amount }) => total + amount, 0);
+}
+
+/** Such as "a cracked back", "a cracked back and a bent frame" or "3 differences". */
+export function describeFindings({ deductions }: Pick<RevisedOffer, 'deductions'>): string {
+  return deductions.length > 2
+    ? `${deductions.length} differences`
+    : deductions.map(({ finding }) => finding).join(' and ');
 }
 
 /** For the mock server only. Screens use what the API says, never the phone's clock. */

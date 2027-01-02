@@ -25,7 +25,7 @@ accounts. Never use them, or passwords like them, on a real server.
 | `homeerror@example.com` | `Consumer1` | The first load of Home fails, then **Try again** works. Reload the app to repeat it |
 | `agent@example.com` | `Agent1234` | Agent Bilal Ahmed with six pickups today, as in the design |
 | `agent2@example.com` | `Agent1234` | Agent Kamran Ali with the visits that have already started, from the consumer and statuses accounts |
-| `nadia@example.com` | `Consumer1` | The customer of Bilal's third pickup. Use it to see that both roles share one submission |
+| `nadia@example.com` | `Consumer1` | The customer of Bilal's third pickup, which can be verified from start to finish. Use it to see that both roles share one submission |
 | `unverified@example.com` | `Unverified1` | Goes to Verify email |
 
 | Special email | Where | What it does |
@@ -77,6 +77,17 @@ confidence and damage result is sample data, whatever the photos show.
 | Timeout | Takes 40 seconds, so the app shows the timeout at 30. **Try again** continues the same check |
 | Failed | The check fails after 8 seconds. **Try again** starts a new one for the same submission |
 | No connection | Three progress requests in a row fail, so the app shows the connection error. **Try again** then works |
+
+**Next review** stands in for the admin. It applies to the newest device that is under review without
+an offer or an open photo request, the next time Home, My submissions or the details load.
+`statuses@example.com` has one, and so does a customer after a visit with a different model.
+
+| Option | What it does |
+|---|---|
+| Keeps waiting | Nothing changes |
+| Asks for new photos | The status stays Under review, with a sample reason and **Retake photos** |
+| Cannot make an offer | The status becomes Declined, with a sample reason |
+| Sends an offer | The offer is ready to accept. After a different model, it is for another sample model |
 
 **Next offer** applies the next time an offer is opened, accepted, declined or renewed.
 
@@ -133,6 +144,42 @@ the bank account.
 | All collected | Every pickup looks collected, once |
 | Agent offline | The next agent request, except the profile, returns a connection error |
 
+**Customer reply** stands in for the customer. It applies the next time the agent's waiting screen
+checks for a reply, which is every 5 seconds or with **Check for a reply**.
+
+| Option | What it does |
+|---|---|
+| Does not answer | The agent keeps waiting |
+| Approves | The agent can confirm the handover at the revised price |
+| Declines | The agent returns the device and closes the pickup |
+
+**Wait before leaving** applies to the agent who waits for a reply, at the next check.
+
+| Option | What it does |
+|---|---|
+| 15 minutes | "Leave without a reply" appears 15 minutes after the revised offer was sent |
+| Skip the wait | It appears within 5 seconds |
+
+## Verifying a device
+
+- The checks, the actual conditions and every price come from `src/api/verification.ts`. The app sends
+  answers, never a price. The sample amounts in `src/api/mock/checks.ts` are those of the admin design
+  "Condition deductions". Phones and tablets have 8 checks, laptops 9 with the keyboard.
+- "Better than declared" and "Cannot be checked without power" are saved but do not change the price.
+- The answers, photos and texts are kept in the app's own storage in `src/agent/visitDraft.ts`. They
+  are deleted when the visit ends, when a revised offer is sent and when the agent logs out. What the
+  mock server knows is still lost when the app reloads, so start the visit again to see them.
+- The agent's notes are kept apart from the submission in `src/api/mock/visitRecords.ts`, because the
+  customer must not receive them. The admin app will show them.
+- Mock photos are copied to the cache in place of an upload, so the customer can still see them after
+  the agent logs out.
+- After a different model the offer and pickup are cancelled and the device is under review. A new
+  offer needs a new pickup, which has no agent until the admin app exists.
+- An agent who leaves without a reply closes the visit. The customer can answer the revised offer for
+  48 hours and then books a new pickup at that price. Without an answer it closes as expired.
+- "Customer not available" appears on Pickup details when the time window has begun, by the clock in
+  Pakistan, and until verification starts. The accepted offer stays and the customer books again.
+
 ## Agent pickups and route
 
 - The six pickups are always for today in Pakistan. They belong to sample customers in
@@ -171,7 +218,8 @@ the bank account.
 - Sample offers with the first model and two kinds of damage: phone PKR 1,250, tablet PKR 2,300 and
   laptop PKR 9,400. Other models and less damage give other prices. None are real prices.
 - The mock rules are in `src/api/mock/settings.ts`: offers last 48 hours, material rates are out of
-  date after 7 days, and pickups need 3 hours of notice. There are no pickups on Sundays.
+  date after 7 days, an agent waits 15 minutes for a reply, a revised offer then stays open for 48
+  hours, and pickups need 3 hours of notice. There are no pickups on Sundays.
 - Sample customers have two saved addresses, Home and Office, and a Meezan Bank account ending 3316. A newly registered
   user has only the phone number from registration.
 - Test-only IBAN: `PK65 TEST 0000 0000 0000 0000`. It passes the check, but `TEST` is a made-up bank

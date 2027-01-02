@@ -38,13 +38,15 @@ export function getPickupDetails(
   submissionId: string,
 ): Promise<Result<PickupDetails, 'invalidSession' | 'network' | 'notFound'>> {
   return withSubmission(submissionId, ({ account, submission, now }) => {
-    const address = account.addresses?.find(({ isDefault }) => isDefault);
+    // After a visit that was closed, the same place is the best guess.
+    const last = submission.closedVisit?.pickup;
+    const address = last ?? account.addresses?.find(({ isDefault }) => isDefault);
     return succeed({
       submission,
       contact: {
         address: address?.address ?? '',
         area: address?.area ?? null,
-        phone: account.phone,
+        phone: last?.phone ?? account.phone,
       },
       days: findPickupDays(now),
     });

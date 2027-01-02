@@ -157,7 +157,7 @@ describe('the timeline', () => {
 test('a revised offer must add up exactly', () => {
   const { offer, revisedOffer } = get(20418, 'consumer');
   const revised = revisedOffer as RevisedOffer;
-  const { label } = revised.deduction;
+  const [cut] = revised.deductions;
   expect(revisedAddsUp(offer, revised)).toBe(true);
   expect(revisedAddsUp(undefined, revised)).toBe(false);
   expect(revisedAddsUp(offer, { ...revised, amount: 1051 })).toBe(false);
@@ -166,10 +166,12 @@ test('a revised offer must add up exactly', () => {
     [1450, 200],
     [0, -1250],
   ]) {
-    expect(revisedAddsUp(offer, { ...revised, amount, deduction: { label, amount: deduction } })).toBe(
-      false,
-    );
+    const deductions = [{ ...cut, amount: deduction }];
+    expect(revisedAddsUp(offer, { ...revised, amount, deductions })).toBe(false);
   }
+  expect(revisedAddsUp(offer, { ...revised, amount: 1250, deductions: [] })).toBe(false);
+  const two = [cut, { ...cut, label: 'Bent frame', amount: -150 }];
+  expect(revisedAddsUp(offer, { ...revised, amount: 900, deductions: two })).toBe(true);
 });
 
 test('notifications are grouped by the day in Pakistan', () => {

@@ -19,7 +19,7 @@ import {
   toNewSubmission,
   type Draft,
 } from './draft';
-import { openCheckingFromHome } from './navigation';
+import { closeChange, openCheckingFromHome } from './navigation';
 
 const uploadTimeout = 60_000;
 const uploadFailed =
@@ -32,6 +32,7 @@ type SellContextValue = {
   close: () => void;
   /** False until a photo is replaced, when retaking the photos of a submission. */
   canSubmit: boolean;
+  submitLabel: string;
   submitting: boolean;
   uploadError?: string;
   submit: () => void;
@@ -63,6 +64,8 @@ export function SellProvider({ children, replacing }: SellProviderProps) {
   const [askingToLeave, setAskingToLeave] = useState(false);
   const [finished, setFinished] = useState(false);
 
+  // No check runs on these photos, because a person looks at them.
+  const forReview = replacing?.status === 'underReview';
   const changed = replacing ? hasNewPhotos(draft, replacing) : hasAnswers(draft);
 
   // Covers every way out: Close, the back arrow, the Android back button and the iOS swipe.
@@ -91,11 +94,11 @@ export function SellProvider({ children, replacing }: SellProviderProps) {
       async (result) => {
         if (result.ok) {
           const { id } = result.data;
-          leave(() =>
-            replacing
-              ? openCheckingFromHome(id)
-              : router.replace({ pathname: '/checking/[id]', params: { id } }),
-          );
+          leave(() => {
+            if (forReview) closeChange();
+            else if (replacing) openCheckingFromHome(id);
+            else router.replace({ pathname: '/checking/[id]', params: { id } });
+          });
         } else if (result.error === 'blurryPhoto') {
           const { photoType } = result;
           updateDraft((current) => ({
@@ -123,6 +126,7 @@ export function SellProvider({ children, replacing }: SellProviderProps) {
         updateDraft,
         close: () => navigation.goBack(),
         canSubmit: !replacing || changed,
+        submitLabel: forReview ? 'Send photos' : 'Assess device',
         submitting,
         uploadError,
         submit,
