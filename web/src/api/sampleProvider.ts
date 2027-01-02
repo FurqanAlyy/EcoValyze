@@ -6,7 +6,7 @@ import type { Pkr } from '@/types/submission';
 
 import { getServerTime } from './mock/clock';
 import { readDatabase, updateDatabase, type Database } from './mock/database';
-import { getInvoiceStatus } from './mock/payments';
+import { getInvoiceStatus, touchInvoice } from './mock/payments';
 import { fail, isOffline, mockDelay, succeed } from './mock/server';
 
 export type CheckoutOutcome = 'success' | 'declined' | 'cancelled';
@@ -25,7 +25,7 @@ export async function getCheckout(
   const { invoice, payment } = found;
   return succeed({
     amount: invoice.amount,
-    reference: invoice.lot,
+    reference: invoice.reference,
     isOpen: payment.status === 'open',
     returnAddress: getInvoiceAddress(invoice.id),
   });
@@ -49,6 +49,7 @@ export async function finishCheckout(
     }
     if (outcome === 'success') {
       payment.status = 'confirming';
+      touchInvoice(invoice);
       if (!database.holdsCardConfirmations) payment.confirmAt = now + confirmationDelay;
     } else {
       payment.status = outcome === 'declined' ? 'declined' : 'abandoned';

@@ -27,16 +27,25 @@ export const addresses = {
   sampleProvider: '/sample-provider',
 } as const;
 
+/** A draft or a scheduled auction opens in the form, every other one in the live monitor. */
+export const getAdminAuctionAddress = (id: string) => `${addresses.adminAuctions}/${id}`;
+/** Opens the payment of an invoice, or a bank transfer, beside the list. */
+export const getPaymentAddress = (id: string) => `${addresses.recyclerPayments}?open=${id}`;
+/** The handover record for an admin, without the menu, to print. */
+export const getHandoverAddress = (invoiceId: string) =>
+  `${addresses.recyclerPayments}/${invoiceId}/handover`;
 export const getLotAddress = (lot: string) => `${addresses.lots}/${lot}`;
 export const getNewAuctionAddress = (lot: string) => `${addresses.newAuction}?lot=${lot}`;
 /** Opens the record of a device beside the list. */
 export const getDeviceAddress = (tag: string) => `${addresses.inventory}?open=${tag}`;
 export const getAuctionAddress = (lot: string) => `${addresses.auctions}/${lot}`;
 export const getInvoiceAddress = (id: string) => `${addresses.invoices}/${id}`;
-/** Opens the record of a lot beside the list. */
-export const getPurchaseAddress = (lot: string) => `${addresses.purchases}?open=${lot}`;
+/** Opens the record of a purchase beside the list, by its payment reference. */
+export const getPurchaseAddress = (reference: string) =>
+  `${addresses.purchases}?open=${reference}`;
 /** A page without the menu, to print or to save as a PDF. */
-export const getPrintAddress = (lot: string, kind: string) => `${addresses.print}/${lot}/${kind}`;
+export const getPrintAddress = (reference: string, kind: string) =>
+  `${addresses.print}/${reference}/${kind}`;
 /** Mock only. The real address comes from the card provider and is on its own site. */
 export const getProviderAddress = (sessionId: string) => `${addresses.sampleProvider}/${sessionId}`;
 

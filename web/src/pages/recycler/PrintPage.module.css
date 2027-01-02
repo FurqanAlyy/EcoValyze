@@ -61,3 +61,17 @@
     display: none;
   }
 }
+.signature {
+  display: block;
+  width: 432px;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.signature path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -14,7 +14,12 @@ import type { Result } from '@/types/result';
 
 import { findCurrentCompany } from './mock/access';
 import { getServerTime } from './mock/clock';
-import { readDatabase, updateDatabase, type Database } from './mock/database';
+import {
+  readDatabase,
+  updateDatabase,
+  type Database,
+  type StoredInvoice,
+} from './mock/database';
 import {
   findInvoice,
   getHandover,
@@ -25,7 +30,7 @@ import {
 } from './mock/payments';
 import { queryList } from './mock/queryList';
 import { fail, isOffline, mockDelay, succeed } from './mock/server';
-import { getAuctionedLot } from './mock/warehouse';
+import { getAuctionedLot, isSealBroken } from './mock/warehouse';
 
 type ReadError = 'notFound' | 'notAllowed' | 'network';
 
@@ -49,7 +54,9 @@ export async function getPurchases(
   const purchases = database.purchases
     .filter(({ companyId }) => companyId === company.id)
     .sort((a, b) => b.boughtAt - a.boughtAt)
-    .flatMap(({ lot }) => findPurchase(database, company.id, lot) ?? []);
+    .flatMap(({ invoiceId }) =>
+      findPurchase(database, company.id, ({ id }) => id === invoiceId) ?? [],
+    );
   const payable = purchases
     .map(({ invoice }) => invoice)
     .filter((invoice) => isPayable(getInvoiceStatus(invoice, now)))
@@ -59,7 +66,7 @@ export async function getPurchases(
     purchases.map((purchase) => toRow(purchase, now)),
     query,
     {
-      searchIn: ({ lot }) => [lot],
+      searchIn: ({ reference }) => [reference],
       filters: {
         payment: ({ payment }, value) => (paymentGroups[payment] ?? payment) === value,
         handover: ({ handover }, value) => handover === value,
@@ -76,14 +83,16 @@ export async function getPurchases(
   });
 }
 
-/** Another company's purchase is also `notFound`. */
-export async function getPurchase(lot: string): Promise<Result<PurchaseDetails, ReadError>> {
+/** By its payment reference. Another company's purchase is also `notFound`. */
+export async function getPurchase(
+  reference: string,
+): Promise<Result<PurchaseDetails, ReadError>> {
   await mockDelay(200);
   if (isOffline()) return fail('network');
   const database = await readDatabase();
   const company = findCurrentCompany(database);
   if (!company) return fail('notAllowed');
-  const found = findPurchase(database, company.id, lot);
+  const found = findPurchase(database, company.id, (item) => item.reference === reference);
   if (!found) return fail('notFound');
   const { purchase, invoice, lot: contents } = found;
   const now = getServerTime();
@@ -102,6 +111,7 @@ export async function getPurchase(lot: string): Promise<Result<PurchaseDetails, 
     paidAt: row.payment === 'paid' ? payment?.decidedAt : undefined,
     cancelledAt: invoice.cancelledAt === undefined ? undefined : toIso(invoice.cancelledAt),
     collectedAt: collected && toIso(collected.at),
+    isSealBroken: isSealBroken(database, purchase),
     disposal: disposal && { fileName: disposal.file.name, sentAt: toIso(disposal.at) },
     devices: contents.devices,
     serverTime: toIso(now),
@@ -114,7 +124,7 @@ export async function getPurchase(lot: string): Promise<Result<PurchaseDetails, 
  * and not that EcoValyze checked or certified the recycling. Sending it again changes nothing.
  */
 export async function sendDisposalDocument(
-  lot: string,
+  reference: string,
   uploadId: string,
 ): Promise<Result<undefined, ReadError | 'notCollected' | 'uploadMissing'>> {
   const token = tokenStore.read();
@@ -123,7 +133,7 @@ export async function sendDisposalDocument(
   return updateDatabase((database) => {
     const company = findCurrentCompany(database, token);
     if (!company) return fail('notAllowed');
-    const found = findPurchase(database, company.id, lot);
+    const found = findPurchase(database, company.id, (item) => item.reference === reference);
     if (!found) return fail('notFound');
     const now = getServerTime();
     const handover = getHandover(found.invoice, found.purchase, now);
@@ -139,7 +149,7 @@ export async function sendDisposalDocument(
 
 /** `notReady`: there is no such document yet, such as a receipt before the payment is verified. */
 export async function getPrintable(
-  lot: string,
+  reference: string,
   kind: PrintableKind,
 ): Promise<Result<PrintableDocument, ReadError | 'notReady'>> {
   await mockDelay(200);
@@ -147,47 +157,73 @@ export async function getPrintable(
   const database = await readDatabase();
   const company = findCurrentCompany(database);
   if (!company) return fail('notAllowed');
-  const found = findPurchase(database, company.id, lot);
+  const found = findPurchase(database, company.id, (item) => item.reference === reference);
   if (!found) return fail('notFound');
-  const { purchase, invoice, lot: contents } = found;
-  const now = getServerTime();
+  return toPrintable(found, kind, getServerTime());
+}
+
+/** For the company that bought it, and for the handover record of an admin. */
+export function toPrintable(
+  { purchase, invoice, lot: contents, sold }: FoundPurchase,
+  kind: PrintableKind,
+  now: number,
+): Result<PrintableDocument, 'notReady'> {
   const status = getInvoiceStatus(invoice, now);
   const { collected } = purchase;
   if (kind === 'receipt' && status !== 'paid') return fail('notReady');
   if (kind === 'handover' && !collected) return fail('notReady');
   return succeed({
     kind,
-    lot,
+    reference: invoice.reference,
+    lot: invoice.lot,
     invoiceId: invoice.id,
     category: contents.category,
     deviceCount: contents.devices.length,
-    weightKg: contents.weightKg,
-    seal: contents.custody.seal,
+    weightKg: kind === 'handover' ? contents.weightKg : sold.weightKg,
+    // An invoice and a receipt say what was sold, and a handover what was handed over.
+    seal: kind === 'handover' ? contents.custody.seal : sold.custody.seal,
     amount: invoice.amount,
     buyer: invoice.buyer,
     issuedAt: toIso(invoice.issuedAt),
     dueAt: toIso(invoice.dueAt),
     status,
     payment: toPaymentDetails(invoice, now),
-    collected: collected && { ...collected, at: toIso(collected.at) },
+    collected: collected && {
+      at: toIso(collected.at),
+      by: collected.by,
+      vehicle: collected.vehicle,
+      signature: collected.signature,
+    },
   });
 }
 
-function findPurchase(database: Database, companyId: string, lot: string) {
-  const purchase = database.purchases.find(
-    (item) => item.companyId === companyId && item.lot === lot,
-  );
-  const invoice = findInvoice(database, companyId, (item) => item.lot === lot);
-  const auction = database.auctions.find((item) => item.lot === lot);
+type FoundPurchase = NonNullable<ReturnType<typeof findPurchase>>;
+
+export function findPurchase(
+  database: Database,
+  companyId: string,
+  matches: (invoice: StoredInvoice) => boolean,
+) {
+  const invoice = findInvoice(database, companyId, matches);
+  const purchase = database.purchases.find((item) => item.invoiceId === invoice?.id);
+  const auction = database.auctions.find(({ id }) => id === invoice?.auctionId);
   if (!purchase || !invoice || !auction) return undefined;
-  return { purchase, invoice, lot: getAuctionedLot(database, auction) };
+  return {
+    purchase,
+    invoice,
+    /** As it is now, also when it was weighed and sealed again. */
+    lot: getAuctionedLot(database, { lot: auction.lot, seal: purchase.seal ?? auction.seal }),
+    /** As it was in the auction. */
+    sold: getAuctionedLot(database, auction),
+  };
 }
 
 function toRow(
-  { purchase, invoice, lot }: NonNullable<ReturnType<typeof findPurchase>>,
+  { purchase, invoice, lot }: FoundPurchase,
   now: number,
 ): PurchaseRow {
   return {
+    reference: invoice.reference,
     lot: purchase.lot,
     invoiceId: invoice.id,
     category: lot.category,

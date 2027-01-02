@@ -125,7 +125,7 @@ function AcceptDialog({
   reload,
   onClose,
 }: AcceptDialogProps) {
-  const { lot, buyer } = auction;
+  const { id, lot, buyer } = auction;
   const { loading, run } = useRequest();
   const [error, setError] = useState<string>();
   const hasDropped = price !== askedPrice;
@@ -134,8 +134,8 @@ function AcceptDialog({
   function accept() {
     setError(undefined);
     void run(
-      // Only the price on this button. If it dropped meanwhile, nothing is accepted.
-      () => acceptPrice(lot, price),
+      // Only this auction, and the price on this button. If it dropped meanwhile, nothing is accepted.
+      () => acceptPrice(id, price),
       (result) => {
         if (!result.ok) setError(errorMessages[result.error]);
         // Loads the new price, or the result.

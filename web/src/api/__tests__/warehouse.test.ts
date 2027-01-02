@@ -1,6 +1,5 @@
 import { getAuction, getAuctions, getLotDevices } from '@/api/auctions';
-import { fillLot, setLotDay, startAuction } from '@/api/dev/demoWarehouse';
-import { letOtherCompanyWin } from '@/api/dev/demoAuctions';
+import { fillLot, setLotDay } from '@/api/dev/demoWarehouse';
 import {
   findReceivable,
   getDevice,
@@ -18,6 +17,7 @@ import type { ReceiveInput } from '@/types/inventory';
 import type { SealInput } from '@/types/lot';
 import { parseKilograms } from '@/utils/weights';
 
+import { startAuction } from '../../../test/admin';
 import { readSaved } from '../../../test/storage';
 
 /** 11:32 am in Lahore. */
@@ -489,18 +489,6 @@ describe('recyclers', () => {
     ];
     answers.forEach((answer) => expect(answer).toEqual({ ok: false, error: 'notAllowed' }));
     expect(readSaved()).toEqual(before);
-  });
-
-  test('a new auction after all three were sold has new devices', async () => {
-    as(chenab);
-    for (const lot of ['LOT-0012', 'LOT-0013', 'LOT-0014']) await letOtherCompanyWin(lot);
-    await getAuctions({ ...query, tab: 'live' });
-    const { devices, auctions } = readSaved();
-    expect(auctions.filter(({ lot }) => lot > 'LOT-0021').length).toBeGreaterThan(0);
-    const references = devices.map(({ reference }) => reference);
-    expect(new Set(references).size).toBe(references.length);
-    const tags = devices.map(({ tag }) => tag);
-    expect(new Set(tags).size).toBe(tags.length);
   });
 });
 

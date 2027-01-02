@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { useParams } from 'react-router';
 
 import { getDevicesInLot, getLot } from '@/api/lots';
-import { addresses, getNewAuctionAddress } from '@/auth/access';
+import { addresses, getAdminAuctionAddress, getNewAuctionAddress } from '@/auth/access';
 import { PageLayout } from '@/components/AppLayout';
 import { Button, ButtonLink } from '@/components/Button';
 import { DataTable, type Column } from '@/components/DataTable';
@@ -127,7 +127,15 @@ function LotContent({ lot, serverTime, isConnected, reload }: LotContentProps) {
               <Button variant="secondary" onClick={start('open')}>
                 Open seal
               </Button>
-              <ButtonLink to={getNewAuctionAddress(lot.lot)}>Create auction</ButtonLink>
+              <ButtonLink
+                to={
+                  lot.auctionId
+                    ? getAdminAuctionAddress(lot.auctionId)
+                    : getNewAuctionAddress(lot.lot)
+                }
+              >
+                {lot.auctionId ? 'Open draft' : 'Create auction'}
+              </ButtonLink>
             </>
           ) : null
         }
@@ -184,7 +192,7 @@ function Facts({ lot, seal }: { lot: LotRecord; seal?: LotSeal }) {
         items={[
           { label: 'Total weight', value: formatLotWeight(lot.weightGrams), strong: true },
           { label: 'Category', value: categoryLabels[lot.category] },
-          { label: 'Seal', value: seal?.number ?? 'Not sealed yet' },
+          { label: 'Seal', value: seal?.number ?? (lot.seals.length > 0 ? 'Open' : 'Not sealed yet') },
         ]}
       />
       <section className={styles.section}>
@@ -222,7 +230,7 @@ function toSteps({ number, by, at, note, photoNames, opened, ...seal }: LotSeal)
       ? [
           {
             title: `Seal ${number} opened`,
-            caption: `${opened.by}. ${opened.reason}`,
+            caption: [`${opened.by}. ${opened.reason}`, opened.photoName].filter(Boolean).join('. '),
             time: formatDay(opened.at),
             done: true,
           },

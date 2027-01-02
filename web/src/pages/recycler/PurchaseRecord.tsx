@@ -32,16 +32,16 @@ import styles from './PurchasesPage.module.css';
 type LoadedPurchase = PurchaseDetails & { clock: ServerClock };
 
 /** One lot of this company, beside the list. */
-export function PurchaseRecord({ lot, onClose }: { lot: string; onClose: () => void }) {
+export function PurchaseRecord({ reference, onClose }: { reference: string; onClose: () => void }) {
   return (
     <RecordPanel<LoadedPurchase>
-      recordId={lot}
-      request={useCallback(() => withClock(getPurchase(lot)), [lot])}
+      recordId={reference}
+      request={useCallback(() => withClock(getPurchase(reference)), [reference])}
       noun="purchase"
       onClose={onClose}
     >
       {(purchase, reload) => ({
-        title: lot,
+        title: reference,
         subtitle: `${describeLot(purchase)}, ${formatPkr(purchase.price)}`,
         content: <PurchaseContent purchase={purchase} reload={reload} />,
         footer: <Downloads purchase={purchase} />,
@@ -101,7 +101,7 @@ function PurchaseContent({ purchase, reload }: { purchase: LoadedPurchase; reloa
 }
 
 function getCustodySteps(purchase: PurchaseDetails): TimelineItem[] {
-  const { lot, seal, price, companyName, paidAt, cancelledAt, collectedAt, disposal } = purchase;
+  const { reference, seal, price, companyName, paidAt, cancelledAt, collectedAt, disposal } = purchase;
   const count = purchase.devices.length;
   const weight = formatWeight(purchase.weightKg);
   const toStep = (title: string, caption: string, at: string | undefined): TimelineItem => ({
@@ -124,10 +124,14 @@ function getCustodySteps(purchase: PurchaseDetails): TimelineItem[] {
   }
   return [
     ...before,
-    toStep('Payment verified', `Reference ${lot}`, paidAt),
+    toStep('Payment verified', `Reference ${reference}`, paidAt),
     toStep(
       'Handed over',
-      collectedAt ? `Seal ${seal} intact, ${weight}` : 'At the Lahore warehouse',
+      collectedAt
+        ? `Seal ${seal} intact, ${weight}`
+        : purchase.isSealBroken
+          ? 'The seal was broken. The lot is weighed and sealed again first.'
+          : 'At the Lahore warehouse',
       collectedAt,
     ),
     toStep(
@@ -139,7 +143,7 @@ function getCustodySteps(purchase: PurchaseDetails): TimelineItem[] {
 }
 
 /** Only after the lot was collected. It stays until the panel closes, to show that it was sent. */
-function DisposalUpload({ purchase: { lot, handover } }: { purchase: PurchaseDetails }) {
+function DisposalUpload({ purchase: { reference, handover } }: { purchase: PurchaseDetails }) {
   const uploads = useUploads<'disposal'>();
   const state = uploads.get('disposal');
   const { loading, run } = useRequest();
@@ -150,7 +154,7 @@ function DisposalUpload({ purchase: { lot, handover } }: { purchase: PurchaseDet
   function send(uploadId: string) {
     setError(undefined);
     void run(
-      () => sendDisposalDocument(lot, uploadId),
+      () => sendDisposalDocument(reference, uploadId),
       (result) => {
         if (result.ok) return setIsSent(true);
         if (result.error === 'uploadMissing') uploads.clear();
@@ -221,7 +225,7 @@ function DisposalUpload({ purchase: { lot, handover } }: { purchase: PurchaseDet
 }
 
 function Downloads({ purchase }: { purchase: PurchaseDetails }) {
-  const { lot, invoiceId, payment, collectedAt, disposal } = purchase;
+  const { reference, invoiceId, payment, collectedAt, disposal } = purchase;
   const documents: { kind: PrintableKind; note: string; isReady: boolean; wait: string }[] = [
     { kind: 'invoice', note: '', isReady: true, wait: '' },
     {
@@ -256,7 +260,7 @@ function Downloads({ purchase }: { purchase: PurchaseDetails }) {
             {isReady ? (
               // `opener` lets the new tab keep the session, which belongs to one tab.
               <Link
-                to={getPrintAddress(lot, kind)}
+                to={getPrintAddress(reference, kind)}
                 target="_blank"
                 rel="opener"
                 aria-label={`Download ${printableTitles[kind]}, opens in a new tab`}

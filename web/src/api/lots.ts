@@ -14,29 +14,26 @@ import type {
   UsedSeal,
 } from '@/types/lot';
 import type { Result } from '@/types/result';
-import { isPhoto } from '@/utils/files';
-import { normalizeReference } from '@/utils/transferReference';
 
 import { changeAsAdmin, readAsAdmin, toHandled, toLastAction } from './mock/admin';
-import { getNextChange } from './mock/auctions';
+import { findActiveAuction, getNextChange } from './mock/auctions';
 import type { Database, StoredLot, StoredSeal } from './mock/database';
 import { toIso } from './mock/payments';
 import { queryList } from './mock/queryList';
 import { fail, succeed } from './mock/server';
 import { settings } from './mock/settings';
 import {
+  addSeal,
   compareTimes,
   countConditions,
   findDevices,
   findLot,
-  findUsedSeal,
   getLotDays,
   getLotStage,
   getNextMidnight,
   getPayment,
   getReadyAt,
   getSeal,
-  needsWeightNote,
   sumWeights,
   touchLot,
 } from './mock/warehouse';
@@ -120,28 +117,7 @@ export function sealLot(
     if (!lot) return fail('notFound');
     if (lot.version !== version) return toHandled(lot);
     if (getLotStage(database, lot, now) !== 'ready') return fail('notReady');
-    if (!Number.isInteger(weightGrams) || weightGrams <= 0) return fail('weightInvalid');
-    if (!normalizeReference(sealNumber)) return fail('sealMissing');
-    const used = findUsedSeal(database, sealNumber);
-    if (used) return { ok: false as const, error: 'sealUsed' as const, lot: used.lot };
-    const photos = database.uploads
-      .filter(({ id, file }) => uploadIds.includes(id) && isPhoto(file))
-      .slice(0, settings.sealPhotos);
-    if (photos.length === 0) return fail('photoMissing');
-    const expectedGrams = sumWeights(findDevices(database, name));
-    const written = note?.trim() || undefined;
-    if (needsWeightNote(weightGrams, expectedGrams) && !written) return fail('noteMissing');
-    lot.seals.push({
-      ...stamp,
-      number: sealNumber.trim().toUpperCase(),
-      weightGrams,
-      expectedGrams,
-      photos: photos.map(({ file }) => file),
-      note: written,
-    });
-    touchLot(lot, stamp);
-    database.uploads = database.uploads.filter((item) => !photos.includes(item));
-    return succeed(undefined);
+    return addSeal(database, lot, { weightGrams, sealNumber, uploadIds, note }, stamp);
   });
 }
 
@@ -182,6 +158,7 @@ function toRow(database: Database, lot: StoredLot, now: number): LotRow {
     weightGrams: getSeal(lot)?.weightGrams ?? sumWeights(devices),
     paid: sum(payments.filter(({ isPaid }) => isPaid)),
     unpaid: { count: unpaid.length, amount: sum(unpaid) },
+    auctionId: findActiveAuction(database, lot.lot, now)?.id,
   };
 }
 
@@ -194,7 +171,7 @@ function toSeal({ number, adminName, at, photos, opened, ...seal }: StoredSeal):
     expectedGrams: seal.expectedGrams,
     photoNames: photos.map(({ name }) => name),
     note: seal.note,
-    opened: opened && { by: opened.adminName, at: opened.at, reason: opened.reason },
+    opened: opened && { by: opened.adminName, at: opened.at, reason: opened.reason, photoName: opened.photo?.name },
   };
 }
 

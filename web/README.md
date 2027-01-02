@@ -1,6 +1,6 @@
 # EcoValyze web
 
-React app for admins and recyclers. Frontend only, with sample data. So far it has log in, password reset, company registration, verification status, and the whole recycler side, and these admin pages: overview, submissions with manual review, pickups, payouts, inventory with receiving devices, and bulk lots with weighing and sealing. The other admin pages are placeholders.
+React app for admins and recyclers. Frontend only, with sample data. So far it has log in, password reset, company registration, verification status, and the whole recycler side, and these admin pages: overview, submissions with manual review, pickups, payouts, inventory with receiving devices, bulk lots with weighing and sealing, auctions with the form and the live monitor, and recycler payments with releasing lots. The other admin pages are placeholders.
 
 ## Run
 
@@ -13,7 +13,7 @@ Then open http://localhost:5173.
 
 Two pages exist only in development:
 
-- `/dev/data`: for the admin pages, add a submission that needs review, let an agent start or verify a device or find a different model, let another admin act first, change a customer's bank account, set the material rates, make a transfer overdue and clear everything that needs attention. Also reset the demo data, approve or reject a company, suspend an account and open reset links, because no email is sent. For the warehouse: choose a lot without a seal, fill it to 49 or 50 devices, move it to day 29 or 30, and start an auction for a sealed lot. For live auctions: restart them, jump to the next price drop, let another company win, stop or close one. For payments: verify or refuse a transfer, hold or send the card provider's confirmation, make a payment overdue, extend the deadline, cancel a sale and release a lot. For a company: expire its environmental approval, and approve or refuse a replaced document
+- `/dev/data`: for the admin pages, add a submission that needs review, let an agent start or verify a device or find a different model, let another admin act first, change a customer's bank account, set the material rates, make a transfer overdue and clear everything that needs attention. Also reset the demo data, approve or reject a company, suspend an account and open reset links, because no email is sent. For the warehouse: choose a lot without a seal, fill it to 49 or 50 devices, and move it to day 29 or 30. For auctions: start the three sample auctions, start a scheduled one now, jump to the next price drop, let another company win, or close one. For payments: hold or send the card provider's confirmation, and make a payment overdue. Stopping an auction, verifying a transfer, extending, cancelling and releasing are on the admin pages now. For a company: expire its environmental approval, and approve or refuse a replaced document
 - `/dev/components`: every component in every state
 
 ## Sample accounts
@@ -66,7 +66,10 @@ To try errors: `offline@example.com` has no connection, and a file named `fail.p
 - **Custody history:** only `addCustody` writes it, and nothing edits or deletes an entry. A correction is a new entry.
 - **Seals:** a seal number can be used once, also after that seal was opened. The backend needs a unique index on it.
 - **Lots and recyclers:** auctions use the same lots and devices. `getAuctionedLot` is the only way from a lot to a recycler, and it leaves out customers, what they were paid, and the warehouse staff.
-- **Live auctions:** when none is left, the mock starts an unsold sample lot again, or opens new lots with new devices. A sold lot is never sold again.
+- **Sample auctions:** nothing starts by itself. When no auction is live, press "Start the three sample auctions" on `/dev/data`, or create one.
+- **Auctions:** each has its own ID, such as `AUC-0012-2` for the second auction of LOT-0012. The price of the form, the monitor, the recycler and the mock server all come from `utils/auctionPlan.ts`. The backend needs one active auction per lot (a unique index), and stopping and accepting must be one atomic update of the same record.
+- **Bank transfers:** an admin adds what the bank statement says. The transaction number is unique, one transfer pays one invoice, and the amount must be exact. Money that belongs to no invoice can be marked as "Needs a refund". The app only records it, and never says that money was returned.
+- **Releasing a lot:** only after the payment is verified, once, and with an intact seal. The signature is saved as the line that was drawn, and printed on the handover record.
 - **Shared with mobile:** `utils/formatPkr`, `utils/pakistanTime`, `types/result`, `types/pickup`, `types/submission`, `utils/validation`, `utils/formatPhone` and `hooks/useRequest` must stay the same as in `mobile/`. A test compares them, so it needs the `mobile/` folder.
 - **Lists:** pass `useListParams` options that are made once, outside the component. It keeps the search, tab, filters, sort, page and open record in the address. Functions in `src/api` do the searching and paging. `DataTable` only shows the result.
 - **Status colours** are all in `utils/statusTones.ts`. `StatusLabel` always shows the text.

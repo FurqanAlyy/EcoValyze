@@ -1,18 +1,18 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 
 import { acceptPrice } from '@/api/auctions';
-import {
-  cancelSale,
-  decideTransfer,
-  extendDeadline,
-  makeOverdue,
-  releaseLot,
-} from '@/api/dev/demoPayments';
+import { makeOverdue } from '@/api/dev/demoPayments';
 import { sendTransfer, startCardPayment } from '@/api/invoices';
 import { updateDatabase } from '@/api/mock/database';
 import { getPurchases } from '@/api/purchases';
 import { tokenStore } from '@/auth/tokenStore';
 
+import {
+  cancelSale,
+  decideTransfer,
+  extendDeadline,
+  releaseLot,
+} from '../../../test/admin';
 import { files, openApp, openAs, people } from '../../../test/app';
 import { readSaved } from '../../../test/storage';
 

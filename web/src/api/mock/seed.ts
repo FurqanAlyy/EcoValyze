@@ -11,11 +11,12 @@ import type {
   StoredInvoice,
   StoredPayment,
   StoredPurchase,
+  StoredTransfer,
 } from './database';
 import { atTime, getDay } from './dates';
 import { createNotifications } from './notifications';
 import { createSubmissions } from './seedSubmissions';
-import { fillWarehouse, toDemoLot, toSealNumber } from './seedWarehouse';
+import { fillWarehouse, toDemoLot } from './seedWarehouse';
 
 export function createSampleData(now: Date): Database {
   const companies = createCompanies(now);
@@ -284,7 +285,7 @@ const minute = 60 * 1000;
 function createAuctions(
   now: Date,
   companies: readonly StoredCompany[],
-): Pick<Database, 'auctions' | 'invoices' | 'purchases'> {
+): Pick<Database, 'auctions' | 'invoices' | 'purchases' | 'transfers'> {
   const startOn = (days: number, time: string) => new Date(atTime(getDay(now, days), time)).getTime();
 
   const plan = (
@@ -293,8 +294,8 @@ function createAuctions(
     [startingPrice, drop, minimum]: [number, number, number],
     [intervalMinutes, openMinutes]: [number, number],
   ): StoredAuction => ({
-    lot: `LOT-${String(number).padStart(4, '0')}`,
-    seal: toSealNumber(number),
+    version: 1,
+    ...toDemoLot(number),
     startsAt,
     closesAt: startsAt + openMinutes * minute,
     startingPrice,
@@ -308,6 +309,13 @@ function createAuctions(
     plan(16, startOn(2, '14:00'), [150000, 4000, 104000], [10, 120]),
     plan(17, startOn(4, '11:00'), [101000, 2000, 70000], [5, 90]),
   ];
+  // The lot that nobody bought last week. It is planned again, and not scheduled yet.
+  const isSunday = new Date(startOn(3, '12:00')).getUTCDay() === 0;
+  const draft: StoredAuction = {
+    ...plan(10, startOn(isSunday ? 4 : 3, '11:00'), [80000, 4000, 60000], [10, 90]),
+    id: 'AUC-0010-2',
+    isDraft: true,
+  };
   const indus = 'REC-0008';
   const chenab = 'REC-0011';
   const closed = [
@@ -320,7 +328,9 @@ function createAuctions(
     sell(plan(4, startOn(-29, '11:00'), [138000, 4000, 92000], [10, 120]), chenab, 3),
     sell(plan(2, startOn(-39, '11:00'), [86000, 3000, 58000], [5, 90]), chenab, 4),
   ];
-  const sold = closed.flatMap(({ lot, sale }) => (sale ? [{ lot, ...sale }] : []));
+  const sold = closed.flatMap(({ id, lot, seal, sale }) =>
+    sale ? [{ auctionId: id, lot, seal, ...sale }] : [],
+  );
   // LOT-0011 is still being checked.
   const paidDaysAgo: Record<string, number> = {
     'LOT-0009': 9,
@@ -332,7 +342,7 @@ function createAuctions(
   };
   const junaid = { by: 'Junaid Akhtar', vehicle: 'LEB-4827' };
   const waqas = { by: 'Waqas Anjum', vehicle: 'LES-1930' };
-  const collected: Record<string, StoredPurchase['collected']> = {
+  const collected: Record<string, { at: number; by: string; vehicle: string }> = {
     'LOT-0008': { at: startOn(-11, '10:30'), ...junaid },
     'LOT-0007': { at: startOn(-14, '15:10'), ...waqas },
     'LOT-0006': { at: startOn(-16, '11:45'), ...junaid },
@@ -351,9 +361,61 @@ function createAuctions(
       startedAt: soldAt + 60 * minute,
       ...(days === undefined
         ? { status: 'checking' }
-        : { status: 'verified', decidedAt: startOn(-days, '15:10') }),
+        : {
+            status: 'verified',
+            decidedAt: startOn(-days, '15:10'),
+            decidedBy: hina.adminName,
+            transferId: toTransferId(Object.keys(paidDaysAgo).indexOf(lot)),
+          }),
     };
   };
+  const getNumber = (lot: string, at: number) => {
+    const payment = createPayment(lot, at);
+    return payment.method === 'bank' ? payment.transferReference : '';
+  };
+  const getBuyer = (companyId: string) => toBuyer(companies.find(({ id }) => id === companyId));
+  const transfers = Object.entries(paidDaysAgo).flatMap(([lot, days], index): StoredTransfer[] => {
+    const sale = sold.find((item) => item.lot === lot);
+    if (!sale) return [];
+    const stamp = { ...hina, at: atTime(getDay(now, -days), '15:05') };
+    return [
+      {
+        id: toTransferId(index),
+        version: 2,
+        amount: sale.price,
+        sender: getBuyer(sale.companyId).name.toUpperCase(),
+        reference: lot,
+        bankNumber: getNumber(lot, sale.at),
+        receivedOn: getDay(now, -days),
+        recorded: stamp,
+        corrections: [],
+        invoiceId: lot.replace('LOT', 'INV'),
+      },
+    ];
+  });
+  // The two of the design that belong to no invoice yet.
+  const waiting = [
+    {
+      amount: 96000,
+      sender: 'INDUS RECOVERY',
+      reference: 'LOT-0011',
+      bankNumber: getNumber('LOT-0011', 0),
+      receivedOn: getDay(now, -2),
+    },
+    {
+      amount: 69000,
+      sender: 'KASUR SCRAP',
+      reference: 'SCRAP DEC',
+      bankNumber: 'TRF-7727410',
+      receivedOn: getDay(now, -3),
+    },
+  ].map((facts, index): StoredTransfer => ({
+    ...facts,
+    id: toTransferId(transfers.length + index),
+    version: 1,
+    recorded: { ...hina, at: atTime(getDay(now, -1), '16:30') },
+    corrections: [],
+  }));
   return {
     auctions: [
       ...liveSamples.map((sample, index) =>
@@ -362,27 +424,38 @@ function createAuctions(
       ),
       ...upcoming,
       ...closed,
+      draft,
     ],
-    invoices: sold.map(({ lot, companyId, price, at }): StoredInvoice => ({
+    transfers: [...transfers, ...waiting],
+    invoices: sold.map(({ auctionId, lot, companyId, price, at }): StoredInvoice => ({
       id: lot.replace('LOT', 'INV'),
+      version: 1,
       lot,
+      auctionId,
+      reference: lot,
       companyId,
-      buyer: toBuyer(companies.find(({ id }) => id === companyId)),
+      buyer: getBuyer(companyId),
       amount: price,
       issuedAt: at,
       firstDueAt: getDueTime(at),
       dueAt: getDueTime(at),
       payments: [createPayment(lot, at)],
     })),
-    purchases: sold.map(({ lot, companyId, price, at }): StoredPurchase => {
+    purchases: sold.map(({ lot, seal, companyId, price, at }): StoredPurchase => {
+      const handover = collected[lot];
       const days = recycledDaysAgo[lot];
       const name = `disposal-${lot.toLowerCase()}.pdf`;
       return {
+        invoiceId: lot.replace('LOT', 'INV'),
         lot,
         companyId,
         price,
         boughtAt: at,
-        collected: collected[lot],
+        collected: handover && {
+          ...handover,
+          seal,
+          recorded: { ...hina, at: new Date(handover.at).toISOString() },
+        },
         ...(days !== undefined && {
           disposal: {
             file: { name, type: 'application/pdf', size: 2_720_000 },
@@ -393,6 +466,9 @@ function createAuctions(
     }),
   };
 }
+
+const hina = { adminId: 'admin-1', adminName: 'Hina Tariq' };
+const toTransferId = (index: number) => `BT-${String(index + 1).padStart(4, '0')}`;
 
 /** Sold two minutes after that many drops. */
 function sell(auction: StoredAuction, companyId: string, drops: number): StoredAuction {

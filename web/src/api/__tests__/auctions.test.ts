@@ -4,14 +4,15 @@ import {
   jumpToNextDrop,
   letOtherCompanyWin,
   setApprovalExpired,
-  stopAuction,
+  startSampleAuctions,
 } from '@/api/dev/demoAuctions';
 import { getMyCompany } from '@/api/company';
-import { getPrices } from '@/api/mock/auctions';
 import { updateDatabase } from '@/api/mock/database';
 import { tokenStore } from '@/auth/tokenStore';
 import type { ListQuery } from '@/types/list';
+import { getPrices } from '@/utils/auctionPlan';
 
+import { stopAuction } from '../../../test/admin';
 import { setPaymentOverdue } from '../../../test/payments';
 import { readSaved } from '../../../test/storage';
 
@@ -219,7 +220,7 @@ describe('what a recycler receives', () => {
         await acceptPrice('LOT-0013', 1),
       ];
       for (const auction of auctions) {
-        const own = flatten([await getAuction(auction.lot), await getLotDevices(auction.lot)]);
+        const own = flatten([await getAuction(auction.id), await getLotDevices(auction.id)]);
         // No sample price has reached its minimum, so the number cannot be there for another reason.
         expect(own).not.toContain(auction.minimum);
         expect(own.join(' ')).not.toMatch(/minimum|interval/i);
@@ -279,14 +280,15 @@ describe('list', () => {
     expect(await ask({})).toMatchObject({ data: { nextChangeAt: '2027-01-02T06:35:00.000Z' } });
   });
 
-  test.each([1, 7, 400])('there is a live auction %d days later', async (days) => {
-    mockNow += days * 24 * 60 * minute;
-    const [first, second] = [await ask({}), await ask({})];
-    expect(first.ok && first.data.total).toBeGreaterThan(0);
-    expect(second).toEqual(first);
-    expect(new Set(readSaved().auctions.map((auction) => auction.lot)).size).toBe(
-      readSaved().auctions.length,
-    );
+  test('no auction starts by itself, and one button starts the three samples again', async () => {
+    await acceptPrice(lot, 88000);
+    mockNow += 7 * 24 * 60 * minute;
+    const { length } = readSaved().auctions;
+    expect(await ask({})).toMatchObject({ ok: true, data: { total: 0 } });
+    expect(readSaved().auctions).toHaveLength(length);
+    await startSampleAuctions();
+    expect(await ask({})).toMatchObject({ ok: true, data: { total: 3 } });
+    expect(readSaved().invoices.some((invoice) => invoice.lot === lot)).toBe(false);
   });
 });
 

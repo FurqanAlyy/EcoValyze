@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { fillLot, setLotDay, startAuction, type DemoWarehouse } from '@/api/dev/demoWarehouse';
+import { fillLot, setLotDay, type DemoWarehouse } from '@/api/dev/demoWarehouse';
 import { Button } from '@/components/Button';
 import { SelectField } from '@/components/SelectField';
 import { categoryLabels } from '@/utils/categories';
@@ -8,7 +8,7 @@ import { categoryLabels } from '@/utils/categories';
 import styles from './DemoDataPage.module.css';
 
 /** Each button changes the chosen lot. Only lots without a seal can be chosen. */
-export function WarehouseTools({ lots, forAuction }: DemoWarehouse) {
+export function WarehouseTools({ lots }: DemoWarehouse) {
   const [chosen, setChosen] = useState<string>();
   const lot = lots.find((item) => item.lot === chosen) ?? lots[0];
   const tools: [string, (name: string) => Promise<void>][] = [
@@ -47,18 +47,6 @@ export function WarehouseTools({ lots, forAuction }: DemoWarehouse) {
       ) : (
         <p>Every lot is sealed.</p>
       )}
-      <div className={styles.row}>
-        <Button
-          variant="secondary"
-          size="small"
-          disabled={!forAuction}
-          onClick={() => {
-            if (forAuction) void startAuction(forAuction);
-          }}
-        >
-          {forAuction ? `Start an auction, ${forAuction}` : 'Start an auction'}
-        </Button>
-      </div>
     </section>
   );
 }

@@ -65,7 +65,7 @@ function Invoice({ id }: { id: string }) {
 type InvoiceContentProps = { invoice: LoadedInvoice; isConnected: boolean; reload: () => void };
 
 function InvoiceContent({ invoice, isConnected, reload }: InvoiceContentProps) {
-  const { id, lot, issuedAt, companyName, status, amount } = invoice;
+  const { id, lot, issuedAt, companyName, status, amount, account } = invoice;
   const summary = useRef<HTMLDivElement>(null);
   const shownStatus = useRef(status);
 
@@ -82,7 +82,7 @@ function InvoiceContent({ invoice, isConnected, reload }: InvoiceContentProps) {
       <PageHeader
         title={`Invoice ${id}`}
         description={`Issued ${formatMomentDay(issuedAt)} to ${companyName}`}
-        actions={<DownloadLink lot={lot} kind="invoice" label="Download invoice" />}
+        actions={<DownloadLink reference={account.reference} kind="invoice" label="Download invoice" />}
       />
       {/* Screen readers hear a new state here. */}
       <p role="status" className="visually-hidden">
@@ -117,7 +117,7 @@ function InvoiceContent({ invoice, isConnected, reload }: InvoiceContentProps) {
               formatPkr(amount),
             ],
           ]}
-          renderFirst={(text) => <TextLink to={getPurchaseAddress(text)}>{text}</TextLink>}
+          renderFirst={(text) => <TextLink to={getPurchaseAddress(account.reference)}>{text}</TextLink>}
           footer={['Total', '', '', '', formatPkr(amount)]}
         />
       </section>
@@ -125,14 +125,14 @@ function InvoiceContent({ invoice, isConnected, reload }: InvoiceContentProps) {
   );
 }
 
-type DownloadLinkProps = { lot: string; kind: 'invoice' | 'receipt'; label: string };
+type DownloadLinkProps = { reference: string; kind: 'invoice' | 'receipt'; label: string };
 
 /** Opens the printable page in a new tab. */
-export function DownloadLink({ lot, kind, label }: DownloadLinkProps) {
+export function DownloadLink({ reference, kind, label }: DownloadLinkProps) {
   return (
     // `opener` lets the new tab keep the session, which belongs to one tab. It is our own page.
     <ButtonLink
-      to={getPrintAddress(lot, kind)}
+      to={getPrintAddress(reference, kind)}
       target="_blank"
       rel="opener"
       variant="secondary"

@@ -2,20 +2,25 @@ import type { RouteObject } from 'react-router';
 
 import {
   addresses,
+  getAdminAuctionAddress,
   getAuctionAddress,
   getLotAddress,
+  getHandoverAddress,
   getInvoiceAddress,
   getPrintAddress,
   getProviderAddress,
 } from '@/auth/access';
 import { LoggedOutOnly, ProtectedLayout, StartPage } from '@/auth/guards';
 import { adminMenu } from '@/components/menus';
+import { AuctionPage as AdminAuctionPage, NewAuctionPage } from '@/pages/admin/AuctionPage';
+import { AuctionsPage as AdminAuctionsPage } from '@/pages/admin/AuctionsPage';
 import { InventoryPage } from '@/pages/admin/InventoryPage';
 import { LotPage } from '@/pages/admin/LotPage';
 import { LotsPage } from '@/pages/admin/LotsPage';
 import { OverviewPage } from '@/pages/admin/OverviewPage';
 import { PayoutsPage } from '@/pages/admin/PayoutsPage';
 import { PickupsPage } from '@/pages/admin/PickupsPage';
+import { RecyclerPaymentsPage } from '@/pages/admin/RecyclerPaymentsPage';
 import { SubmissionsPage } from '@/pages/admin/SubmissionsPage';
 import { LogInPage } from '@/pages/auth/LogInPage';
 import { NewPasswordPage } from '@/pages/auth/NewPasswordPage';
@@ -26,7 +31,7 @@ import { AuctionPage } from '@/pages/recycler/AuctionPage';
 import { AuctionsPage } from '@/pages/recycler/AuctionsPage';
 import { CompanyPage } from '@/pages/recycler/CompanyPage';
 import { InvoicePage } from '@/pages/recycler/InvoicePage';
-import { PrintPage } from '@/pages/recycler/PrintPage';
+import { HandoverPage, PrintPage } from '@/pages/recycler/PrintPage';
 import { PurchasesPage } from '@/pages/recycler/PurchasesPage';
 import { VerificationPage } from '@/pages/recycler/VerificationPage';
 import { CompanyStep } from '@/pages/register/CompanyStep';
@@ -42,6 +47,8 @@ const builtAdminPages: readonly string[] = [
   addresses.payouts,
   addresses.inventory,
   addresses.lots,
+  addresses.adminAuctions,
+  addresses.recyclerPayments,
 ];
 
 /** Real pages replace the placeholders, at the same addresses. */
@@ -75,7 +82,10 @@ export const routes: RouteObject[] = [
       { path: addresses.inventory, element: <InventoryPage /> },
       { path: addresses.lots, element: <LotsPage /> },
       { path: getLotAddress(':lot'), element: <LotPage /> },
-      { path: addresses.newAuction, element: <PlaceholderPage title="Create auction" /> },
+      { path: addresses.adminAuctions, element: <AdminAuctionsPage /> },
+      { path: addresses.newAuction, element: <NewAuctionPage /> },
+      { path: getAdminAuctionAddress(':id'), element: <AdminAuctionPage /> },
+      { path: addresses.recyclerPayments, element: <RecyclerPaymentsPage /> },
       ...adminMenu
         .flatMap(({ items }) => items)
         .filter(({ path }) => !builtAdminPages.includes(path))
@@ -99,9 +109,14 @@ export const routes: RouteObject[] = [
   },
   {
     // Without the menu, to print it.
-    path: getPrintAddress(':lot', ':kind'),
+    path: getPrintAddress(':reference', ':kind'),
     element: <ProtectedLayout key="print" role="recycler" bare />,
     children: [{ index: true, element: <PrintPage /> }],
+  },
+  {
+    path: getHandoverAddress(':id'),
+    element: <ProtectedLayout key="handover" role="admin" bare />,
+    children: [{ index: true, element: <HandoverPage /> }],
   },
   { path: getProviderAddress(':sessionId'), element: <SampleProviderPage /> },
   { path: '*', element: <NotFoundPage /> },

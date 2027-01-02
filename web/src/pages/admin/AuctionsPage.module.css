@@ -1,0 +1,17 @@
+.link {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+.price {
+  font-weight: var(--semibold);
+}
+.quiet {
+  color: var(--text-secondary);
+}
+/* A long company name goes on below, and is not cut off. */
+.details {
+  display: block;
+  white-space: normal;
+}

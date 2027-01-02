@@ -7,6 +7,8 @@ export type AuctionStage = 'live' | 'upcoming' | 'closed';
 export type LotPhoto = { src: string; alt: string };
 
 type LotSummary = {
+  /** Of the auction, such as "AUC-0012". A lot can be in another one later. */
+  id: string;
   /** Such as "LOT-0012". */
   lot: string;
   category: DeviceCategory;

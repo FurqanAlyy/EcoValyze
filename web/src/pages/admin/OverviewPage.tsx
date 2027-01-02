@@ -103,7 +103,7 @@ function getAttentionRows({
       title: overdue.count === 1 ? 'Overdue payment' : 'Overdue payments',
       detail: describePayment(overdue),
       link: 'Choose what to do',
-      to: `${addresses.recyclerPayments}?status=overdue`,
+      to: `${addresses.recyclerPayments}?tab=overdue`,
       isError: true,
     },
     {
@@ -140,7 +140,7 @@ function getAttentionRows({
       title: transfers.count === 1 ? 'Bank transfer to verify' : 'Bank transfers to verify',
       detail: describePayment(transfers),
       link: transfers.count === 1 ? 'Verify transfer' : 'Verify transfers',
-      to: `${addresses.recyclerPayments}?status=verifying`,
+      to: `${addresses.recyclerPayments}?tab=verify`,
     },
     {
       id: 'flagged',
@@ -235,7 +235,7 @@ function AuctionPart({ auction, today, clock }: AuctionPartProps) {
     <section className={styles.part}>
       <div className={styles.sectionHeader}>
         <h2 className={styles.title}>{isLive ? 'Live auction' : 'Next auction'}</h2>
-        <TextLink to={`${addresses.adminAuctions}?tab=${isLive ? 'live' : 'upcoming'}`}>
+        <TextLink to={`${addresses.adminAuctions}?tab=${isLive ? 'live' : 'scheduled'}`}>
           {isLive && auction.liveCount > 1 ? `View all ${auction.liveCount}` : 'View'}
         </TextLink>
       </div>

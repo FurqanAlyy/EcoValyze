@@ -1,0 +1,40 @@
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-l);
+}
+.box {
+  position: relative;
+  height: 112px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  cursor: crosshair;
+  /* A finger draws, and does not scroll. */
+  touch-action: none;
+}
+.invalid {
+  composes: box;
+  border-color: var(--error);
+}
+.lines {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lines path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  pointer-events: none;
+}

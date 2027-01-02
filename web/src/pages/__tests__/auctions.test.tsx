@@ -6,11 +6,11 @@ import {
   jumpToNextDrop,
   letOtherCompanyWin,
   setApprovalExpired,
-  stopAuction,
 } from '@/api/dev/demoAuctions';
 
 import { readDatabase } from '@/api/mock/database';
 
+import { stopAuction } from '../../../test/admin';
 import { openAs, people } from '../../../test/app';
 import { setPaymentOverdue } from '../../../test/payments';
 import { readSaved } from '../../../test/storage';
@@ -202,7 +202,7 @@ describe('accepting', () => {
     expect(accept).not.toHaveBeenCalled();
     await app.user.click(dialog.getByRole('button', { name: 'Accept PKR 86,000' }));
     expect(await screen.findByRole('heading', { name: 'You won this lot' })).toBeVisible();
-    expect(accept).toHaveBeenCalledWith(lot, 86000);
+    expect(accept).toHaveBeenCalledWith('AUC-0012', 86000);
   });
 
   test('a drop that the page has not seen yet accepts nothing', async () => {

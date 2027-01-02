@@ -14,7 +14,7 @@ import { TextButton } from '@/components/TextLink';
 import { useForm } from '@/hooks/useForm';
 import { useRequest } from '@/hooks/useRequest';
 import { useUploads } from '@/hooks/useUploads';
-import type { LotRecord, LotSeal } from '@/types/lot';
+import type { LotRecord, LotSeal, SealInput } from '@/types/lot';
 import { categoryLabels } from '@/utils/categories';
 import { describeHandled, messages } from '@/utils/messages';
 import { formatMoment } from '@/utils/moments';
@@ -35,7 +35,25 @@ type PanelProps = {
 /** The API has the same limit. */
 const maxPhotos = 4;
 
-export function SealPanel({ lot, onClose, onDone, onRefused }: PanelProps) {
+type SealPanelProps = Omit<PanelProps, 'lot'> & {
+  lot: Pick<
+    LotRecord,
+    'lot' | 'version' | 'deviceCount' | 'category' | 'maxDifferencePercent' | 'weightGrams'
+  >;
+  /** Another way to send it, such as for a sold lot with a broken seal. */
+  send?: (input: SealInput) => ReturnType<typeof sealLot>;
+  /** What is possible after it. */
+  next?: string;
+};
+
+export function SealPanel({
+  lot,
+  onClose,
+  onDone,
+  onRefused,
+  send = (input) => sealLot(lot.lot, input),
+  next = 'You can auction it now.',
+}: SealPanelProps) {
   const { version, deviceCount, category, maxDifferencePercent } = lot;
   const expected = lot.weightGrams;
   const getDifference = (text: string) => {
@@ -92,7 +110,7 @@ export function SealPanel({ lot, onClose, onDone, onRefused }: PanelProps) {
     });
     void sealing.run(
       () =>
-        sealLot(lot.lot, {
+        send({
           version,
           weightGrams: grams,
           sealNumber: number,
@@ -100,7 +118,7 @@ export function SealPanel({ lot, onClose, onDone, onRefused }: PanelProps) {
           note: isLarge(values.weight) ? values.note : undefined,
         }),
       (answer) => {
-        if (answer.ok) return onDone(`${lot.lot} is sealed with ${number}. You can auction it now.`);
+        if (answer.ok) return onDone(`${lot.lot} is sealed with ${number}. ${next}`);
         if (answer.error === 'network') return setError(messages.noConnection);
         // First the dialog closes, so the field can get the focus.
         flushSync(() => setIsConfirming(false));

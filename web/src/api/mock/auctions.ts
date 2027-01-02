@@ -1,39 +1,52 @@
 // Mock only. The rules of a Dutch auction, which the backend needs too.
 import type { Pkr } from '@/types/submission';
+import { getPrices, type AuctionPlan } from '@/utils/auctionPlan';
 
 import type { Database, StoredAuction, StoredCompany } from './database';
 import { atTime, getDay } from './dates';
-import { addSampleLot } from './seedWarehouse';
-import { findLot, getNextLotName, getSeal } from './warehouse';
 
 const minute = 60 * 1000;
 
-export type AuctionPhase = 'upcoming' | 'live' | 'sold' | 'stopped' | 'notSold';
+export type AuctionPhase =
+  | 'draft'
+  | 'cancelled'
+  | 'upcoming'
+  | 'live'
+  | 'sold'
+  | 'stopped'
+  | 'notSold';
 
 /** An auction starts exactly at its start, and is over exactly at its closing time. */
 export function getPhase(auction: StoredAuction, now: number): AuctionPhase {
+  if (auction.cancelled) return 'cancelled';
+  if (auction.isDraft) return 'draft';
   if (auction.sale) return 'sold';
   if (auction.stopped) return 'stopped';
   if (now >= auction.closesAt) return 'notSold';
   return now >= auction.startsAt ? 'live' : 'upcoming';
 }
 
-/** The price after that many drops. It never goes below the minimum. */
-function getStep({ startsAt, startingPrice, drop, interval, minimum }: StoredAuction, drops: number) {
-  return { price: Math.max(minimum, startingPrice - drops * drop), at: startsAt + drops * interval };
+/** Recyclers never learn about the other ones. */
+export function isPublic(auction: StoredAuction): boolean {
+  return !auction.isDraft && !auction.cancelled;
 }
 
-/** The price at a moment, the steps until then, and the next one. A drop counts from its moment on. */
-export function getPrices(auction: StoredAuction, time: number) {
-  const { startsAt, startingPrice, drop, interval, minimum, closesAt } = auction;
-  const possible = Math.ceil((startingPrice - minimum) / drop);
-  const drops = Math.min(possible, Math.max(0, Math.floor((time - startsAt) / interval)));
-  const following = getStep(auction, drops + 1);
-  return {
-    price: getStep(auction, drops).price,
-    steps: Array.from({ length: drops + 1 }, (_, index) => getStep(auction, index)),
-    next: drops < possible && following.at < closesAt ? following : undefined,
-  };
+/** The one that keeps its lot from being in another auction. A sale does that by its invoice. */
+export function findActiveAuction(
+  { auctions }: Database,
+  lot: string,
+  now: number,
+): StoredAuction | undefined {
+  return auctions.find(
+    (auction) =>
+      auction.lot === lot && ['draft', 'upcoming', 'live'].includes(getPhase(auction, now)),
+  );
+}
+
+/** Such as "AUC-0012", then "AUC-0012-2". An ID is never used again. */
+export function getNextId(prefix: string, lot: string, used: readonly { lot: string }[]): string {
+  const count = used.filter((item) => item.lot === lot).length;
+  return `${prefix}${lot.slice(3)}${count > 0 ? `-${count + 1}` : ''}`;
 }
 
 /** The next start, price drop or closing. */
@@ -58,10 +71,16 @@ export function sellLot(
 ): void {
   const { lot } = auction;
   const company = database.companies.find(({ id }) => id === companyId);
+  const invoiceId = getNextId('INV', lot, database.invoices);
   auction.sale = { companyId, price, at: now };
+  auction.version += 1;
+  auction.lastAction = undefined;
   database.invoices.push({
-    id: lot.replace('LOT', 'INV'),
+    id: invoiceId,
+    version: 1,
     lot,
+    auctionId: auction.id,
+    reference: getNextId('LOT', lot, database.invoices),
     companyId,
     buyer: toBuyer(company),
     amount: price,
@@ -70,12 +89,13 @@ export function sellLot(
     dueAt: getDueTime(now),
     payments: [],
   });
-  database.purchases.push({ lot, companyId, price, boughtAt: now });
+  database.purchases.push({ invoiceId, lot, companyId, price, boughtAt: now });
 }
 
 /** A copy, so an invoice stays as it was when the company changes its details. */
 export function toBuyer(company: StoredCompany | undefined) {
-  if (!company) return { name: 'Sample company', address: '', ntn: '' };
+  // The only sample company that buys on the demo page and has no account.
+  if (!company) return { name: 'Margalla Recycling', address: 'Lahore', ntn: '4200316-5' };
   const { name, address, city, ntn } = company;
   return { name, address: `${address}, ${city}`, ntn };
 }
@@ -84,7 +104,7 @@ export const liveSamples = ['phones50A', 'laptops20A', 'phones40B'] as const;
 type LiveSample = (typeof liveSamples)[number];
 const livePlans: Record<
   LiveSample,
-  { prices: Pick<StoredAuction, 'startingPrice' | 'drop' | 'minimum'>; every: number; open: number }
+  { prices: Pick<AuctionPlan, 'startingPrice' | 'drop' | 'minimum'>; every: number; open: number }
 > = {
   phones50A: { prices: { startingPrice: 100000, drop: 2000, minimum: 70000 }, every: 5, open: 90 },
   laptops20A: { prices: { startingPrice: 176000, drop: 4000, minimum: 120000 }, every: 10, open: 120 },
@@ -94,12 +114,14 @@ const livePlans: Record<
 /** Starts on a whole minute, so the times of the drops are exact. */
 export function createLiveAuction(
   sample: LiveSample,
-  { lot, seal }: Pick<StoredAuction, 'lot' | 'seal'>,
+  { id, lot, seal }: Pick<StoredAuction, 'id' | 'lot' | 'seal'>,
   start: number,
 ): StoredAuction {
   const { prices, every, open } = livePlans[sample];
   const startsAt = Math.floor(start / minute) * minute;
   return {
+    id,
+    version: 1,
     lot,
     seal,
     demo: sample,
@@ -108,40 +130,4 @@ export function createLiveAuction(
     interval: every * minute,
     ...prices,
   };
-}
-
-export function hasLiveAuction({ auctions }: Database, now: number): boolean {
-  return auctions.some((auction) => getPhase(auction, now) === 'live');
-}
-
-/**
- * So there is always one live, at any hour. A lot that nobody bought starts again. For a sold one
- * there is a new lot with new devices, so a sold lot is never sold again.
- */
-export function openNewAuctions(database: Database, now: number): void {
-  if (hasLiveAuction(database, now)) return;
-  liveSamples.forEach((sample) => {
-    const unsold = database.auctions.findIndex(
-      (auction) => auction.demo === sample && canStartAgain(database, auction),
-    );
-    const old = database.auctions[unsold];
-    if (old) {
-      database.auctions[unsold] = createLiveAuction(sample, old, now);
-      return;
-    }
-    const number = Number(getNextLotName(database).slice(4));
-    const { lot, seals } = addSampleLot(database, {
-      number,
-      sample,
-      sealedOn: new Date(now - 2 * 24 * 60 * minute),
-    });
-    const seal = seals[0]?.number ?? '';
-    database.auctions.push(createLiveAuction(sample, { lot, seal }, now));
-  });
-}
-
-/** Not sold, and the seal of that auction is still on the lot. */
-function canStartAgain(database: Database, { lot: name, seal, sale }: StoredAuction): boolean {
-  const lot = findLot(database, name);
-  return !sale && lot !== undefined && getSeal(lot)?.number === seal;
 }

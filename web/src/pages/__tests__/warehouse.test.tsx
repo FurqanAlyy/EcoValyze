@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import * as demo from '@/api/dev/demoWarehouse';
 import type { Database } from '@/api/mock/database';
 
+import * as admin from '../../../test/admin';
 import { changeInOtherTab, openAs, people } from '../../../test/app';
 import { readSaved } from '../../../test/storage';
 
@@ -17,7 +18,7 @@ const inAct =
     act(async () => request(...input));
 const fillLot = inAct(demo.fillLot);
 const setLotDay = inAct(demo.setLotDay);
-const startAuction = inAct(demo.startAuction);
+const startAuction = inAct(admin.startAuction);
 
 const photo = (name = 'photo.jpg') =>
   new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0])], name, { type: 'image/jpeg' });
@@ -201,7 +202,7 @@ describe('lots', () => {
     await confirm();
     expect(await screen.findByText(/LOT-0019 is sealed with S-0419/)).toBeVisible();
     await user.click(await screen.findByRole('link', { name: 'Create auction' }));
-    expect(await screen.findByText('This page is not built yet.')).toBeVisible();
+    await waitFor(() => expect(screen.getByLabelText('Lot')).toHaveValue('LOT-0019'));
     expect(router.state.location.search).toBe('?lot=LOT-0019');
   });
 

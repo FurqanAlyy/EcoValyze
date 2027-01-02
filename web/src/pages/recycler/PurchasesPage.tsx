@@ -52,7 +52,7 @@ export function PurchasesPage() {
   return (
     <PageLayout
       panel={
-        openId === null ? null : <PurchaseRecord key={openId} lot={openId} onClose={list.close} />
+        openId === null ? null : <PurchaseRecord key={openId} reference={openId} onClose={list.close} />
       }
     >
       <PageHeader
@@ -76,7 +76,7 @@ export function PurchasesPage() {
         }}
         idColumn={{ header: 'Lot', width: isBeside ? '18%' : '10%' }}
         columns={isBeside ? panelColumns : columns}
-        getId={({ lot }) => lot}
+        getId={({ reference }) => reference}
         list={list}
         response={response}
         searchPlaceholder="Lot number"

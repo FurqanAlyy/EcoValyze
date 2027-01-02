@@ -8,9 +8,12 @@ export const messages = {
   priceChanged: 'The rates or the choices changed, so the price is different now. Check it again.',
 } as const;
 
-/** Another person was first, so nothing was done. Without a name it was a customer or an agent. */
-export function describeHandled(by: string | undefined): string {
+/** Another person was first, so nothing was done. Without a name it was not an admin. */
+export function describeHandled(
+  by: string | undefined,
+  others = 'The customer or the agent',
+): string {
   return by
     ? `This was already handled by ${by}.`
-    : 'The customer or the agent changed this in the meantime. Check it again.';
+    : `${others} changed this in the meantime. Check it again.`;
 }

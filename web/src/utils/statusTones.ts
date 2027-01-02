@@ -1,7 +1,9 @@
+import type { AdminAuctionStatus } from '@/types/adminAuction';
 import type { CompanyStatus, DocumentStatus } from '@/types/company';
 import type { InvoiceStatus } from '@/types/invoice';
 import type { LotStage } from '@/types/lot';
 import type { HandoverStage } from '@/types/purchase';
+import type { ReleaseState } from '@/types/recyclerPayment';
 import type { SubmissionStatus } from '@/types/submission';
 
 /** How a status looks. `StatusLabel` always shows the text too, so colour is never the only signal. */
@@ -43,6 +45,27 @@ export const invoiceStatusTones: Record<InvoiceStatus, StatusTone> = {
   paid: 'success',
   failed: 'error',
   refused: 'error',
+  cancelled: 'neutral',
+};
+
+export const adminAuctionTones: Record<AdminAuctionStatus, StatusTone> = {
+  draft: 'neutral',
+  scheduled: 'default',
+  live: 'default',
+  sold: 'success',
+  unsold: 'warning',
+  saleCancelled: 'warning',
+  cancelled: 'neutral',
+};
+
+/** As in the design, only what an admin can do something with stands out. */
+export const releaseTones: Record<ReleaseState, StatusTone> = {
+  overdue: 'neutral',
+  notPaid: 'neutral',
+  notVerified: 'neutral',
+  sealBroken: 'warning',
+  ready: 'default',
+  collected: 'default',
   cancelled: 'neutral',
 };
 

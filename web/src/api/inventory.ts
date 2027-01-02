@@ -20,7 +20,6 @@ import { normalizeReference } from '@/utils/transferReference';
 
 import { changeAsAdmin, readAsAdmin } from './mock/admin';
 import type { Database, StoredDevice, StoredSubmission } from './mock/database';
-import { toIso } from './mock/payments';
 import { queryList } from './mock/queryList';
 import { fail, succeed } from './mock/server';
 import { settings } from './mock/settings';
@@ -31,6 +30,7 @@ import {
   compareTimes,
   createJourney,
   createReceipt,
+  findCurrentPurchase,
   findLot,
   findOpenLot,
   findSubmission,
@@ -267,7 +267,7 @@ function getLotStatuses(database: Database, now: number): Map<string, CustodySta
 /** What was saved for the device, then what happened to its whole lot, then what comes next. */
 function getHistory(database: Database, { tag, reference, lot: name }: StoredDevice): CustodyStep[] {
   const lot = findLot(database, name);
-  const collected = database.purchases.find((item) => item.lot === name)?.collected;
+  const isGone = findCurrentPurchase(database, name)?.collected !== undefined;
   const submission = findSubmission(database, reference);
   const steps: CustodyStep[] = [
     ...database.custody
@@ -295,22 +295,12 @@ function getHistory(database: Database, { tag, reference, lot: name }: StoredDev
           ]
         : []),
     ]),
-    ...(collected
-      ? [
-          {
-            title: 'Handed over to a recycler',
-            by: collected.by,
-            note: collected.vehicle,
-            at: toIso(collected.at),
-          },
-        ]
-      : []),
   ].sort((a, b) => compareTimes(a.at, b.at));
   const isSealed = lot?.seals.at(-1) !== undefined && !lot.seals.at(-1)?.opened;
   return [
     ...steps,
     ...(isSealed ? [] : [{ title: 'Weighed and sealed', note: 'When the lot is ready' }]),
-    ...(collected
+    ...(isGone
       ? []
       : [{ title: 'Handed over to a recycler', note: 'After the lot is sold and paid' }]),
   ];

@@ -2,6 +2,7 @@
 import { formatPkr } from '@/utils/formatPkr';
 import { deviceConditions, type DeviceCondition } from '@/types/auction';
 
+import { getNextId } from './auctions';
 import type { Database, StoredLot, StoredSeal } from './database';
 import { atTime, getDay } from './dates';
 import { createContents, sampleLots, type SampleLotId } from './lots';
@@ -16,6 +17,7 @@ import {
   describeCondition,
   findDevices,
   findSubmission,
+  recordHandover,
   sumWeights,
   toLotName,
   toTag,
@@ -52,7 +54,12 @@ const openLots = [
 /** Such as "S-0412" for LOT-0012, as in the designs. */
 export const toSealNumber = (lot: number) => `S-${String(400 + lot).padStart(4, '0')}`;
 
-export const toDemoLot = (lot: number) => ({ lot: toLotName(lot), seal: toSealNumber(lot) });
+/** What the first auction of a sample lot starts with. */
+export const toDemoLot = (lot: number) => ({
+  id: getNextId('AUC', toLotName(lot), []),
+  lot: toLotName(lot),
+  seal: toSealNumber(lot),
+});
 
 /** Needs the submissions, because some of these devices have one. */
 export function fillWarehouse(database: Database, now: Date): void {
@@ -61,6 +68,10 @@ export function fillWarehouse(database: Database, now: Date): void {
   );
   database.nextTag = 1 + Math.max(...warehouseDevices.map(([tag]) => tag));
   addDesignLots(database, now);
+  database.purchases.forEach((purchase) => {
+    const buyer = database.invoices.find(({ id }) => id === purchase.invoiceId)?.buyer.name ?? '';
+    if (purchase.collected) recordHandover(database, purchase.lot, purchase.collected, buyer);
+  });
 }
 
 type SampleLotPlan = { number: number; sample: SampleLotId; sealedOn: Date };

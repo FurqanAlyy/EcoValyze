@@ -2,7 +2,12 @@
 import { getDueTime } from '@/api/mock/auctions';
 import { getServerTime } from '@/api/mock/clock';
 import { updateDatabase, type AdminStamp, type Database } from '@/api/mock/database';
-import { getInvoiceStatus } from '@/api/mock/payments';
+import {
+  findWaitingTransfer,
+  getInvoiceStatus,
+  getNextTransferId,
+  settleInvoice,
+} from '@/api/mock/payments';
 import { findPickups } from '@/api/mock/pickupDay';
 import { calculatePrice, findModel, getModelName, getRates } from '@/api/mock/rates';
 import { createIban, createOffer, createPhotos } from '@/api/mock/seedSubmissions';
@@ -14,7 +19,7 @@ import {
   logAction,
   saveChange,
 } from '@/api/mock/submissions';
-import type { StoredSubmission } from '@/api/mock/database';
+import type { StoredInvoice, StoredSubmission, StoredTransfer } from '@/api/mock/database';
 import { toIsoDate } from '@/utils/pakistanTime';
 
 export type DemoAdmin = ReturnType<typeof getDemoAdmin>;
@@ -168,6 +173,10 @@ export function makeTransferOverdue(): Promise<void> {
     const invoice = findTransfer(database);
     if (!invoice) return;
     invoice.payments = [];
+    // As if the money never came. Otherwise the sale could not be cancelled.
+    database.transfers = database.transfers.filter(
+      (transfer) => transfer !== findWaitingTransfer(database, invoice),
+    );
     invoice.dueAt = Math.min(invoice.dueAt, getServerTime());
   });
 }
@@ -189,15 +198,35 @@ export function clearAttention(): Promise<void> {
       company.documents = company.documents.map((item) => ({ ...item, status: 'approved' }));
     });
     database.invoices.forEach((invoice) => {
-      const payment = invoice.payments.at(-1);
       const status = getInvoiceStatus(invoice, now);
-      if (status === 'verifying' && payment?.method === 'bank') {
-        payment.status = 'verified';
-        payment.decidedAt = now;
+      if (status === 'verifying') {
+        settleInvoice(invoice, findOrAddTransfer(database, invoice, stamp), stamp);
       }
       if (status === 'overdue') invoice.dueAt = getDueTime(now);
     });
   });
+}
+
+function findOrAddTransfer(
+  database: Database,
+  invoice: StoredInvoice,
+  stamp: AdminStamp,
+): StoredTransfer {
+  const found = findWaitingTransfer(database, invoice);
+  if (found?.amount === invoice.amount) return found;
+  const added: StoredTransfer = {
+    id: getNextTransferId(database),
+    version: 1,
+    amount: invoice.amount,
+    sender: invoice.buyer.name.toUpperCase(),
+    reference: invoice.reference,
+    bankNumber: `DEMO-${invoice.id}`,
+    receivedOn: toIsoDate(new Date(stamp.at)),
+    recorded: stamp,
+    corrections: [],
+  };
+  database.transfers.push(added);
+  return added;
 }
 
 function offerAsOther(database: Database, review: StoredSubmission, stamp: AdminStamp): void {

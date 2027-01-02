@@ -1,8 +1,16 @@
 // Mock only. The rules for invoices, payments and handover, which the backend needs too.
 import type { InvoiceStatus, PaymentDetails } from '@/types/invoice';
 import type { HandoverStage } from '@/types/purchase';
+import { normalizeReference } from '@/utils/transferReference';
 
-import type { Database, StoredInvoice, StoredPayment, StoredPurchase } from './database';
+import type {
+  AdminStamp,
+  Database,
+  StoredInvoice,
+  StoredPayment,
+  StoredPurchase,
+  StoredTransfer,
+} from './database';
 
 /** The sample account of the designs. */
 export const bankAccount = { name: 'EcoValyze, Meezan Bank', iban: 'PK00 TEST 0000 0012 3456 7890' };
@@ -67,7 +75,7 @@ export function toPaymentDetails(
     reason,
     ...(method === 'bank' && {
       transferReference: payment.transferReference,
-      receiptName: payment.receipt.name,
+      receiptName: payment.receipt?.name,
     }),
   };
 }
@@ -88,6 +96,83 @@ export function closeCardPages(invoice: StoredInvoice, now: number): void {
     payment.status = 'replaced';
     payment.decidedAt = now;
   });
+}
+
+/** Without a stamp, the company or the card provider changed it. */
+export function touchInvoice(invoice: StoredInvoice, stamp?: AdminStamp): void {
+  invoice.version += 1;
+  invoice.lastAction = stamp;
+}
+
+export const isSame = (a: string, b: string) => normalizeReference(a) === normalizeReference(b);
+
+/** None is ever removed, so an ID is never used again. */
+export function getNextTransferId({ transfers }: Database): string {
+  const numbers = transfers.map(({ id }) => Number(id.slice(3)));
+  return `BT-${String(1 + Math.max(0, ...numbers)).padStart(4, '0')}`;
+}
+
+/** Neither matched with an invoice, nor marked as money that needs a refund. */
+export function isWaiting({ invoiceId, refund }: StoredTransfer): boolean {
+  return invoiceId === undefined && refund === undefined;
+}
+
+/** Marked by an admin, or sent for a sale that was cancelled. The app only says it, and pays nothing. */
+export function needsRefund({ invoices }: Database, transfer: StoredTransfer): boolean {
+  if (transfer.invoiceId !== undefined) return false;
+  return (
+    transfer.refund !== undefined ||
+    invoices.some(
+      ({ cancelledAt, reference }) =>
+        cancelledAt !== undefined && isSame(reference, transfer.reference),
+    )
+  );
+}
+
+/** Money for this invoice that no admin has looked at yet. */
+export function findWaitingTransfer(
+  { transfers }: Database,
+  { reference }: StoredInvoice,
+): StoredTransfer | undefined {
+  return transfers.find((transfer) => isWaiting(transfer) && isSame(transfer.reference, reference));
+}
+
+/**
+ * The transfer pays the invoice. Both are saved in one change, so one transfer can never pay two
+ * invoices. Check everything before this. The backend needs one transaction that only matches an
+ * invoice that is not paid and a transfer without an invoice, and a unique index on `invoiceId`.
+ */
+export function settleInvoice(
+  invoice: StoredInvoice,
+  transfer: StoredTransfer,
+  stamp: AdminStamp,
+  note?: string,
+): void {
+  const now = new Date(stamp.at).getTime();
+  closeCardPages(invoice, now);
+  const verified = {
+    status: 'verified',
+    decidedAt: now,
+    decidedBy: stamp.adminName,
+    transferId: transfer.id,
+    note,
+  } as const;
+  const last = invoice.payments.at(-1);
+  if (last?.method === 'bank' && last.status === 'checking') {
+    Object.assign(last, verified);
+  } else {
+    invoice.payments.push({
+      attemptId: transfer.id,
+      method: 'bank',
+      transferReference: transfer.bankNumber,
+      startedAt: now,
+      ...verified,
+    });
+  }
+  touchInvoice(invoice, stamp);
+  transfer.invoiceId = invoice.id;
+  transfer.version += 1;
+  transfer.lastAction = stamp;
 }
 
 export function toIso(time: number): string {

@@ -1,5 +1,4 @@
 // Development only. Fills lots and moves them in time, to try the warehouse pages by hand.
-import { createLiveAuction } from '@/api/mock/auctions';
 import { getServerTime } from '@/api/mock/clock';
 import { updateDatabase, type Database } from '@/api/mock/database';
 import { getDay } from '@/api/mock/dates';
@@ -29,19 +28,14 @@ export type DemoWarehouse = ReturnType<typeof getDemoWarehouse>;
 export function getDemoWarehouse(database: Database) {
   const now = getServerTime();
   return {
+    // Not a sold one whose seal is broken.
     lots: database.lots
-      .filter((lot) => !getSeal(lot))
+      .filter((lot) => ['open', 'ready'].includes(getLotStage(database, lot, now)))
       .map((lot) => ({
         lot: lot.lot,
         category: lot.category,
         count: findDevices(database, lot.lot).length,
       })),
-    /** One that is sealed, and was never sold. */
-    forAuction: database.lots.findLast(
-      (lot) =>
-        getLotStage(database, lot, now) === 'sealed' &&
-        database.invoices.every((invoice) => invoice.lot !== lot.lot),
-    )?.lot,
   };
 }
 
@@ -81,15 +75,3 @@ export function setLotDay(name: string, days: number): Promise<void> {
   });
 }
 
-/** What "Create auction" will do later, with sample prices. It is live at once. */
-export function startAuction(name: string): Promise<void> {
-  return updateDatabase((database) => {
-    const now = getServerTime();
-    const lot = findLot(database, name);
-    const seal = lot && getSeal(lot);
-    if (!lot || !seal || getLotStage(database, lot, now) !== 'sealed') return;
-    const sample = lot.category === 'laptop' ? 'laptops20A' : 'phones50A';
-    const auction = { ...createLiveAuction(sample, { lot: name, seal: seal.number }, now), demo: undefined };
-    database.auctions = [...database.auctions.filter((item) => item.lot !== name), auction];
-  });
-}

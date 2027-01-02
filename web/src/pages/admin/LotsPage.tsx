@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { getLots } from '@/api/lots';
-import { addresses, getLotAddress, getNewAuctionAddress } from '@/auth/access';
+import { addresses, getAdminAuctionAddress, getLotAddress, getNewAuctionAddress } from '@/auth/access';
 import { PageLayout } from '@/components/AppLayout';
 import { ButtonLink } from '@/components/Button';
 import { Notice } from '@/components/Notice';
@@ -65,11 +65,17 @@ export function LotsPage() {
         lots={sealed}
         rules={rules}
         last="Next step"
-        renderLast={({ lot }) => (
-          <TextLink to={getNewAuctionAddress(lot)} aria-label={`Create auction, ${lot}`}>
-            Create auction
-          </TextLink>
-        )}
+        renderLast={({ lot, auctionId }) =>
+          auctionId ? (
+            <TextLink to={getAdminAuctionAddress(auctionId)} aria-label={`Open draft, ${lot}`}>
+              Open draft
+            </TextLink>
+          ) : (
+            <TextLink to={getNewAuctionAddress(lot)} aria-label={`Create auction, ${lot}`}>
+              Create auction
+            </TextLink>
+          )
+        }
       />
       <LotsSection
         title="Open lots"

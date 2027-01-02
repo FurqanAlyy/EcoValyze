@@ -36,6 +36,8 @@ export type LotRow = {
   /** Only what was really paid. */
   paid: Pkr;
   unpaid: { count: number; amount: Pkr };
+  /** The draft, scheduled or live auction of this lot. */
+  auctionId?: string;
 };
 
 export type LotRules = { lotSize: number; lotDays: number };
@@ -50,7 +52,7 @@ export type LotSeal = {
   expectedGrams: number;
   photoNames: string[];
   note?: string;
-  opened?: { by: string; at: IsoDateTime; reason: string };
+  opened?: { by: string; at: IsoDateTime; reason: string; photoName?: string };
 };
 
 export type LotRecord = LotRow &

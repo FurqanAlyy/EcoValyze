@@ -63,7 +63,7 @@ export function AuctionsPage() {
         leadingColumn={photoColumn}
         idColumn={{ header: 'Lot', width: '12%' }}
         columns={[...lotColumns, ...getColumns(stage, data?.clock)]}
-        getId={({ lot }) => lot}
+        getId={({ id }) => id}
         renderId={({ lot, stage: rowStage }) =>
           rowStage === 'live' ? (
             <Link to={getAuctionAddress(lot)} aria-label={`Open ${lot}`} className={styles.link}>

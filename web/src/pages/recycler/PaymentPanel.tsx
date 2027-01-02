@@ -70,7 +70,7 @@ export function PaymentPanel({ invoice, isConnected, reload }: PaymentPanelProps
           buttons={
             <>
               {toPurchases}
-              <DownloadLink lot={lot} kind="receipt" label="Download receipt" />
+              <DownloadLink reference={account.reference} kind="receipt" label="Download receipt" />
             </>
           }
         />

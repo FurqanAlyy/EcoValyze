@@ -13,6 +13,8 @@ export const handoverLabels: Record<HandoverStage, string> = {
 };
 
 export type PurchaseRow = {
+  /** The payment reference, such as "LOT-0012", and "LOT-0012-2" for a later sale of that lot. */
+  reference: string;
   lot: string;
   invoiceId: string;
   category: DeviceCategory;
@@ -43,6 +45,8 @@ export type PurchaseDetails = ServerMoment &
     paidAt?: IsoDateTime;
     cancelledAt?: IsoDateTime;
     collectedAt?: IsoDateTime;
+    /** It was found broken at the release, and the lot is sealed again. */
+    isSealBroken: boolean;
     disposal?: { fileName: string; sentAt: IsoDateTime };
     devices: LotDevice[];
   };
@@ -57,6 +61,7 @@ export const printableTitles: Record<PrintableKind, string> = {
 
 export type PrintableDocument = {
   kind: PrintableKind;
+  reference: string;
   lot: string;
   invoiceId: string;
   category: DeviceCategory;
@@ -70,5 +75,6 @@ export type PrintableDocument = {
   dueAt: IsoDateTime;
   status: InvoiceStatus;
   payment?: PaymentDetails;
-  collected?: { at: IsoDateTime; by: string; vehicle: string };
+  /** The signature is the path of an SVG. */
+  collected?: { at: IsoDateTime; by: string; vehicle: string; signature?: string };
 };

@@ -4,10 +4,11 @@ import type { ServerMoment } from '@/types/auction';
 import type { InvoiceStatus } from '@/types/invoice';
 import type { Overview, PaymentSummary } from '@/types/overview';
 import type { Result } from '@/types/result';
+import { getPrices } from '@/utils/auctionPlan';
 import { toIsoDate } from '@/utils/pakistanTime';
 
 import { readAsAdmin } from './mock/admin';
-import { getNextChange, getPhase, getPrices } from './mock/auctions';
+import { getNextChange, getPhase } from './mock/auctions';
 import type { Database } from './mock/database';
 import { getInvoiceStatus, getNextInvoiceChange, toIso } from './mock/payments';
 import { findPickups, windowOrder } from './mock/pickupDay';

@@ -56,6 +56,8 @@
   background: none;
 }
 .content {
+  /* So what only screen readers hear scrolls with it, and does not make the page longer. */
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;

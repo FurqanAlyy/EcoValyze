@@ -1,4 +1,4 @@
-import { useId, type SelectHTMLAttributes } from 'react';
+import { useId, type Ref, type SelectHTMLAttributes } from 'react';
 
 import { classNames } from '@/utils/classNames';
 
@@ -15,6 +15,7 @@ type SelectFieldProps = FieldTexts &
     /** Shown until something is chosen. It cannot be chosen again. */
     placeholder?: string;
     onChange: (value: string) => void;
+    ref?: Ref<HTMLSelectElement>;
   };
 
 /** The browser's own list, so the keyboard works as users expect. */

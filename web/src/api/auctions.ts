@@ -14,14 +14,13 @@ import {
 import type { ListPage, ListQuery } from '@/types/list';
 import type { Result } from '@/types/result';
 import type { Pkr } from '@/types/submission';
+import { getPrices } from '@/utils/auctionPlan';
 
 import { findCurrentCompany, getBuyerBlock } from './mock/access';
 import {
   getNextChange,
   getPhase,
-  getPrices,
-  hasLiveAuction,
-  openNewAuctions,
+  isPublic,
   sellLot,
 } from './mock/auctions';
 import { getServerTime } from './mock/clock';
@@ -51,11 +50,12 @@ export async function getAuctions(
 ): Promise<Result<ListPage<AuctionRow> & ServerMoment, 'notAllowed' | 'network'>> {
   await mockDelay(200);
   if (isOffline()) return fail('network');
-  const database = await readWithLiveAuction();
+  const database = await readDatabase();
   const company = findCurrentCompany(database);
   if (!company) return fail('notAllowed');
   const now = getServerTime();
-  const rows = [...database.auctions]
+  const rows = database.auctions
+    .filter(isPublic)
     .sort((a, b) => getOrder(a, now) - getOrder(b, now) || a.lot.localeCompare(b.lot))
     .map((auction) => toRow(database, auction, company.id, now));
   const isStage = (stage: AuctionStage) => (row: AuctionRow) => row.stage === stage;
@@ -64,7 +64,7 @@ export async function getAuctions(
     tabs: { live: isStage('live'), upcoming: isStage('upcoming'), closed: isStage('closed') },
     filters: { category: (row, value) => row.category === value },
   });
-  const changes = database.auctions.flatMap((auction) => getNextChange(auction, now) ?? []);
+  const changes = database.auctions.filter(isPublic).flatMap((auction) => getNextChange(auction, now) ?? []);
   return succeed({
     ...page,
     serverTime: toIso(now),
@@ -72,20 +72,22 @@ export async function getAuctions(
   });
 }
 
+/** `key`: the ID of an auction, or a lot for its newest one. */
 export async function getAuction(
-  lot: string,
+  key: string,
 ): Promise<Result<AuctionDetails, 'notFound' | 'notAllowed' | 'network'>> {
   await mockDelay(200);
   if (isOffline()) return fail('network');
-  const database = await readWithLiveAuction();
+  const database = await readDatabase();
   const company = findCurrentCompany(database);
   if (!company) return fail('notAllowed');
-  const auction = findAuction(database, lot);
+  const auction = findAuction(database, key);
   if (!auction) return fail('notFound');
   const now = getServerTime();
   const nextChange = getNextChange(auction, now);
   const { category, weightKg, devices, photos, custody } = getAuctionedLot(database, auction);
   return succeed({
+    id: auction.id,
     lot: auction.lot,
     category,
     deviceCount: devices.length,
@@ -105,13 +107,13 @@ export async function getAuction(
 
 /** The reference, model and condition of every device. Never anything about the customer. */
 export async function getLotDevices(
-  lot: string,
+  key: string,
 ): Promise<Result<LotDevice[], 'notFound' | 'notAllowed' | 'network'>> {
   await mockDelay();
   if (isOffline()) return fail('network');
   const database = await readDatabase();
   if (!findCurrentCompany(database)) return fail('notAllowed');
-  const auction = findAuction(database, lot);
+  const auction = findAuction(database, key);
   return auction ? succeed(getAuctionedLot(database, auction).devices) : fail('notFound');
 }
 
@@ -120,7 +122,7 @@ export async function getLotDevices(
  * after a lost answer, returns the same sale.
  */
 export async function acceptPrice(
-  lot: string,
+  key: string,
   seenPrice: Pkr,
 ): Promise<Result<AcceptAnswer, AcceptError>> {
   const token = tokenStore.read();
@@ -130,12 +132,14 @@ export async function acceptPrice(
     const now = getServerTime();
     const company = findCurrentCompany(database, token);
     if (!company) return fail('notAllowed');
-    const auction = findAuction(database, lot);
+    const auction = findAuction(database, key);
     if (!auction) return fail('notFound');
     if (auction.sale?.companyId === company.id) {
       return succeed({ status: 'won', price: auction.sale.price });
     }
     const phase = getPhase(auction, now);
+    // Neither can be found here.
+    if (phase === 'draft' || phase === 'cancelled') return fail('notFound');
     if (phase !== 'live') return fail(phaseErrors[phase]);
     const block = getBuyerBlock(database, company);
     if (block) return fail(block);
@@ -153,16 +157,16 @@ const phaseErrors = {
   sold: 'sold',
 } as const;
 
-/** Mock only. The sample always has a live auction, however long ago it was made. */
-async function readWithLiveAuction(): Promise<Database> {
-  if (!hasLiveAuction(await readDatabase(), getServerTime())) {
-    await updateDatabase((database) => openNewAuctions(database, getServerTime()));
-  }
-  return readDatabase();
+/** Only one that recyclers may know about. */
+function findAuction({ auctions }: Database, key: string): StoredAuction | undefined {
+  return (
+    auctions.find((auction) => auction.id === key && isPublic(auction)) ??
+    auctions.findLast((auction) => auction.lot === key && isPublic(auction))
+  );
 }
 
-function findAuction({ auctions }: Database, lot: string): StoredAuction | undefined {
-  return auctions.find((auction) => auction.lot === lot);
+function findInvoiceOf({ invoices }: Database, { id }: StoredAuction) {
+  return invoices.find(({ auctionId }) => auctionId === id);
 }
 
 /** When it ended, if it did. */
@@ -183,9 +187,9 @@ function toRow(
   companyId: string,
   now: number,
 ): AuctionRow {
-  const { lot, startingPrice, startsAt, closesAt, sale } = auction;
+  const { id, lot, startingPrice, startsAt, closesAt, sale } = auction;
   const { category, weightKg, photo, devices } = getAuctionedLot(database, auction);
-  const summary = { lot, category, weightKg, photo, deviceCount: devices.length };
+  const summary = { id, lot, category, weightKg, photo, deviceCount: devices.length };
   const phase = getPhase(auction, now);
   if (phase === 'upcoming') {
     return { ...summary, stage: 'upcoming', startingPrice, startsAt: toIso(startsAt) };
@@ -200,9 +204,7 @@ function toRow(
       closesAt: toIso(closesAt),
     };
   }
-  const wasCancelled = database.invoices.some(
-    (invoice) => invoice.lot === lot && invoice.cancelledAt !== undefined,
-  );
+  const wasCancelled = findInvoiceOf(database, auction)?.cancelledAt !== undefined;
   const ownResult = wasCancelled ? 'saleCancelled' : 'boughtByYou';
   return {
     ...summary,
@@ -222,7 +224,7 @@ function toState(
   const { sale, stopped } = auction;
   const endedAt = toIso(getEnd(auction));
   if (sale?.companyId === companyId) {
-    const invoice = database.invoices.find(({ lot }) => lot === auction.lot);
+    const invoice = findInvoiceOf(database, auction);
     return {
       status: 'won',
       price: sale.price,
@@ -233,7 +235,7 @@ function toState(
         payBy: toIso(invoice?.dueAt ?? sale.at),
         payTo: bankAccount.name,
         iban: bankAccount.iban,
-        reference: auction.lot,
+        reference: invoice?.reference ?? auction.lot,
       },
     };
   }

@@ -6,6 +6,7 @@ import type {
   FileDetails,
   NotificationSettings,
 } from '@/types/company';
+import type { AuctionPlan } from '@/utils/auctionPlan';
 import type { VisitOutcome } from '@/types/adminPickup';
 import type { DeviceCondition } from '@/types/auction';
 import type { DamageId } from '@/types/adminSubmission';
@@ -14,6 +15,7 @@ import type {
   Declined,
   DeviceCategory,
   DeviceModel,
+  IsoDate,
   IsoDateTime,
   Offer,
   Payment,
@@ -64,28 +66,45 @@ export type StoredCompany = {
   registrationId?: string;
 };
 
-/** Times are in milliseconds, for working out the price. */
-export type StoredAuction = {
+/** Records that admins change. An action sends the version it saw. */
+type Versioned = {
+  /** One higher after every change. */
+  version: number;
+  /** Only when the last change was made by an admin. */
+  lastAction?: AdminStamp;
+};
+
+/**
+ * A lot can be in several auctions after each other, each with its own ID. The minimum in the plan is
+ * secret: it must never be in an answer to a recycler.
+ */
+export type StoredAuction = AuctionPlan & Versioned & {
+  /** Such as "AUC-0012", and "AUC-0012-2" for the second one of that lot. */
+  id: string;
   lot: string;
   /** The number of the seal on the lot. Its devices, weight and dates come from the lot. */
   seal: string;
   /** One of the three that are always there. */
   demo?: 'phones50A' | 'laptops20A' | 'phones40B';
-  startsAt: number;
-  closesAt: number;
-  startingPrice: Pkr;
-  drop: Pkr;
-  /** The time between two drops. */
-  interval: number;
-  /** Secret. It must never be in an answer to a recycler. */
-  minimum: Pkr;
+  /** Saved, and not scheduled. No recycler sees it. */
+  isDraft?: boolean;
+  /** Before it started. No recycler sees it any more. */
+  cancelled?: AdminStamp;
   sale?: { companyId: string; price: Pkr; at: number };
-  stopped?: { reason: string; at: number };
+  /** Recyclers see the reason, and not who wrote it. */
+  stopped?: { reason: string; at: number; by: string };
 };
 
-export type StoredInvoice = {
+export type StoredInvoice = Versioned & {
+  /** Such as "INV-0012", and "INV-0012-2" for the second sale of that lot. */
   id: string;
   lot: string;
+  auctionId: string;
+  /**
+   * What the company writes on its transfer: "LOT-0012", and "LOT-0012-2" for the second sale. So
+   * late money for a cancelled sale is never taken for the next one. Each sale has another one.
+   */
+  reference: string;
   companyId: string;
   /** As it was when the lot was sold. */
   buyer: { name: string; address: string; ntn: string };
@@ -95,6 +114,7 @@ export type StoredInvoice = {
   firstDueAt: number;
   dueAt: number;
   cancelledAt?: number;
+  cancelledBy?: string;
   /** Every try, the last one at the end. The state of the invoice is worked out from them. */
   payments: StoredPayment[];
 };
@@ -119,16 +139,60 @@ export type StoredPayment = {
       method: 'bank';
       status: 'checking' | 'verified' | 'refused';
       transferReference: string;
-      receipt: FileDetails;
+      /** Missing when the money arrived before the company sent the details. */
+      receipt?: FileDetails;
+      /** Who verified or refused it. */
+      decidedBy?: string;
+      /** The bank transfer that paid it. */
+      transferId?: string;
+      /** Why it was accepted although something differed. */
+      note?: string;
     }
 );
 
+/** What the bank statement says. */
+export type TransferFacts = {
+  amount: Pkr;
+  sender: string;
+  reference: string;
+  /** The transaction number of the bank. Each one is there once. */
+  bankNumber: string;
+  receivedOn: IsoDate;
+};
+
+/** Money on the bank account of EcoValyze. An admin writes it down, and the app moves no money. */
+export type StoredTransfer = TransferFacts & Versioned & {
+  /** Such as "BT-0001". */
+  id: string;
+  recorded: AdminStamp;
+  /** What it said before each correction. */
+  corrections: (AdminStamp & { before: TransferFacts })[];
+  /** The one invoice that it paid. It is saved together with the payment. */
+  invoiceId?: string;
+  /** An admin decided that it belongs to no invoice. */
+  refund?: AdminStamp & { reason: string };
+};
+
+/** Each one belongs to one invoice. */
 export type StoredPurchase = {
+  invoiceId: string;
   lot: string;
   companyId: string;
   price: Pkr;
   boughtAt: number;
-  collected?: { at: number; by: string; vehicle: string };
+  /** Only when the lot was sealed again after the sale, because its seal was broken. */
+  seal?: string;
+  collected?: {
+    /** The day that the lot left. */
+    at: number;
+    by: string;
+    vehicle: string;
+    /** The seal that was intact then. */
+    seal: string;
+    /** The line that the collector drew, as the path of an SVG. Older ones are on paper. */
+    signature?: string;
+    recorded: AdminStamp;
+  };
   /** The document of the company. Only its name, type and size are kept. */
   disposal?: { file: FileDetails; at: number };
 };
@@ -211,7 +275,8 @@ export type StoredSeal = AdminStamp & {
   expectedGrams: number;
   photos: FileDetails[];
   note?: string;
-  opened?: AdminStamp & { reason: string };
+  /** With a photo when it was found broken at the release. */
+  opened?: AdminStamp & { reason: string; photo?: FileDetails };
 };
 
 export type StoredDevice = {
@@ -265,6 +330,7 @@ export type Database = {
   uploads: { id: string; file: FileDetails }[];
   auctions: StoredAuction[];
   invoices: StoredInvoice[];
+  transfers: StoredTransfer[];
   purchases: StoredPurchase[];
   submissions: StoredSubmission[];
   visits: StoredVisit[];
@@ -342,6 +408,7 @@ function isDatabase(saved: unknown): saved is Database {
     'uploads',
     'auctions',
     'invoices',
+    'transfers',
     'purchases',
     'submissions',
     'visits',

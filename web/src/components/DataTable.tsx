@@ -45,6 +45,8 @@ type DataTableProps<Row> = {
   columns: readonly Column<Row>[];
   /** The reference of a row. The first column opens the row with it. */
   getId: (row: Row) => string;
+  /** Shown in the first column, when the reference is not what people know the row by. */
+  getName?: (row: Row) => string;
   /** A column before the reference, such as a photo. */
   leadingColumn?: Column<Row>;
   /** Shows the reference in another way than a button that opens the panel. */
@@ -72,6 +74,7 @@ export function DataTable<Row>({
   noun,
   columns,
   getId,
+  getName = getId,
   leadingColumn,
   renderId,
   idColumn,
@@ -146,12 +149,12 @@ export function DataTable<Row>({
                     <button
                       type="button"
                       id={getOpenerId(id)}
-                      aria-label={`Open ${id}`}
+                      aria-label={`Open ${getName(row)}`}
                       aria-expanded={id === openId}
                       onClick={() => list.open(id)}
                       className={styles.open}
                     >
-                      {id}
+                      {getName(row)}
                     </button>
                   )}
                 </td>

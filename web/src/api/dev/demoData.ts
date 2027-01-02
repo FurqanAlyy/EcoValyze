@@ -1,6 +1,6 @@
 // Development only. It does what the admin pages will do later, to try every state by hand.
 import { getDemoAdmin } from './demoAdmin';
-import { getLiveAuctions } from './demoAuctions';
+import { getLiveAuctions, getScheduledAuctions } from './demoAuctions';
 import { getDemoInvoices } from './demoPayments';
 import { getDemoWarehouse } from './demoWarehouse';
 import { endSessions, getBuyerBlock } from '@/api/mock/access';
@@ -17,6 +17,7 @@ export async function getDemoData() {
     admin: getDemoAdmin(database),
     warehouse: getDemoWarehouse(database),
     liveAuctions: getLiveAuctions(database),
+    scheduledAuctions: getScheduledAuctions(database),
     invoices: getDemoInvoices(database),
     holdsCardConfirmations,
     companies: companies.map((company) => {

@@ -18,6 +18,7 @@ import {
   getNextInvoiceChange,
   toIso,
   toPaymentDetails,
+  touchInvoice,
 } from './mock/payments';
 import { fail, isOffline, mockDelay, succeed } from './mock/server';
 import { getAuctionedLot } from './mock/warehouse';
@@ -36,12 +37,12 @@ export async function getInvoice(id: string): Promise<Result<InvoiceDetails, Rea
   const account = findCurrentAccount(database);
   if (!company || !account) return fail('notAllowed');
   const invoice = findInvoice(database, company.id, (item) => item.id === id);
-  const auction = database.auctions.find(({ lot }) => lot === invoice?.lot);
-  const purchase = database.purchases.find(({ lot }) => lot === invoice?.lot);
+  const auction = database.auctions.find((item) => item.id === invoice?.auctionId);
+  const purchase = database.purchases.find(({ invoiceId }) => invoiceId === invoice?.id);
   if (!invoice || !auction || !purchase) return fail('notFound');
 
   const now = getServerTime();
-  const { lot, amount, buyer, issuedAt, dueAt, firstDueAt, cancelledAt, payments } = invoice;
+  const { lot, reference, amount, buyer, issuedAt, dueAt, firstDueAt, cancelledAt, payments } = invoice;
   const { category, weightKg, devices } = getAuctionedLot(database, auction);
   const last = payments.at(-1);
   const nextChange = getNextInvoiceChange(invoice, now);
@@ -60,7 +61,7 @@ export async function getInvoice(id: string): Promise<Result<InvoiceDetails, Rea
     status: getInvoiceStatus(invoice, now),
     handover: getHandover(invoice, purchase, now),
     cancelledAt: cancelledAt === undefined ? undefined : toIso(cancelledAt),
-    account: { ...bankAccount, reference: lot },
+    account: { ...bankAccount, reference },
     lastAttemptId: last?.attemptId,
     payment: toPaymentDetails(invoice, now),
     cardPage:
@@ -138,6 +139,7 @@ export async function sendTransfer(
       receipt: upload.file,
       startedAt: now,
     });
+    touchInvoice(invoice);
     database.uploads = database.uploads.filter((item) => item !== upload);
     return succeed(undefined);
   });
@@ -156,11 +158,17 @@ function getPaymentProblem(
 
 /** In any company's payment. Only a refused transfer of the same invoice can be sent again. */
 function isReferenceUsed(
-  { invoices }: Database,
+  { invoices, transfers }: Database,
   invoice: StoredInvoice,
   transferReference: string,
 ): boolean {
   const wanted = normalizeReference(transferReference);
+  // The admin may have accepted one with another number than the company wrote.
+  const isPaidWith = transfers.some(
+    ({ bankNumber, invoiceId }) =>
+      invoiceId !== undefined && normalizeReference(bankNumber) === wanted,
+  );
+  if (isPaidWith) return true;
   return invoices.some((item) =>
     item.payments.some(
       (payment) =>

@@ -1,12 +1,8 @@
 import { acceptPrice, getAuction, getAuctions } from '@/api/auctions';
 import { getMyCompany } from '@/api/company';
 import {
-  cancelSale,
   confirmCard,
-  decideTransfer,
-  extendDeadline,
   makeOverdue,
-  releaseLot,
   setHoldsCardConfirmations,
 } from '@/api/dev/demoPayments';
 import { closeCardPayment, getInvoice, sendTransfer, startCardPayment } from '@/api/invoices';
@@ -21,6 +17,12 @@ import { finishCheckout, getCheckout, type CheckoutOutcome } from '@/api/sampleP
 import { uploadDocument } from '@/api/uploads';
 import { tokenStore } from '@/auth/tokenStore';
 
+import {
+  cancelSale,
+  decideTransfer,
+  extendDeadline,
+  releaseLot,
+} from '../../../test/admin';
 import { files } from '../../../test/app';
 import { readSaved } from '../../../test/storage';
 
@@ -143,7 +145,7 @@ describe('states', () => {
     expect(await read()).toMatchObject({ status: 'due', cardWasCancelled: true, payment: undefined });
   });
 
-  test('extended by two days, and the first deadline is kept', async () => {
+  test('extended to the first day that can be chosen, and the first deadline is kept', async () => {
     mockNow = dueAt;
     await extendDeadline(id);
     expect(await read()).toMatchObject({

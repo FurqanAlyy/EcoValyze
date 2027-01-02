@@ -1,13 +1,15 @@
 // Mock only. The rules for devices and lots in the warehouse, which the backend needs too.
 import { deviceConditions, type DeviceCondition, type LotDevice } from '@/types/auction';
 import type { Erasure } from '@/types/inventory';
-import type { LotStage } from '@/types/lot';
+import type { LotStage, UsedSeal } from '@/types/lot';
+import type { Result } from '@/types/result';
 import type { DeviceCategory, IsoDateTime, Pkr } from '@/types/submission';
 import { startOfPakistanDay, toIsoDate } from '@/utils/pakistanTime';
+import { isPhoto } from '@/utils/files';
 import { formatPkr } from '@/utils/formatPkr';
 import { normalizeReference } from '@/utils/transferReference';
 
-import { getPhase } from './auctions';
+import { findActiveAuction, getPhase } from './auctions';
 import type {
   AdminStamp,
   Database,
@@ -15,10 +17,12 @@ import type {
   StoredCustody,
   StoredDevice,
   StoredLot,
+  StoredPurchase,
   StoredSeal,
   StoredSubmission,
 } from './database';
 import { defaultPhotos, getLotPhoto, lotPhotos } from './lots';
+import { fail, succeed } from './server';
 import { settings } from './settings';
 import { getAgreedPrice, getDeviceName, getVerifiedAt } from './submissions';
 
@@ -63,23 +67,36 @@ export function getNextMidnight(now: number): number {
   return startOfPakistanDay(new Date(now)).getTime() + day;
 }
 
-/** Never saved. It follows from the devices, the days, the seal and the auction. */
+/** The purchase of a lot that is sold. Undefined again after that sale was cancelled. */
+export function findCurrentPurchase(
+  { invoices, purchases }: Database,
+  lot: string,
+): StoredPurchase | undefined {
+  const invoice = invoices.find((item) => item.lot === lot && item.cancelledAt === undefined);
+  return invoice && purchases.find(({ invoiceId }) => invoiceId === invoice.id);
+}
+
+/** Found broken when the company came for the lot. It cannot leave before it is sealed again. */
+export function isSealBroken(database: Database, { lot: name, collected }: StoredPurchase): boolean {
+  const lot = findLot(database, name);
+  return !collected && findCurrentPurchase(database, name) !== undefined && !(lot && getSeal(lot));
+}
+
+/** Never saved. It follows from the devices, the days, the seal, the auction and the sale. */
 export function getLotStage(database: Database, lot: StoredLot, now: number): LotStage {
-  const seal = getSeal(lot);
-  if (!seal) {
+  // First, because a sold lot stays sold while its seal is broken.
+  const purchase = findCurrentPurchase(database, lot.lot);
+  if (purchase) return purchase.collected ? 'handedOver' : 'sold';
+  if (!getSeal(lot)) {
     const count = findDevices(database, lot.lot).length;
     if (count === 0) return 'open';
     const isFull = count >= settings.lotSize;
     return isFull || getLotDays(lot, now) >= settings.lotDays ? 'ready' : 'open';
   }
-  const auction = database.auctions.find((item) => item.lot === lot.lot && item.seal === seal.number);
+  const auction = findActiveAuction(database, lot.lot, now);
   const phase = auction && getPhase(auction, now);
   if (phase === 'upcoming') return 'scheduled';
-  if (phase === 'live') return 'live';
-  const invoice = database.invoices.findLast((item) => item.lot === lot.lot);
-  if (phase !== 'sold' || invoice?.cancelledAt !== undefined) return 'sealed';
-  const purchase = database.purchases.find((item) => item.lot === lot.lot);
-  return purchase?.collected ? 'handedOver' : 'sold';
+  return phase === 'live' ? 'live' : 'sealed';
 }
 
 /** The lot that takes the next device of this kind. Undefined when a new one has to start. */
@@ -248,6 +265,48 @@ export function needsWeightNote(measured: number, expected: number): boolean {
   return Math.abs(measured - expected) * 100 > expected * settings.sealDifferencePercent;
 }
 
+export type NewSeal = {
+  weightGrams: number;
+  sealNumber: string;
+  uploadIds: readonly string[];
+  note?: string;
+};
+type SealProblem = 'weightInvalid' | 'sealMissing' | 'photoMissing' | 'noteMissing';
+
+/**
+ * Weighs and seals, with the same rules for a new lot and for one whose seal was broken. Check first
+ * that the lot may be sealed.
+ */
+export function addSeal(
+  database: Database,
+  lot: StoredLot,
+  { weightGrams, sealNumber, uploadIds, note }: NewSeal,
+  stamp: AdminStamp,
+): Result<undefined, SealProblem> | UsedSeal {
+  if (!Number.isInteger(weightGrams) || weightGrams <= 0) return fail('weightInvalid');
+  if (!normalizeReference(sealNumber)) return fail('sealMissing');
+  const used = findUsedSeal(database, sealNumber);
+  if (used) return { ok: false, error: 'sealUsed', lot: used.lot };
+  const photos = database.uploads
+    .filter(({ id, file }) => uploadIds.includes(id) && isPhoto(file))
+    .slice(0, settings.sealPhotos);
+  if (photos.length === 0) return fail('photoMissing');
+  const expectedGrams = sumWeights(findDevices(database, lot.lot));
+  const written = note?.trim() || undefined;
+  if (needsWeightNote(weightGrams, expectedGrams) && !written) return fail('noteMissing');
+  lot.seals.push({
+    ...stamp,
+    number: sealNumber.trim().toUpperCase(),
+    weightGrams,
+    expectedGrams,
+    photos: photos.map(({ file }) => file),
+    note: written,
+  });
+  touchLot(lot, stamp);
+  database.uploads = database.uploads.filter((item) => !photos.includes(item));
+  return succeed(undefined);
+}
+
 /** A seal number stays used after that seal was opened. */
 export function findUsedSeal({ lots }: Database, sealNumber: string): StoredLot | undefined {
   const wanted = normalizeReference(sealNumber);
@@ -260,7 +319,10 @@ export function findUsedSeal({ lots }: Database, sealNumber: string): StoredLot 
  * What a recycler may know about a lot, as it was sealed for that auction. It is built field by
  * field: never a customer, what they were paid, or who works at the warehouse.
  */
-export function getAuctionedLot(database: Database, { lot: name, seal: number }: StoredAuction) {
+export function getAuctionedLot(
+  database: Database,
+  { lot: name, seal: number }: Pick<StoredAuction, 'lot' | 'seal'>,
+) {
   const lot = findLot(database, name);
   const seal = lot?.seals.find((item) => item.number === number);
   if (!lot || !seal) throw new Error(`${name} has no seal ${number}.`);
@@ -302,6 +364,25 @@ export function compareTimes(a: IsoDateTime, b: IsoDateTime): number {
 
 function toPakistanDate(at: IsoDateTime) {
   return toIsoDate(new Date(at));
+}
+
+/** Every device of the lot leaves with the recycler. */
+export function recordHandover(
+  database: Database,
+  lot: string,
+  { at, by, vehicle, seal, recorded }: NonNullable<StoredPurchase['collected']>,
+  buyer: string,
+): void {
+  addCustody(
+    database,
+    ...findDevices(database, lot).map(({ tag }) => ({
+      tag,
+      at: new Date(at).toISOString(),
+      by,
+      title: 'Handed over to a recycler',
+      note: `${buyer}, ${vehicle}, seal ${seal} intact, recorded by ${recorded.adminName}`,
+    })),
+  );
 }
 
 /** An admin did something with the lot. */

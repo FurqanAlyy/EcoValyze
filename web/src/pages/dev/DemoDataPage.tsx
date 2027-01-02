@@ -28,7 +28,7 @@ import styles from './DemoDataPage.module.css';
 import { PaymentTools } from './PaymentTools';
 import { WarehouseTools } from './WarehouseTools';
 
-/** Does what the admin pages will do later. Other tabs follow at once. */
+/** Moves the sample data into states that take time, or other people, to reach. Other tabs follow. */
 export function DemoDataPage() {
   const [data, setData] = useState<DemoData>();
   const [note, setNote] = useState<string>();
@@ -65,7 +65,7 @@ export function DemoDataPage() {
       {note ? <Notice tone="success">{note}</Notice> : null}
       <AdminTools state={data.admin} />
       <WarehouseTools {...data.warehouse} />
-      <AuctionTools auctions={data.liveAuctions} />
+      <AuctionTools auctions={data.liveAuctions} scheduled={data.scheduledAuctions} />
       <PaymentTools invoices={data.invoices} holdsConfirmations={data.holdsCardConfirmations} />
       <section className={styles.section}>
         <h2 className={styles.title}>Companies</h2>

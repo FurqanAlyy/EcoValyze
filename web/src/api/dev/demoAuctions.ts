@@ -2,7 +2,6 @@
 import {
   createLiveAuction,
   getPhase,
-  getPrices,
   liveSamples,
   sellLot,
 } from '@/api/mock/auctions';
@@ -11,7 +10,8 @@ import { updateDatabase, type Database, type StoredAuction } from '@/api/mock/da
 import { getDay } from '@/api/mock/dates';
 import { toDemoLot } from '@/api/mock/seedWarehouse';
 import { findLot } from '@/api/mock/warehouse';
-import type { Pkr } from '@/types/submission';
+import type { IsoDateTime, Pkr } from '@/types/submission';
+import { getPrices } from '@/utils/auctionPlan';
 
 /** Margalla Recycling. It has no account, so for every recycler it is another company. */
 const otherCompanyId = 'REC-0014';
@@ -29,8 +29,31 @@ export function getLiveAuctions({ auctions }: Database): LiveAuction[] {
     });
 }
 
-/** LOT-0012 to LOT-0014 start as in the designs, and their sales are removed. */
-export function restartLiveAuctions(): Promise<void> {
+export type ScheduledAuction = { id: string; lot: string; startsAt: IsoDateTime };
+
+export function getScheduledAuctions({ auctions }: Database): ScheduledAuction[] {
+  const now = getServerTime();
+  return auctions
+    .filter((auction) => getPhase(auction, now) === 'upcoming')
+    .map(({ id, lot, startsAt }) => ({ id, lot, startsAt: new Date(startsAt).toISOString() }));
+}
+
+/** As if its time had come. It stays open for as long as it was planned. */
+export function startScheduled(id: string): Promise<void> {
+  return updateDatabase(({ auctions }) => {
+    const now = getServerTime();
+    const auction = auctions.find((item) => item.id === id);
+    if (!auction || getPhase(auction, now) !== 'upcoming') return;
+    auction.closesAt += now - auction.startsAt;
+    auction.startsAt = now;
+  });
+}
+
+/**
+ * LOT-0012 to LOT-0014 start as in the designs. Everything that happened to them is removed: their
+ * other auctions, sales, transfers and handovers. Only a tool for development may do that.
+ */
+export function startSampleAuctions(): Promise<void> {
   return updateDatabase((database) => {
     const names = liveSamples.map((_, index) => toDemoLot(12 + index));
     const isOther = ({ lot }: { lot: string }) => names.every((item) => item.lot !== lot);
@@ -46,6 +69,18 @@ export function restartLiveAuctions(): Promise<void> {
       ...liveSamples.map((sample, index) => createLiveAuction(sample, toDemoLot(12 + index), start)),
       ...database.auctions.filter(isOther),
     ];
+    const removed = new Set(
+      database.invoices.filter((invoice) => !isOther(invoice)).map(({ id }) => id),
+    );
+    const tags = new Set(
+      database.devices.filter((device) => !isOther(device)).map(({ tag }) => tag),
+    );
+    database.transfers = database.transfers.filter(
+      ({ invoiceId }) => !invoiceId || !removed.has(invoiceId),
+    );
+    database.custody = database.custody.filter(
+      ({ tag, title }) => !(tags.has(tag) && title === 'Handed over to a recycler'),
+    );
     database.invoices = database.invoices.filter(isOther);
     database.purchases = database.purchases.filter(isOther);
   });
@@ -68,17 +103,11 @@ export function closeNow(lot: string): Promise<void> {
   });
 }
 
-export function stopAuction(lot: string, reason: string): Promise<void> {
-  return changeLive(lot, (auction, now) => {
-    auction.stopped = { reason, at: now };
-  });
-}
-
 export function letOtherCompanyWin(lot: string): Promise<void> {
   return updateDatabase((database) => {
     const now = getServerTime();
-    const auction = database.auctions.find((item) => item.lot === lot);
-    if (!auction || getPhase(auction, now) !== 'live') return;
+    const auction = findLive(database, lot, now);
+    if (!auction) return;
     sellLot(database, auction, otherCompanyId, getPrices(auction, now).price, now);
   });
 }
@@ -98,9 +127,13 @@ function changeLive(
   lot: string,
   change: (auction: StoredAuction, now: number) => void,
 ): Promise<void> {
-  return updateDatabase(({ auctions }) => {
+  return updateDatabase((database) => {
     const now = getServerTime();
-    const auction = auctions.find((item) => item.lot === lot);
-    if (auction && getPhase(auction, now) === 'live') change(auction, now);
+    const auction = findLive(database, lot, now);
+    if (auction) change(auction, now);
   });
+}
+
+function findLive({ auctions }: Database, lot: string, now: number): StoredAuction | undefined {
+  return auctions.find((item) => item.lot === lot && getPhase(item, now) === 'live');
 }
