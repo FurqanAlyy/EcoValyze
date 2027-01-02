@@ -51,6 +51,16 @@
 .table .right {
   text-align: right;
 }
+.table .center {
+  padding: 0;
+  text-align: center;
+}
+.rows40 {
+  --row-height: 40px;
+}
+.rows44 {
+  --row-height: 44px;
+}
 /* As in the designs, a column after an amount starts a little further on. */
 .table .right + :not(.right) {
   padding-left: var(--space-l);

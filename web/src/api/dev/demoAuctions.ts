@@ -14,7 +14,6 @@ import type { Pkr } from '@/types/submission';
 /** Margalla Recycling. It has no account, so for every recycler it is another company. */
 const otherCompanyId = 'REC-0014';
 const minute = 60 * 1000;
-const day = 24 * 60 * minute;
 
 export type LiveAuction = { lot: string; price: Pkr; hasNextDrop: boolean };
 
@@ -85,18 +84,6 @@ export function setApprovalExpired(companyId: string, expired: boolean): Promise
       .forEach((document) => {
         document.expiresOn = getDay(new Date(getServerTime()), expired ? -1 : 365);
       });
-  });
-}
-
-/** Changes the company's newest invoice. */
-export function setPaymentOverdue(companyId: string, overdue: boolean): Promise<void> {
-  return updateDatabase(({ invoices }) => {
-    const [newest] = invoices
-      .filter((invoice) => invoice.companyId === companyId)
-      .sort((a, b) => b.issuedAt - a.issuedAt);
-    if (!newest) return;
-    newest.status = overdue ? 'due' : 'paid';
-    if (overdue) newest.dueAt = getServerTime() - day;
   });
 }
 

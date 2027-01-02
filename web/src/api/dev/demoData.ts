@@ -1,5 +1,6 @@
 // Development only. It does what the admin pages will do later, to try every state by hand.
 import { getLiveAuctions } from './demoAuctions';
+import { getDemoInvoices } from './demoPayments';
 import { endSessions, getBuyerBlock } from '@/api/mock/access';
 import { readDatabase, resetDatabase, updateDatabase } from '@/api/mock/database';
 import { getDay } from '@/api/mock/dates';
@@ -9,14 +10,15 @@ export type DemoData = Awaited<ReturnType<typeof getDemoData>>;
 
 export async function getDemoData() {
   const database = await readDatabase();
-  const { accounts, companies, resets, invoices } = database;
+  const { accounts, companies, resets, holdsCardConfirmations = false } = database;
   return {
     liveAuctions: getLiveAuctions(database),
+    invoices: getDemoInvoices(database),
+    holdsCardConfirmations,
     companies: companies.map((company) => {
       const { id, name, status, documents } = company;
       const block = status === 'approved' ? getBuyerBlock(database, company) : undefined;
-      const hasInvoice = invoices.some(({ companyId }) => companyId === id);
-      return { id, name, status, documents, block, hasInvoice };
+      return { id, name, status, documents, block };
     }),
     accounts: accounts.map(({ id, fullName, email, role, suspended = false }) => ({
       id,

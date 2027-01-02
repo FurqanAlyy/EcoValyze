@@ -29,3 +29,16 @@ export function checkCompanyPhone(value: string): FieldError {
   const isPhone = digits.startsWith('03') ? digits.length === 11 : /^0[1-9]\d{8,9}$/.test(digits);
   return isPhone ? undefined : 'Enter the full number with its code, such as 042 00000000.';
 }
+
+/** Such as "7 Band Road, Lahore". The city is after the last comma. */
+export function splitAddress(value: string): { address: string; city: string } {
+  const comma = value.lastIndexOf(',');
+  return { address: value.slice(0, comma).trim(), city: value.slice(comma + 1).trim() };
+}
+
+export function checkAddressWithCity(value: string): FieldError {
+  const { address, city } = splitAddress(value);
+  return value.includes(',') && address && city
+    ? undefined
+    : 'Enter the address and then the city, such as 7 Band Road, Lahore.';
+}

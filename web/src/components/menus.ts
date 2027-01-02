@@ -3,7 +3,13 @@ import type { User, UserRole } from '@/types/auth';
 
 import type { IconName } from './Icon';
 
-type MenuItem = { label: string; icon: IconName; path: string };
+type MenuItem = {
+  label: string;
+  icon: IconName;
+  path: string;
+  /** Other pages that belong to this item, such as an invoice. */
+  alsoFor?: string;
+};
 type MenuGroup = { title?: string; items: readonly MenuItem[] };
 
 export const adminMenu: readonly MenuGroup[] = [
@@ -65,7 +71,12 @@ export function getMenu({ role, company }: User): readonly MenuGroup[] {
     {
       items: [
         auctions,
-        { label: 'Purchases', icon: 'receipt', path: addresses.purchases },
+        {
+          label: 'Purchases',
+          icon: 'receipt',
+          path: addresses.purchases,
+          alsoFor: addresses.invoices,
+        },
         { label: 'Company profile', icon: 'company', path: addresses.company },
       ],
     },

@@ -1,11 +1,12 @@
 import type { Ref, ReactNode } from 'react';
 
-import { addresses, getCardAddress, getTransferAddress } from '@/auth/access';
+import { addresses, getInvoiceAddress } from '@/auth/access';
 import { ButtonLink } from '@/components/Button';
 import { DetailList } from '@/components/DetailList';
 import { Notice } from '@/components/Notice';
 import { StatusLabel } from '@/components/StatusLabel';
 import type { AuctionState, LotPayment } from '@/types/auction';
+import { isPayable } from '@/types/invoice';
 import type { Pkr } from '@/types/submission';
 import { classNames } from '@/utils/classNames';
 import { formatPkr } from '@/utils/formatPkr';
@@ -18,14 +19,20 @@ import styles from './AuctionPage.module.css';
 
 type Ended = Exclude<AuctionState, { status: 'live' }>;
 
-/** Also read out by screen readers when the auction ends. */
-export const endTitles: Partial<Record<AuctionState['status'], (lot: string) => string>> = {
+const endTitles: Partial<Record<AuctionState['status'], (lot: string) => string>> = {
   upcoming: () => 'This auction has not started yet',
   won: () => 'You won this lot',
   lost: () => 'Another company accepted first',
   notSold: (lot) => `${lot} was not sold`,
   stopped: (lot) => `${lot} was not sold`,
 };
+
+/** Also read out by screen readers when the auction ends. */
+export function getEndTitle(state: AuctionState, lot: string): string | undefined {
+  return state.status === 'won' && state.payment.status === 'cancelled'
+    ? 'You no longer have this lot'
+    : endTitles[state.status]?.(lot);
+}
 
 type EndedStateProps = {
   auction: LoadedAuction;
@@ -41,7 +48,7 @@ export function EndedState({ auction, state, headingRef }: EndedStateProps) {
     <div className={styles.state}>
       <div ref={headingRef} tabIndex={-1} className={styles.heading}>
         {label}
-        <h2 className={styles.title}>{endTitles[state.status]?.(lot)}</h2>
+        <h2 className={styles.title}>{getEndTitle(state, lot)}</h2>
       </div>
       {content}
     </div>
@@ -53,6 +60,18 @@ export function EndedState({ auction, state, headingRef }: EndedStateProps) {
   );
   const ended = <StatusLabel label="Auction ended" tone="neutral" icon="alert" />;
 
+  if (state.status === 'won' && state.payment.status === 'cancelled') {
+    return frame(
+      <StatusLabel label="Sale cancelled" tone="error" icon="alert" />,
+      <>
+        <p>
+          {formatPkr(state.price)} did not arrive by the deadline, so EcoValyze cancelled the sale.
+          You owe nothing for {lot}.
+        </p>
+        {otherAuctions}
+      </>,
+    );
+  }
   if (state.status === 'won') {
     return (
       <>
@@ -65,10 +84,19 @@ export function EndedState({ auction, state, headingRef }: EndedStateProps) {
           <>
             <Price label="Your price" price={state.price} />
             <p>{paymentTexts[state.payment.status]}</p>
+            {isPayable(state.payment.status) ? null : (
+              <ButtonLink
+                to={getInvoiceAddress(state.payment.invoiceId)}
+                variant="secondary"
+                fullWidth
+              >
+                See the invoice
+              </ButtonLink>
+            )}
           </>,
         )}
-        {state.payment.status === 'due' || state.payment.status === 'overdue' ? (
-          <Payment lot={lot} price={state.price} payment={state.payment} />
+        {isPayable(state.payment.status) ? (
+          <Payment price={state.price} payment={state.payment} />
         ) : null}
       </>
     );
@@ -130,9 +158,12 @@ export function EndedState({ auction, state, headingRef }: EndedStateProps) {
   );
 }
 
-const paymentTexts: Record<LotPayment['status'], string> = {
+const paymentTexts: Partial<Record<LotPayment['status'], string>> = {
   due: 'We release the lot for collection once your transfer is verified.',
   overdue: 'Pay now to keep this lot.',
+  failed: 'The card payment did not go through. You have not been charged.',
+  refused: 'We could not accept your transfer. Open the payment to see why.',
+  confirming: 'The card provider has not confirmed your payment yet.',
   verifying: 'We are checking your payment. We release the lot for collection after that.',
   paid: 'Your payment is verified.',
 };
@@ -146,9 +177,10 @@ function Price({ label, price }: { label: string; price: Pkr }) {
   );
 }
 
-type PaymentProps = { lot: string; price: Pkr; payment: LotPayment };
+type PaymentProps = { price: Pkr; payment: LotPayment };
 
-function Payment({ lot, price, payment }: PaymentProps) {
+function Payment({ price, payment }: PaymentProps) {
+  const invoice = getInvoiceAddress(payment.invoiceId);
   const payBy = formatDeadline(payment.payBy);
   return (
     <section className={classNames(styles.section, styles.payment)}>
@@ -168,8 +200,8 @@ function Payment({ lot, price, payment }: PaymentProps) {
         ]}
       />
       <div className={styles.buttons}>
-        <ButtonLink to={getTransferAddress(lot)}>Upload transfer receipt</ButtonLink>
-        <ButtonLink to={getCardAddress(lot)} variant="secondary">
+        <ButtonLink to={`${invoice}?pay=bank`}>Upload transfer receipt</ButtonLink>
+        <ButtonLink to={`${invoice}?pay=card`} variant="secondary">
           Pay by card instead
         </ButtonLink>
       </div>

@@ -8,10 +8,24 @@ type CheckboxProps = {
   onChange: (checked: boolean) => void;
   error?: string;
   disabled?: boolean;
+  /** In a table, where the headers say what it is. Screen readers still hear the label. */
+  hideLabel?: boolean;
 };
 
-export function Checkbox({ label, checked, onChange, error, disabled }: CheckboxProps) {
+export function Checkbox({ label, checked, onChange, error, disabled, hideLabel }: CheckboxProps) {
   const errorId = useId();
+  if (hideLabel) {
+    return (
+      <input
+        type="checkbox"
+        aria-label={label}
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+        className={styles.input}
+      />
+    );
+  }
   return (
     <div>
       <label className={styles.choice}>

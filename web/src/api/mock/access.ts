@@ -6,6 +6,7 @@ import { toIsoDate } from '@/utils/pakistanTime';
 
 import { getServerTime } from './clock';
 import type { Database, StoredAccount, StoredCompany } from './database';
+import { getInvoiceStatus } from './payments';
 
 /** Calls with this email fail as if there were no connection, the same as in the mobile app. */
 export const offlineEmail = 'offline@example.com';
@@ -48,7 +49,7 @@ export function getBuyerBlock(database: Database, company: StoredCompany): Buyer
     return 'approvalExpired';
   }
   const isOverdue = database.invoices.some(
-    ({ companyId, status, dueAt }) => companyId === company.id && status === 'due' && dueAt <= now,
+    (invoice) => invoice.companyId === company.id && getInvoiceStatus(invoice, now) === 'overdue',
   );
   return isOverdue ? 'paymentOverdue' : undefined;
 }

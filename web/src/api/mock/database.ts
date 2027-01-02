@@ -1,6 +1,11 @@
 // Mock only. One small database in the browser, so a refresh keeps changes and all tabs share it.
 // It never holds a readable password or the content of a file.
-import type { CompanyDocument, CompanyStatus, FileDetails } from '@/types/company';
+import type {
+  CompanyDocument,
+  CompanyStatus,
+  FileDetails,
+  NotificationSettings,
+} from '@/types/company';
 import type { DeviceCategory, IsoDate, IsoDateTime, Pkr } from '@/types/submission';
 
 import { getServerTime } from './clock';
@@ -35,6 +40,7 @@ export type StoredCompany = {
   submittedAt: IsoDateTime;
   decidedAt?: IsoDateTime;
   documents: CompanyDocument[];
+  notifications: NotificationSettings;
   /** From the browser that registered, so sending the same form again creates nothing new. */
   registrationId?: string;
 };
@@ -61,13 +67,51 @@ export type StoredInvoice = {
   id: string;
   lot: string;
   companyId: string;
+  /** As it was when the lot was sold. */
+  buyer: { name: string; address: string; ntn: string };
   amount: Pkr;
   issuedAt: number;
+  /** Before EcoValyze extended it. */
+  firstDueAt: number;
   dueAt: number;
-  status: 'due' | 'verifying' | 'paid';
+  cancelledAt?: number;
+  /** Every try, the last one at the end. The state of the invoice is worked out from them. */
+  payments: StoredPayment[];
 };
 
-export type StoredPurchase = { lot: string; companyId: string; price: Pkr; boughtAt: number };
+export type StoredPayment = {
+  /** From the page that sent it, so sending the same one again never pays twice. */
+  attemptId: string;
+  startedAt: number;
+  decidedAt?: number;
+  reason?: string;
+} & (
+  | {
+      method: 'card';
+      /** In the address of the provider's page. */
+      sessionId: string;
+      /** `replaced`: the company chose a bank transfer. `abandoned`: the user left the page. */
+      status: 'open' | 'confirming' | 'verified' | 'declined' | 'abandoned' | 'replaced';
+      /** When the provider confirms it. Missing while that is held back on the demo page. */
+      confirmAt?: number;
+    }
+  | {
+      method: 'bank';
+      status: 'checking' | 'verified' | 'refused';
+      transferReference: string;
+      receipt: FileDetails;
+    }
+);
+
+export type StoredPurchase = {
+  lot: string;
+  companyId: string;
+  price: Pkr;
+  boughtAt: number;
+  collected?: { at: number; by: string; vehicle: string };
+  /** The document of the company. Only its name, type and size are kept. */
+  disposal?: { file: FileDetails; at: number };
+};
 
 export type Database = {
   accounts: StoredAccount[];
@@ -79,6 +123,8 @@ export type Database = {
   auctions: StoredAuction[];
   invoices: StoredInvoice[];
   purchases: StoredPurchase[];
+  /** Set on the demo page, to see an invoice that waits for the card provider. */
+  holdsCardConfirmations?: boolean;
 };
 
 const lockName = 'ecovalyze.demo';
@@ -95,7 +141,8 @@ export async function readDatabase(): Promise<Database> {
  * takes time, such as hashing a password, comes before it.
  *
  * The backend needs the same: accepting a price must be one atomic update in the database, such as
- * MongoDB's `findOneAndUpdate` that only matches an auction without a sale.
+ * MongoDB's `findOneAndUpdate` that only matches an auction without a sale. Starting a payment too:
+ * it may only match an invoice that is not paid and has no payment being checked.
  */
 export async function updateDatabase<Answer>(
   update: (database: Database) => Answer,

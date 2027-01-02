@@ -35,6 +35,52 @@ export type CompanyDocument = {
   expiresOn?: IsoDate;
   /** Written by the admin. Only for a rejected document. */
   reason?: string;
+  /** A newer one. This document stays valid until the newer one is approved, or until it expires. */
+  replacement?: DocumentReplacement;
+};
+
+/** The details that come from documents, so changing them needs a new document. */
+export type DocumentDetails = { companyName?: string; registrationNumber?: string; ntn?: string };
+
+export type DocumentReplacement = {
+  file: FileDetails;
+  uploadedAt: IsoDateTime;
+  status: 'inReview' | 'rejected';
+  reason?: string;
+  /** What changes when it is approved. */
+  changes: DocumentDetails;
+};
+
+export const notificationTopics = ['auctions', 'payments', 'handover', 'documents'] as const;
+export type NotificationTopic = (typeof notificationTopics)[number];
+export type NotificationChannel = 'email' | 'sms';
+export type NotificationSettings = Record<NotificationTopic, Record<NotificationChannel, boolean>>;
+/** These always need email or SMS. */
+export const requiredTopics: readonly NotificationTopic[] = ['payments', 'documents'];
+
+export type ProfileDocument = CompanyDocument & {
+  /** 0 on its last day, and negative after it. Only when it expires. */
+  daysLeft?: number;
+};
+
+export type CompanyProfile = {
+  name: string;
+  registrationNumber: string;
+  ntn: string;
+  /** With the city at the end. */
+  address: string;
+  phone: string;
+  approvedAt?: IsoDateTime;
+  contact: { fullName: string; jobTitle: string; email: string; mobile: string };
+  documents: ProfileDocument[];
+  notifications: NotificationSettings;
+};
+
+export type ContactDetailsInput = {
+  address: string;
+  phone: string;
+  fullName: string;
+  jobTitle: string;
 };
 
 export type Company = {

@@ -1,5 +1,7 @@
 import { useId } from 'react';
 
+import { classNames } from '@/utils/classNames';
+
 import styles from './Choice.module.css';
 
 export type RadioOption<Value extends string> = {
@@ -16,6 +18,8 @@ type RadioGroupProps<Value extends string> = {
   value: Value | null;
   onChange: (value: Value) => void;
   error?: string;
+  /** The question is a title of the page, as on an invoice. */
+  large?: boolean;
 };
 
 /** One choice. The arrow keys move between the options. */
@@ -25,12 +29,13 @@ export function RadioGroup<Value extends string>({
   value,
   onChange,
   error,
+  large = false,
 }: RadioGroupProps<Value>) {
   const name = useId();
   const errorId = `${name}-error`;
   return (
-    <fieldset className={styles.group} aria-describedby={error ? errorId : undefined}>
-      <legend className={styles.legend}>{label}</legend>
+    <fieldset className={classNames(styles.group, large && styles.large)} aria-describedby={error ? errorId : undefined}>
+      <legend className={large ? styles.groupTitle : styles.legend}>{label}</legend>
       <div className={styles.rows}>
         {options.map((option) => (
           <label key={option.value} className={styles.row}>

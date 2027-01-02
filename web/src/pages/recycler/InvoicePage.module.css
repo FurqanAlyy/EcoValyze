@@ -1,0 +1,63 @@
+/* The same two columns as on an auction. */
+.top {
+  composes: top from './AuctionPage.module.css';
+}
+.summary {
+  composes: state from './AuctionPage.module.css';
+}
+.summary:focus {
+  outline: none;
+}
+.group {
+  composes: group from './AuctionPage.module.css';
+}
+.title {
+  composes: title from './AuctionPage.module.css';
+}
+.quiet {
+  composes: quiet from './AuctionPage.module.css';
+}
+.price {
+  composes: price from './AuctionPage.module.css';
+}
+.section {
+  composes: section from './AuctionPage.module.css';
+  padding-top: var(--space-s);
+}
+.sectionTitle {
+  composes: sectionTitle from './AuctionPage.module.css';
+}
+.buttons {
+  composes: buttons from './AuctionPage.module.css';
+}
+.deadline {
+  font-weight: var(--medium);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-m);
+  min-width: 0;
+}
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+.text {
+  max-width: 600px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px var(--space-l);
+}
+.copy {
+  display: inline-flex;
+  gap: var(--space-l);
+}
+.copy > button {
+  min-width: 52px;
+  text-align: right;
+}

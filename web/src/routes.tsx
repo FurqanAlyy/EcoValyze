@@ -3,8 +3,9 @@ import type { RouteObject } from 'react-router';
 import {
   addresses,
   getAuctionAddress,
-  getCardAddress,
-  getTransferAddress,
+  getInvoiceAddress,
+  getPrintAddress,
+  getProviderAddress,
 } from '@/auth/access';
 import { LoggedOutOnly, ProtectedLayout, StartPage } from '@/auth/guards';
 import { adminMenu } from '@/components/menus';
@@ -15,11 +16,16 @@ import { NotFoundInLayout, NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { AuctionPage } from '@/pages/recycler/AuctionPage';
 import { AuctionsPage } from '@/pages/recycler/AuctionsPage';
+import { CompanyPage } from '@/pages/recycler/CompanyPage';
+import { InvoicePage } from '@/pages/recycler/InvoicePage';
+import { PrintPage } from '@/pages/recycler/PrintPage';
+import { PurchasesPage } from '@/pages/recycler/PurchasesPage';
 import { VerificationPage } from '@/pages/recycler/VerificationPage';
 import { CompanyStep } from '@/pages/register/CompanyStep';
 import { ContactStep } from '@/pages/register/ContactStep';
 import { DocumentsStep } from '@/pages/register/DocumentsStep';
 import { RegisterLayout } from '@/pages/register/RegisterLayout';
+import { SampleProviderPage } from '@/pages/SampleProviderPage';
 
 /** Real pages replace the placeholders, at the same addresses. */
 export const routes: RouteObject[] = [
@@ -58,16 +64,19 @@ export const routes: RouteObject[] = [
       { index: true, element: <StartPage /> },
       { path: addresses.auctions, element: <AuctionsPage /> },
       { path: getAuctionAddress(':lot'), element: <AuctionPage /> },
-      {
-        path: getTransferAddress(':lot'),
-        element: <PlaceholderPage title="Pay by bank transfer" />,
-      },
-      { path: getCardAddress(':lot'), element: <PlaceholderPage title="Pay by card" /> },
-      { path: addresses.purchases, element: <PlaceholderPage title="Purchases" /> },
-      { path: addresses.company, element: <PlaceholderPage title="Company profile" /> },
+      { path: getInvoiceAddress(':id'), element: <InvoicePage /> },
+      { path: addresses.purchases, element: <PurchasesPage /> },
+      { path: addresses.company, element: <CompanyPage /> },
       { path: addresses.verification, element: <VerificationPage /> },
       { path: '*', element: <NotFoundInLayout /> },
     ],
   },
+  {
+    // Without the menu, to print it.
+    path: getPrintAddress(':lot', ':kind'),
+    element: <ProtectedLayout key="print" role="recycler" bare />,
+    children: [{ index: true, element: <PrintPage /> }],
+  },
+  { path: getProviderAddress(':sessionId'), element: <SampleProviderPage /> },
   { path: '*', element: <NotFoundPage /> },
 ];

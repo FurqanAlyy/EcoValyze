@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 
 import type { User } from '@/types/auth';
 
@@ -12,6 +12,7 @@ type SidebarProps = { user: User; onLogOut: () => void };
 
 /** The menu of the admin or the recycler, with the account at the bottom. */
 export function Sidebar({ user, onLogOut }: SidebarProps) {
+  const { pathname } = useLocation();
   return (
     <nav aria-label="Main" className={styles.sidebar}>
       <div className={styles.logo}>
@@ -21,14 +22,27 @@ export function Sidebar({ user, onLogOut }: SidebarProps) {
         <div key={title ?? 'first'}>
           {title ? <h2 className={styles.groupTitle}>{title}</h2> : null}
           <ul>
-            {items.map(({ label, icon, path }) => (
-              <li key={path}>
-                <NavLink to={path} className={styles.item}>
+            {items.map(({ label, icon, path, alsoFor }) => {
+              const content = (
+                <>
                   <Icon name={icon} />
                   {label}
-                </NavLink>
-              </li>
-            ))}
+                </>
+              );
+              return (
+                <li key={path}>
+                  {alsoFor && pathname.startsWith(`${alsoFor}/`) ? (
+                    <Link to={path} aria-current="page" className={styles.item}>
+                      {content}
+                    </Link>
+                  ) : (
+                    <NavLink to={path} className={styles.item}>
+                      {content}
+                    </NavLink>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       ))}

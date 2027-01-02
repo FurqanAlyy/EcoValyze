@@ -9,16 +9,23 @@ export const addresses = {
   registerDocuments: '/register/documents',
   adminOverview: '/admin/overview',
   auctions: '/recycler/auctions',
-  /** The addresses below this one are for one lot. */
   purchases: '/recycler/purchases',
+  /** The addresses below these two are for one invoice or document. */
+  invoices: '/recycler/invoices',
+  print: '/recycler/print',
   company: '/recycler/company',
   verification: '/recycler/verification',
+  sampleProvider: '/sample-provider',
 } as const;
 
 export const getAuctionAddress = (lot: string) => `${addresses.auctions}/${lot}`;
-/** Both are placeholders until the payment pages are built. */
-export const getTransferAddress = (lot: string) => `${addresses.purchases}/${lot}/transfer`;
-export const getCardAddress = (lot: string) => `${addresses.purchases}/${lot}/card`;
+export const getInvoiceAddress = (id: string) => `${addresses.invoices}/${id}`;
+/** Opens the record of a lot beside the list. */
+export const getPurchaseAddress = (lot: string) => `${addresses.purchases}?open=${lot}`;
+/** A page without the menu, to print or to save as a PDF. */
+export const getPrintAddress = (lot: string, kind: string) => `${addresses.print}/${lot}/${kind}`;
+/** Mock only. The real address comes from the card provider and is on its own site. */
+export const getProviderAddress = (sessionId: string) => `${addresses.sampleProvider}/${sessionId}`;
 
 export function getStartPage({ role, company }: User): string {
   if (role === 'admin') return addresses.adminOverview;
@@ -28,7 +35,12 @@ export function getStartPage({ role, company }: User): string {
 /** Until a company is approved it has no purchases or profile, as in the designs. */
 export function canOpen({ role, company }: User, pathname: string): boolean {
   if (!isBelow(pathname, `/${role}`)) return false;
-  const needsApproval = [addresses.purchases, addresses.company];
+  const needsApproval = [
+    addresses.purchases,
+    addresses.invoices,
+    addresses.print,
+    addresses.company,
+  ];
   return (
     company?.status === 'approved' || !needsApproval.some((address) => isBelow(pathname, address))
   );

@@ -9,7 +9,7 @@ import { useAuth } from './AuthProvider';
 import styles from './guards.module.css';
 
 /** Shows the pages of one role. Nothing of them is visible before the session is checked. */
-export function ProtectedLayout({ role }: { role: UserRole }) {
+export function ProtectedLayout({ role, bare = false }: { role: UserRole; bare?: boolean }) {
   const { state, logOut } = useAuth();
   const { pathname, search } = useLocation();
   if (state.status === 'checking' || state.status === 'offline') return <SessionCheck />;
@@ -21,6 +21,7 @@ export function ProtectedLayout({ role }: { role: UserRole }) {
   if (user.role !== role || !canOpen(user, pathname)) {
     return <Navigate to={getStartPage(user)} replace />;
   }
+  if (bare) return <Outlet />;
   return (
     <AppLayout user={user} onLogOut={logOut}>
       <Outlet />

@@ -34,6 +34,7 @@ const listOptions = {
 };
 const resultLabels: Record<AuctionResult, string> = {
   boughtByYou: 'Bought by you',
+  saleCancelled: 'Sale cancelled',
   otherCompany: 'Another company',
   notSold: 'Not sold',
 };

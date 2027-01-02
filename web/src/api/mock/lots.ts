@@ -47,6 +47,8 @@ const laptops18 = createLaptops([[1, 3, 2], [1, 3, 1], [1, 2, 2], [0, 1, 1]]);
 const laptops12 = createLaptops([[1, 2, 1], [1, 2, 1], [0, 1, 1], [0, 1, 1]]);
 // prettier-ignore
 const laptops24 = createLaptops([[2, 4, 2], [1, 4, 2], [1, 2, 2], [1, 2, 1]]);
+// prettier-ignore
+const laptops16 = createLaptops([[1, 3, 2], [1, 2, 1], [1, 2, 1], [0, 1, 1]]);
 
 const createPhoneLot = (weightKg: number, photo: string, models = phones50): SampleLot => ({
   category: 'smartphone',
@@ -74,6 +76,8 @@ export const sampleLots = {
   phones50F: createPhoneLot(9.1, phones3),
   laptops24: createLaptopLot(45, laptops2, laptops24),
   phones50G: createPhoneLot(9.4, phones1),
+  laptops16: createLaptopLot(29.6, laptops2, laptops16),
+  phones40C: createPhoneLot(7.5, phones3, phones40),
 } satisfies Record<string, SampleLot>;
 export type SampleLotId = keyof typeof sampleLots;
 

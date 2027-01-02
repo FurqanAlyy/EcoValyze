@@ -1,0 +1,32 @@
+.page {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 64px var(--space-xl);
+  background: var(--surface);
+}
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-self: flex-start;
+  width: 100%;
+  max-width: var(--dialog-width);
+  padding: var(--space-xl);
+  border-radius: var(--radius-sheet);
+  background: var(--background);
+}
+.title {
+  font-size: var(--size-title);
+  font-weight: var(--semibold);
+  line-height: var(--line-title);
+}
+.text {
+  margin-top: var(--space-xs);
+  color: var(--text-secondary);
+}
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}

@@ -4,7 +4,6 @@ import {
   jumpToNextDrop,
   letOtherCompanyWin,
   setApprovalExpired,
-  setPaymentOverdue,
   stopAuction,
 } from '@/api/dev/demoAuctions';
 import { getMyCompany } from '@/api/company';
@@ -13,6 +12,7 @@ import { updateDatabase } from '@/api/mock/database';
 import { tokenStore } from '@/auth/tokenStore';
 import type { ListQuery } from '@/types/list';
 
+import { setPaymentOverdue } from '../../../test/payments';
 import { readSaved } from '../../../test/storage';
 
 const minute = 60 * 1000;
@@ -115,7 +115,7 @@ describe('accepting', () => {
         id: 'INV-0012',
         companyId: 'REC-0011',
         amount: 88000,
-        status: 'due',
+        payments: [],
         dueAt: new Date('2027-01-04T12:00:00Z').getTime(),
       }),
     ]);
@@ -260,7 +260,7 @@ describe('list', () => {
     };
     expect(await lots('live')).toEqual([12, 13, 14]);
     expect(await lots('upcoming')).toEqual([15, 16, 17]);
-    expect(await lots('closed')).toEqual([11, 10, 9, 8, 7, 6]);
+    expect(await lots('closed')).toEqual([11, 10, 9, 8, 7, 6, 4, 2]);
   });
 
   test('results depend on who asks', async () => {
@@ -270,9 +270,9 @@ describe('list', () => {
     };
     const mine = 'boughtByYou';
     const other = 'otherCompany';
-    expect(await results()).toEqual([other, 'notSold', mine, mine, other, mine]);
+    expect(await results()).toEqual([other, 'notSold', mine, mine, other, mine, mine, mine]);
     await logInAs(indus);
-    expect(await results()).toEqual([mine, 'notSold', other, other, mine, other]);
+    expect(await results()).toEqual([mine, 'notSold', other, other, mine, other, other, other]);
   });
 
   test('says when to ask again: the next drop of any auction', async () => {

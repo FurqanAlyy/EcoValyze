@@ -1,7 +1,7 @@
 // Mock only. The rules of a Dutch auction, which the backend needs too.
 import type { Pkr } from '@/types/submission';
 
-import type { Database, StoredAuction } from './database';
+import type { Database, StoredAuction, StoredCompany } from './database';
 import { atTime, getDay } from './dates';
 
 const minute = 60 * 1000;
@@ -55,17 +55,39 @@ export function sellLot(
   now: number,
 ): void {
   const { lot } = auction;
+  const company = database.companies.find(({ id }) => id === companyId);
   auction.sale = { companyId, price, at: now };
   database.invoices.push({
     id: lot.replace('LOT', 'INV'),
     lot,
     companyId,
+    buyer: toBuyer(company),
     amount: price,
     issuedAt: now,
+    firstDueAt: getDueTime(now),
     dueAt: getDueTime(now),
-    status: 'due',
+    payments: [],
   });
   database.purchases.push({ lot, companyId, price, boughtAt: now });
+}
+
+/** A copy, so an invoice stays as it was when the company changes its details. */
+export function toBuyer(company: StoredCompany | undefined) {
+  if (!company) return { name: 'Sample company', address: '', ntn: '' };
+  const { name, address, city, ntn } = company;
+  return { name, address: `${address}, ${city}`, ntn };
+}
+
+/** Who had the lot before it was sold. */
+export function getCustody({ lot, sealedOn }: StoredAuction) {
+  const sealedDay = new Date(atTime(sealedOn, '12:00'));
+  return {
+    collectedFrom: getDay(sealedDay, -17),
+    collectedTo: getDay(sealedDay, -1),
+    receivedAt: atTime(getDay(sealedDay, -1), '18:20'),
+    sealedAt: atTime(sealedOn, '16:10'),
+    seal: `S-${String(400 + Number(lot.slice(4))).padStart(4, '0')}`,
+  };
 }
 
 export const liveSamples = ['phones50A', 'laptops20A', 'phones40B'] as const;

@@ -6,13 +6,13 @@ import {
   jumpToNextDrop,
   letOtherCompanyWin,
   setApprovalExpired,
-  setPaymentOverdue,
   stopAuction,
 } from '@/api/dev/demoAuctions';
 
 import { readDatabase } from '@/api/mock/database';
 
 import { openAs, people } from '../../../test/app';
+import { setPaymentOverdue } from '../../../test/payments';
 import { readSaved } from '../../../test/storage';
 
 let mockNow = new Date('2027-01-02T06:32:46Z').getTime();
@@ -74,8 +74,8 @@ describe('list', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Upcoming (3)' }));
     expect(await screen.findByText('Mon 4 Jan, 2:00 pm')).toBeVisible();
-    await user.click(screen.getByRole('tab', { name: 'Closed (6)' }));
-    expect(await screen.findAllByText('Bought by you')).toHaveLength(3);
+    await user.click(screen.getByRole('tab', { name: 'Closed (8)' }));
+    expect(await screen.findAllByText('Bought by you')).toHaveLength(5);
     expect(screen.getAllByText('Another company')).toHaveLength(2);
     expect(screen.getByText('No sale')).toBeVisible();
     expect(screen.queryByText(/Indus/)).toBeNull();
@@ -177,7 +177,7 @@ describe('live page', () => {
 });
 
 describe('accepting', () => {
-  test('wins the lot and opens the payment placeholders', async () => {
+  test('wins the lot and opens its invoice', async () => {
     const { app, dialog } = await openDialog();
     expect(dialog.getByText('Chenab Metal Recovery')).toBeVisible();
     await app.user.dblClick(dialog.getByRole('button', { name: 'Accept PKR 88,000' }));
@@ -187,7 +187,8 @@ describe('accepting', () => {
     expect(screen.getByText('Mon 4 Jan, 5 pm')).toBeVisible();
     expect(readSaved().invoices.filter((invoice) => invoice.lot === lot)).toHaveLength(1);
     await app.user.click(screen.getByRole('link', { name: 'Upload transfer receipt' }));
-    expect(await screen.findByText('This page is not built yet.')).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Invoice INV-0012' })).toBeVisible();
+    expect(screen.getByRole('radio', { name: /Bank transfer/ })).toBeChecked();
   });
 
   test('a drop while confirming asks again with the new price', async () => {

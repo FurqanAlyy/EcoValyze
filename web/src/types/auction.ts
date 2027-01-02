@@ -1,4 +1,5 @@
 // What a recycler gets. The minimum price of an auction is never part of it.
+import type { InvoiceStatus } from './invoice';
 import type { DeviceCategory, IsoDate, IsoDateTime, Pkr } from './submission';
 
 export type AuctionStage = 'live' | 'upcoming' | 'closed';
@@ -14,7 +15,7 @@ type LotSummary = {
 };
 
 /** The other company is never named. */
-export type AuctionResult = 'boughtByYou' | 'otherCompany' | 'notSold';
+export type AuctionResult = 'boughtByYou' | 'saleCancelled' | 'otherCompany' | 'notSold';
 
 export type AuctionRow = LotSummary & { photo: string } & (
     | { stage: 'live'; price: Pkr; nextPriceAt?: IsoDateTime; closesAt: IsoDateTime }
@@ -35,7 +36,8 @@ export type BuyerBlock = 'pending' | 'rejected' | 'approvalExpired' | 'paymentOv
 export type PriceStep = { price: Pkr; at: IsoDateTime };
 
 export type LotPayment = {
-  status: 'due' | 'overdue' | 'verifying' | 'paid';
+  invoiceId: string;
+  status: InvoiceStatus;
   payBy: IsoDateTime;
   payTo: string;
   iban: string;

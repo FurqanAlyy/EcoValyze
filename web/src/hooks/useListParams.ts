@@ -10,6 +10,10 @@ type ListParamsOptions = {
   filters?: Readonly<Record<string, readonly string[]>>;
 };
 
+/** The same ones every time. New ones would look like a new query, and load the list nonstop. */
+const noTabs: readonly string[] = [];
+const noFilters: Readonly<Record<string, readonly string[]>> = {};
+
 /** Left in the history when a panel is opened from the list, so closing can go back. */
 type HistoryState = { openedFromList?: boolean } | null;
 
@@ -18,7 +22,7 @@ type HistoryState = { openedFromList?: boolean } | null;
  * filter. Refreshing keeps it, and a link can open one record. Opening a record adds a step to the
  * history, so Back closes the panel. Other changes replace the current step.
  */
-export function useListParams({ tabs = [], filters = {} }: ListParamsOptions) {
+export function useListParams({ tabs = noTabs, filters = noFilters }: ListParamsOptions) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();

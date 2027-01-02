@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { setApprovalExpired, setPaymentOverdue } from '@/api/dev/demoAuctions';
+import { setApprovalExpired } from '@/api/dev/demoAuctions';
 import {
   decide,
   expireResetLinks,
@@ -9,6 +9,7 @@ import {
   setSuspended,
   type DemoData,
 } from '@/api/dev/demoData';
+import { decideReplacement } from '@/api/dev/demoPayments';
 import { subscribeToUpdates } from '@/api/updates';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
@@ -23,6 +24,7 @@ import { companyStatusTones } from '@/utils/statusTones';
 
 import { AuctionTools } from './AuctionTools';
 import styles from './DemoDataPage.module.css';
+import { PaymentTools } from './PaymentTools';
 
 /** Does what the admin pages will do later. Other tabs follow at once. */
 export function DemoDataPage() {
@@ -60,6 +62,7 @@ export function DemoDataPage() {
       />
       {note ? <Notice tone="success">{note}</Notice> : null}
       <AuctionTools auctions={data.liveAuctions} />
+      <PaymentTools invoices={data.invoices} holdsConfirmations={data.holdsCardConfirmations} />
       <section className={styles.section}>
         <h2 className={styles.title}>Companies</h2>
         {data.companies.map((company) => (
@@ -110,11 +113,10 @@ export function DemoDataPage() {
 type DemoCompany = DemoData['companies'][number];
 
 function CompanyDecision({ company }: { company: DemoCompany }) {
-  const { id, name, status, documents, block, hasInvoice } = company;
+  const { id, name, status, documents, block } = company;
   const isExpired = block === 'approvalExpired';
-  const isOverdue = block === 'paymentOverdue';
   const [reasons, setReasons] = useState<Partial<Record<DocumentType, string>>>({});
-  const written = Object.fromEntries(
+  const written: Partial<Record<DocumentType, string>> = Object.fromEntries(
     Object.entries(reasons)
       .map(([type, reason]) => [type, reason.trim()])
       .filter(([, reason]) => reason),
@@ -152,17 +154,37 @@ function CompanyDecision({ company }: { company: DemoCompany }) {
           >
             {isExpired ? 'Renew approval' : 'Expire approval'}
           </Button>
-          <Button
-            variant="secondary"
-            size="small"
-            disabled={!hasInvoice}
-            aria-label={`${isOverdue ? 'Mark as paid' : 'Make a payment overdue'}, ${name}`}
-            onClick={() => void setPaymentOverdue(id, !isOverdue)}
-          >
-            {isOverdue ? 'Mark as paid' : 'Make a payment overdue'}
-          </Button>
         </div>
       ) : null}
+      {documents.map(({ type, replacement }) => {
+        if (replacement?.status !== 'inReview') return null;
+        const label = `new ${documentLabels[type]}`;
+        const reason = written[type];
+        return (
+          <div key={type} className={styles.row}>
+            <span className={styles.fill}>
+              {documentLabels[type]}: {replacement.file.name} waits for review
+            </span>
+            <Button
+              variant="secondary"
+              size="small"
+              aria-label={`Approve ${label}, ${name}`}
+              onClick={() => void decideReplacement(id, type)}
+            >
+              Approve new document
+            </Button>
+            <Button
+              variant="secondary"
+              size="small"
+              disabled={!reason}
+              aria-label={`Refuse ${label}, ${name}`}
+              onClick={() => void decideReplacement(id, type, reason)}
+            >
+              Refuse new document
+            </Button>
+          </div>
+        );
+      })}
       <div className={styles.row}>
         {documents.map(({ type }) => (
           <div key={type} className={styles.fill}>

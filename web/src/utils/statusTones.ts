@@ -1,4 +1,6 @@
 import type { CompanyStatus, DocumentStatus } from '@/types/company';
+import type { InvoiceStatus } from '@/types/invoice';
+import type { HandoverStage } from '@/types/purchase';
 import type { SubmissionStatus } from '@/types/submission';
 
 /** How a status looks. `StatusLabel` always shows the text too, so colour is never the only signal. */
@@ -30,4 +32,23 @@ export const documentStatusTones: Record<DocumentStatus, StatusTone> = {
   inReview: 'warning',
   approved: 'success',
   rejected: 'error',
+};
+
+export const invoiceStatusTones: Record<InvoiceStatus, StatusTone> = {
+  due: 'warning',
+  overdue: 'error',
+  verifying: 'warning',
+  confirming: 'warning',
+  paid: 'success',
+  failed: 'error',
+  refused: 'error',
+  cancelled: 'neutral',
+};
+
+export const handoverTones: Record<HandoverStage, StatusTone> = {
+  afterPayment: 'neutral',
+  ready: 'default',
+  collected: 'default',
+  recycled: 'default',
+  none: 'neutral',
 };

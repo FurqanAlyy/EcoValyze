@@ -68,3 +68,18 @@
 .inline .choice {
   height: var(--control-height);
 }
+
+.large .row {
+  align-items: flex-start;
+  padding: 9px 0;
+}
+.large .input {
+  margin-top: 3px;
+}
+.large .main {
+  font-weight: var(--semibold);
+}
+.large .caption {
+  font-size: var(--size-body);
+  line-height: var(--line-body);
+}

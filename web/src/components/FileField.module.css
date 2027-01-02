@@ -1,0 +1,13 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  min-width: 0;
+  min-height: var(--control-height);
+}
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

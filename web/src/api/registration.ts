@@ -8,6 +8,7 @@ import { normalizePhone } from '@/utils/validation';
 import { createSession, findByEmail, normalizeEmail, offlineEmail } from './mock/access';
 import { readDatabase, updateDatabase, type Database } from './mock/database';
 import { hashPassword } from './mock/passwords';
+import { createNotifications } from './mock/notifications';
 import { fail, mockDelay, succeed } from './mock/server';
 
 type UniqueValues = Partial<Record<UniqueField, string>>;
@@ -69,6 +70,7 @@ export async function submitRegistration(
       buys: input.buys,
       status: 'pending',
       submittedAt: now,
+      notifications: createNotifications(),
       documents: files.map((file) => ({ ...file, uploadedAt: now, status: 'inReview' })),
     });
     const account = {

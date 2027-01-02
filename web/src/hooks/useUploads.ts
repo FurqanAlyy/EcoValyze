@@ -16,29 +16,31 @@ export type UploadState = { problem?: ChosenFile & { message: string } } & (
 
 const empty: UploadState = { status: 'empty' };
 
-/** Uploads one file for each document type. A new file for a type replaces the earlier one. */
-export function useUploads() {
-  const [states, setStates] = useState<Partial<Record<DocumentType, UploadState>>>({});
-  const running = useRef<Partial<Record<DocumentType, AbortController>>>({});
+/** Uploads one file for each document. A new file for the same document replaces the earlier one. */
+export function useUploads<Key extends string = DocumentType>() {
+  const [states, setStates] = useState<Partial<Record<Key, UploadState>>>({});
+  const running = useRef<Partial<Record<Key, AbortController>>>({});
   /** What to go back to when a replacement is cancelled, refused or lost. */
-  const uploaded = useRef<Partial<Record<DocumentType, Uploaded>>>({});
+  const uploaded = useRef<Partial<Record<Key, Uploaded>>>({});
 
   useEffect(() => {
     const controllers = running;
-    return () => Object.values(controllers.current).forEach((controller) => controller.abort());
+    return () => Object.values<AbortController | undefined>(controllers.current).forEach((controller) => controller?.abort());
   }, []);
 
-  const set = (type: DocumentType, state: UploadState) =>
-    setStates((current) => ({ ...current, [type]: state }));
+  const set = useCallback(
+    (type: Key, state: UploadState) => setStates((current) => ({ ...current, [type]: state })),
+    [],
+  );
 
-  const cancel = useCallback((type: DocumentType) => {
+  const cancel = useCallback((type: Key) => {
     running.current[type]?.abort();
     delete running.current[type];
     set(type, uploaded.current[type] ?? empty);
-  }, []);
+  }, [set]);
 
   /** Resolves to the ID of the upload, or undefined when it did not finish. */
-  const choose = useCallback(async (type: DocumentType, file: File) => {
+  const choose = useCallback(async (type: Key, file: File) => {
     running.current[type]?.abort();
     const controller = new AbortController();
     running.current[type] = controller;
@@ -72,19 +74,23 @@ export function useUploads() {
     delete running.current[type];
     set(type, done);
     return uploadId;
-  }, []);
+  }, [set]);
 
   /** Forgets every file, such as when the server no longer has them. */
   const clear = useCallback(() => {
-    Object.values(running.current).forEach((controller) => controller.abort());
+    Object.values<AbortController | undefined>(running.current).forEach((controller) =>
+      controller?.abort(),
+    );
     running.current = {};
     uploaded.current = {};
     setStates({});
   }, []);
 
   return {
-    get: (type: DocumentType): UploadState => states[type] ?? empty,
-    hasAny: Object.values(states).some((state) => state.status !== 'empty'),
+    get: (type: Key): UploadState => states[type] ?? empty,
+    hasAny: Object.values<UploadState | undefined>(states).some(
+      (state) => state !== undefined && state.status !== 'empty',
+    ),
     choose,
     cancel,
     clear,

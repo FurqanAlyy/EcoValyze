@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useParams } from 'react-router';
 
 import { getAuction } from '@/api/auctions';
@@ -8,23 +8,19 @@ import { ButtonLink } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { PageHeader } from '@/components/PageHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
-import { useIsOnline, useReloadOnReturn } from '@/hooks/useConnection';
-import { useLiveData } from '@/hooks/useLiveData';
-import { useReloadAt, useServerTime } from '@/hooks/useServerTime';
+import { useLivePage } from '@/hooks/useLivePage';
+import { useServerTime } from '@/hooks/useServerTime';
 import type { AuctionDetails } from '@/types/auction';
 import { describeLot } from '@/utils/categories';
 import { formatPkr } from '@/utils/formatPkr';
 import { formatMoment, isSameDay } from '@/utils/moments';
 import { formatTime } from '@/utils/pakistanTime';
-import { withClock, type ServerClock } from '@/utils/serverClock';
+import type { ServerClock } from '@/utils/serverClock';
 
 import styles from './AuctionPage.module.css';
-import { endTitles, EndedState } from './EndedState';
+import { EndedState, getEndTitle } from './EndedState';
 import { LiveState } from './LiveState';
 import { LotDetails } from './LotDetails';
-
-/** While the server is out of reach, it is asked again after this. */
-const retryAfter = 5000;
 
 export type LoadedAuction = AuctionDetails & { clock: ServerClock };
 
@@ -34,25 +30,14 @@ export function AuctionPage() {
 }
 
 function Auction({ lot }: { lot: string }) {
-  const { lastResult, reload } = useLiveData(
-    useCallback(() => withClock(getAuction(lot)), [lot]),
-  );
-  // What was known stays on the page while the connection is lost.
-  const [auction, setAuction] = useState<LoadedAuction>();
-  if (lastResult?.ok && lastResult.data !== auction) setAuction(lastResult.data);
+  const {
+    data: auction,
+    error,
+    isConnected,
+    reload,
+  } = useLivePage(useCallback(() => getAuction(lot), [lot]));
 
-  const isOnline = useIsOnline();
-  const failed = lastResult?.ok === false;
-  const isConnected = isOnline && !failed;
-  useReloadOnReturn(reload);
-  useReloadAt(auction?.clock, isConnected ? auction?.nextChangeAt : undefined, reload);
-  useEffect(() => {
-    if (!failed) return;
-    const timer = setInterval(reload, retryAfter);
-    return () => clearInterval(timer);
-  }, [failed, reload]);
-
-  if (lastResult?.ok === false && lastResult.error === 'notFound') {
+  if (error === 'notFound') {
     return (
       <PageLayout>
         <PageHeader title={lot} />
@@ -68,7 +53,7 @@ function Auction({ lot }: { lot: string }) {
     return (
       <PageLayout>
         <PageHeader title={lot} />
-        {failed ? <ErrorState onRetry={reload} /> : <LoadingState label="Loading this auction" />}
+        {error ? <ErrorState onRetry={reload} /> : <LoadingState label="Loading this auction" />}
       </PageLayout>
     );
   }
@@ -104,7 +89,7 @@ function AuctionContent({ auction, isConnected, reload }: AuctionContentProps) {
       <p role="status" className="visually-hidden">
         {state.status === 'live'
           ? `Current price ${formatPkr(state.price)}`
-          : endTitles[state.status]?.(auction.lot)}
+          : getEndTitle(state, auction.lot)}
       </p>
       {isConnected ? null : (
         <Notice tone="warning" title="Connection lost.">

@@ -2,24 +2,28 @@
 import type { CompanyDocument, DocumentStatus, DocumentType } from '@/types/company';
 import { formatDate } from '@/utils/pakistanTime';
 
-import { createLiveAuction, getDueTime, liveSamples } from './auctions';
+import { createLiveAuction, getDueTime, liveSamples, toBuyer } from './auctions';
 import type {
   Database,
   StoredAccount,
   StoredAuction,
   StoredCompany,
   StoredInvoice,
+  StoredPayment,
+  StoredPurchase,
 } from './database';
 import { atTime, getDay } from './dates';
+import { createNotifications } from './notifications';
 
 export function createSampleData(now: Date): Database {
+  const companies = createCompanies(now);
   return {
     accounts: createAccounts(),
-    companies: createCompanies(now),
+    companies,
     sessions: [],
     resets: [],
     uploads: [],
-    ...createAuctions(now),
+    ...createAuctions(now, companies),
   };
 }
 
@@ -163,19 +167,19 @@ function createCompanies(now: Date): StoredCompany[] {
       }),
     },
   ];
-  return [
+  const companies: Omit<StoredCompany, 'notifications'>[] = [
     {
       id: 'REC-0011',
       name: 'Chenab Metal Recovery',
-      registrationNumber: '0081127',
-      ntn: '3906142-7',
+      registrationNumber: '0076531',
+      ntn: '3307142-8',
       address: '14-B, Quaid-e-Azam Industrial Estate',
       city: 'Lahore',
       phone: '04200000000',
       buys: ['smartphone', 'laptop', 'tablet'],
       status: 'approved',
       submittedAt: at(-54, '11:30'),
-      decidedAt: at(-52, '10:05'),
+      decidedAt: at(-51, '10:05'),
       documents: createDocuments('chenab-', at(-54, '11:20'), allApproved, getDay(now, 16)),
     },
     {
@@ -228,12 +232,16 @@ function createCompanies(now: Date): StoredCompany[] {
       }),
     },
   ];
+  return companies.map((company) => ({ ...company, notifications: createNotifications() }));
 }
 
 const minute = 60 * 1000;
 
 /** The live, upcoming and closed auctions of the designs, and what was bought in them. */
-function createAuctions(now: Date): Pick<Database, 'auctions' | 'invoices' | 'purchases'> {
+function createAuctions(
+  now: Date,
+  companies: readonly StoredCompany[],
+): Pick<Database, 'auctions' | 'invoices' | 'purchases'> {
   const startOn = (days: number, time: string) => new Date(atTime(getDay(now, days), time)).getTime();
 
   const plan = (
@@ -263,14 +271,49 @@ function createAuctions(now: Date): Pick<Database, 'auctions' | 'invoices' | 'pu
   const indus = 'REC-0008';
   const chenab = 'REC-0011';
   const closed = [
-    sell(plan(11, 'phones50E', startOn(-3, '11:00'), [104000, 2000, 74000], [5, 90], 5), indus, 4),
+    sell(plan(11, 'phones50E', startOn(-3, '11:00'), [104000, 2000, 76000], [5, 90], 5), indus, 4),
     plan(10, 'laptops12', startOn(-5, '11:00'), [96000, 4000, 72000], [10, 90], 7),
     sell(plan(9, 'laptops20B', startOn(-10, '11:00'), [174000, 4000, 118000], [10, 180], 12), chenab, 4),
     sell(plan(8, 'phones50F', startOn(-14, '11:00'), [98000, 2000, 68000], [5, 90], 16), chenab, 6),
     sell(plan(7, 'laptops24', startOn(-17, '11:00'), [205000, 3000, 142000], [5, 120], 19), indus, 6),
     sell(plan(6, 'phones50G', startOn(-19, '11:00'), [101000, 2000, 70000], [5, 90], 21), chenab, 5),
+    sell(plan(4, 'laptops16', startOn(-29, '11:00'), [138000, 4000, 92000], [10, 120], 31), chenab, 3),
+    sell(plan(2, 'phones40C', startOn(-39, '11:00'), [86000, 3000, 58000], [5, 90], 42), chenab, 4),
   ];
   const sold = closed.flatMap(({ lot, sale }) => (sale ? [{ lot, ...sale }] : []));
+  // LOT-0011 is still being checked.
+  const paidDaysAgo: Record<string, number> = {
+    'LOT-0009': 9,
+    'LOT-0008': 14,
+    'LOT-0007': 17,
+    'LOT-0006': 19,
+    'LOT-0004': 28,
+    'LOT-0002': 39,
+  };
+  const junaid = { by: 'Junaid Akhtar', vehicle: 'LEB-4827' };
+  const waqas = { by: 'Waqas Anjum', vehicle: 'LES-1930' };
+  const collected: Record<string, StoredPurchase['collected']> = {
+    'LOT-0008': { at: startOn(-11, '10:30'), ...junaid },
+    'LOT-0007': { at: startOn(-14, '15:10'), ...waqas },
+    'LOT-0006': { at: startOn(-16, '11:45'), ...junaid },
+    'LOT-0004': { at: startOn(-25, '12:20'), ...junaid },
+    'LOT-0002': { at: startOn(-36, '10:15'), ...junaid },
+  };
+  const recycledDaysAgo: Record<string, number> = { 'LOT-0006': 10, 'LOT-0004': 18, 'LOT-0002': 29 };
+  const createPayment = (lot: string, soldAt: number): StoredPayment => {
+    const days = paidDaysAgo[lot];
+    const number = Number(lot.slice(4));
+    return {
+      attemptId: `sample-${lot}`,
+      method: 'bank',
+      transferReference: `TRF-77${String(number * 137 + 1000)}`,
+      receipt: { name: 'transfer-receipt.pdf', type: 'application/pdf', size: 312_000 },
+      startedAt: soldAt + 60 * minute,
+      ...(days === undefined
+        ? { status: 'checking' }
+        : { status: 'verified', decidedAt: startOn(-days, '15:10') }),
+    };
+  };
   return {
     auctions: [
       ...liveSamples.map((sample, index) =>
@@ -284,17 +327,30 @@ function createAuctions(now: Date): Pick<Database, 'auctions' | 'invoices' | 'pu
       id: lot.replace('LOT', 'INV'),
       lot,
       companyId,
+      buyer: toBuyer(companies.find(({ id }) => id === companyId)),
       amount: price,
       issuedAt: at,
+      firstDueAt: getDueTime(at),
       dueAt: getDueTime(at),
-      status: lot === 'LOT-0011' ? 'verifying' : 'paid',
+      payments: [createPayment(lot, at)],
     })),
-    purchases: sold.map(({ lot, companyId, price, at }) => ({
-      lot,
-      companyId,
-      price,
-      boughtAt: at,
-    })),
+    purchases: sold.map(({ lot, companyId, price, at }): StoredPurchase => {
+      const days = recycledDaysAgo[lot];
+      const name = `disposal-${lot.toLowerCase()}.pdf`;
+      return {
+        lot,
+        companyId,
+        price,
+        boughtAt: at,
+        collected: collected[lot],
+        ...(days !== undefined && {
+          disposal: {
+            file: { name, type: 'application/pdf', size: 2_720_000 },
+            at: startOn(-days, '16:00'),
+          },
+        }),
+      };
+    }),
   };
 }
 

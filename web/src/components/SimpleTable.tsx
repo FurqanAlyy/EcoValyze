@@ -6,27 +6,40 @@ import styles from './DataTable.module.css';
 
 type SimpleTableProps = {
   label: string;
-  columns: readonly { header: string; width: string; align?: 'right' }[];
+  columns: readonly {
+    header: string;
+    width: string;
+    align?: 'right' | 'center';
+    /** Only screen readers hear it, such as above a button. */
+    hideHeader?: boolean;
+  }[];
   /** The first cell of a row is its key, so it must be a unique text. */
   rows: readonly (readonly [string, ...ReactNode[]])[];
   /** The last row, such as the totals. */
   footer?: readonly ReactNode[];
+  /** Shows the text of the first cell in another way, such as a link. */
+  renderFirst?: (text: string) => ReactNode;
+  /** Lower rows, as in the panels and settings of the designs. */
+  rowHeight?: 40 | 44;
 };
 
 /** A short table without search or pages. */
-export function SimpleTable({ label, columns, rows, footer }: SimpleTableProps) {
+export function SimpleTable({ label, columns, rows, footer, renderFirst, rowHeight }: SimpleTableProps) {
   return (
-    <table aria-label={label} className={styles.table}>
+    <table
+      aria-label={label}
+      className={classNames(styles.table, rowHeight && styles[`rows${rowHeight}`])}
+    >
       <thead>
         <tr>
-          {columns.map(({ header, width, align }) => (
+          {columns.map(({ header, width, align, hideHeader }) => (
             <th
               key={header}
               scope="col"
               style={{ width }}
-              className={classNames(align && styles.right)}
+              className={classNames(align && styles[align])}
             >
-              {header}
+              {hideHeader ? <span className="visually-hidden">{header}</span> : header}
             </th>
           ))}
         </tr>
@@ -38,10 +51,10 @@ export function SimpleTable({ label, columns, rows, footer }: SimpleTableProps) 
               <td
                 key={columns[index]?.header}
                 // For text that is cut off.
-                className={classNames(columns[index]?.align && styles.right)}
+                className={getAlignment(columns[index]?.align)}
                 title={typeof cell === 'string' ? cell : undefined}
               >
-                {cell}
+                {index === 0 && renderFirst ? renderFirst(cells[0]) : cell}
               </td>
             ))}
           </tr>
@@ -53,7 +66,7 @@ export function SimpleTable({ label, columns, rows, footer }: SimpleTableProps) 
             {footer.map((cell, index) => (
               <td
                 key={columns[index]?.header}
-                className={classNames(columns[index]?.align && styles.right)}
+                className={getAlignment(columns[index]?.align)}
               >
                 {cell}
               </td>
@@ -63,4 +76,8 @@ export function SimpleTable({ label, columns, rows, footer }: SimpleTableProps) 
       ) : null}
     </table>
   );
+}
+
+function getAlignment(align: 'right' | 'center' | undefined): string | undefined {
+  return align && styles[align];
 }

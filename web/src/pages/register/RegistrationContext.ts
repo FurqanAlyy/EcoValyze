@@ -1,6 +1,7 @@
 import { createContext, use } from 'react';
 
 import type { useUploads } from '@/hooks/useUploads';
+import type { DocumentType } from '@/types/company';
 
 import type { CompanyAnswers, ContactAnswers, FieldErrors } from './answers';
 
@@ -11,7 +12,7 @@ export type Registration = {
   setCompany: (answers: CompanyAnswers) => void;
   contact: ContactAnswers;
   setContact: (answers: ContactAnswers) => void;
-  uploads: ReturnType<typeof useUploads>;
+  uploads: ReturnType<typeof useUploads<DocumentType>>;
   /** The step that was reached: 1, 2 or 3. */
   reached: number;
   setReached: (step: number) => void;

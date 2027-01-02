@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { useApiData } from '@/hooks/useApiData';
+import { useLiveData } from '@/hooks/useLiveData';
 import type { Result } from '@/types/result';
 
 import { Button } from './Button';
@@ -17,14 +17,17 @@ export type RecordContent = {
 type RecordPanelProps<Data> = {
   recordId: string;
   /** From `useCallback`. It loads again when this changes. */
-  request: () => Promise<Result<Data, 'network' | 'notFound'>>;
+  request: () => Promise<Result<Data, 'network' | 'notFound' | 'notAllowed'>>;
   /** What one record is called, such as "submission". */
   noun: string;
   onClose: () => void;
   children: (data: Data, reload: () => void) => RecordContent;
 };
 
-/** Loads the record in the address and shows it. The address can also name one that is not there. */
+/**
+ * Loads the record in the address and shows it, and again when something changed. The address can also name one that is not
+ * there.
+ */
 export function RecordPanel<Data>({
   recordId,
   request,
@@ -32,7 +35,9 @@ export function RecordPanel<Data>({
   onClose,
   children,
 }: RecordPanelProps<Data>) {
-  const { result, reload } = useApiData(request);
+  const { result: newest, lastResult, refreshing, reload } = useLiveData(request);
+  // It stays while it loads again, so nothing that was typed or uploaded in it is lost.
+  const result = newest ?? (refreshing ? lastResult : undefined);
   const panel = { recordId, onClose };
   if (!result) {
     return (

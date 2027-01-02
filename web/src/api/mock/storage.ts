@@ -3,7 +3,7 @@
 const databaseName = 'ecovalyze.demo';
 const storeName = 'data';
 /** Change the number when the shape changes. The sample data is then made again. */
-const key = 'v2';
+const key = 'v3';
 const channelName = 'ecovalyze.demo.changes';
 
 let connection: Promise<IDBDatabase> | undefined;
@@ -39,6 +39,8 @@ export async function change<Answer>(
     request.onsuccess = () => {
       try {
         const result = update(request.result);
+        // What an earlier version of this app left.
+        if (request.result === undefined) store.clear();
         store.put(result.next, key);
         // Only when it is really saved.
         transaction.oncomplete = () => resolve(result.answer);

@@ -18,6 +18,7 @@ import type { Pkr } from '@/types/submission';
 
 import { findCurrentCompany, getBuyerBlock } from './mock/access';
 import {
+  getCustody,
   getNextChange,
   getPhase,
   getPrices,
@@ -27,8 +28,8 @@ import {
 } from './mock/auctions';
 import { getServerTime } from './mock/clock';
 import { readDatabase, updateDatabase, type Database, type StoredAuction } from './mock/database';
-import { atTime, getDay } from './mock/dates';
 import { createDevices, lotPhotos, sampleLots } from './mock/lots';
+import { bankAccount, getInvoiceStatus } from './mock/payments';
 import { queryList } from './mock/queryList';
 import { fail, isOffline, mockDelay, succeed } from './mock/server';
 
@@ -58,7 +59,7 @@ export async function getAuctions(
   const now = getServerTime();
   const rows = [...database.auctions]
     .sort((a, b) => getOrder(a, now) - getOrder(b, now) || a.lot.localeCompare(b.lot))
-    .map((auction) => toRow(auction, company.id, now));
+    .map((auction) => toRow(database, auction, company.id, now));
   const isStage = (stage: AuctionStage) => (row: AuctionRow) => row.stage === stage;
   const page = queryList(rows, query, {
     searchIn: ({ lot }) => [lot],
@@ -87,7 +88,6 @@ export async function getAuction(
   const nextChange = getNextChange(auction, now);
   const { category, weightKg } = sampleLots[auction.sample];
   const devices = createDevices(auction.lot, auction.sample);
-  const sealedDay = new Date(atTime(auction.sealedOn, '12:00'));
   return succeed({
     lot: auction.lot,
     category,
@@ -100,13 +100,7 @@ export async function getAuction(
     buyer: { companyName: company.name, blockedBy: getBuyerBlock(database, company) },
     contents: countContents(devices),
     photos: lotPhotos[category],
-    custody: {
-      collectedFrom: getDay(sealedDay, -17),
-      collectedTo: getDay(sealedDay, -1),
-      receivedAt: atTime(getDay(sealedDay, -1), '18:20'),
-      sealedAt: atTime(auction.sealedOn, '16:10'),
-      seal: `S-${String(400 + Number(auction.lot.slice(4))).padStart(4, '0')}`,
-    },
+    custody: getCustody(auction),
     serverTime: toIso(now),
     nextChangeAt: nextChange === undefined ? undefined : toIso(nextChange),
   });
@@ -186,7 +180,12 @@ function getOrder(auction: StoredAuction, now: number): number {
   return phase === 'upcoming' ? auction.startsAt : -getEnd(auction);
 }
 
-function toRow(auction: StoredAuction, companyId: string, now: number): AuctionRow {
+function toRow(
+  database: Database,
+  auction: StoredAuction,
+  companyId: string,
+  now: number,
+): AuctionRow {
   const { lot, sample, startingPrice, startsAt, closesAt, sale } = auction;
   const { category, weightKg, photo } = sampleLots[sample];
   const deviceCount = createDevices(lot, sample).length;
@@ -205,10 +204,14 @@ function toRow(auction: StoredAuction, companyId: string, now: number): AuctionR
       closesAt: toIso(closesAt),
     };
   }
+  const wasCancelled = database.invoices.some(
+    (invoice) => invoice.lot === lot && invoice.cancelledAt !== undefined,
+  );
+  const ownResult = wasCancelled ? 'saleCancelled' : 'boughtByYou';
   return {
     ...summary,
     stage: 'closed',
-    result: !sale ? 'notSold' : sale.companyId === companyId ? 'boughtByYou' : 'otherCompany',
+    result: !sale ? 'notSold' : sale.companyId === companyId ? ownResult : 'otherCompany',
     finalPrice: sale?.price,
     closedAt: toIso(getEnd(auction)),
   };
@@ -224,17 +227,16 @@ function toState(
   const endedAt = toIso(getEnd(auction));
   if (sale?.companyId === companyId) {
     const invoice = database.invoices.find(({ lot }) => lot === auction.lot);
-    const isLate = invoice?.status === 'due' && invoice.dueAt <= now;
     return {
       status: 'won',
       price: sale.price,
       endedAt,
       payment: {
-        status: isLate ? 'overdue' : (invoice?.status ?? 'due'),
+        invoiceId: invoice?.id ?? '',
+        status: invoice ? getInvoiceStatus(invoice, now) : 'due',
         payBy: toIso(invoice?.dueAt ?? sale.at),
-        // The sample account of the designs.
-        payTo: 'EcoValyze, Meezan Bank',
-        iban: 'PK93 MEZN 0000 0012 3456 7890',
+        payTo: bankAccount.name,
+        iban: bankAccount.iban,
         reference: auction.lot,
       },
     };

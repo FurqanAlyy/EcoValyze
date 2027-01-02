@@ -1,0 +1,86 @@
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 64px;
+  align-items: start;
+}
+/* Otherwise the names and emails have too little room. */
+@media (max-width: 1327px) {
+  .columns {
+    gap: 36px var(--space-xxl);
+  }
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+}
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-xs);
+}
+.title {
+  font-size: var(--size-section);
+  font-weight: var(--semibold);
+  line-height: var(--line-section);
+}
+.row {
+  display: flex;
+  gap: var(--space-l);
+  padding: 5px 0;
+  font-variant-numeric: tabular-nums;
+}
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+.row dt {
+  flex: 0 0 168px;
+  color: var(--text-secondary);
+}
+.row dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1327px) {
+  .row dt {
+    flex-basis: 136px;
+  }
+  .short .row dt {
+    flex-basis: 50px;
+  }
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px var(--space-l);
+}
+.caption {
+  color: var(--text-secondary);
+  font-size: var(--size-caption);
+  line-height: var(--line-caption);
+}
+.quiet {
+  color: var(--text-secondary);
+}
+.message {
+  padding-top: var(--space-s);
+}
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding-top: var(--space-m);
+}
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
